@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="es" data-theme="dark">
-<script>try{if(localStorage.getItem("gcd_tema_v1")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<script>try{if(localStorage.getItem("gcd_tema_v1")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}try{if(localStorage.getItem("gcd-classic-grid")==="1")document.documentElement.classList.add("gcd-classic-grid")}catch(e){}if(window.GCDAndroid)document.documentElement.classList.add("gcd-apk");</script>
 <head>
-    <link rel="manifest" href="./manifest.json">
+    <link rel="manifest" href="./manifest.json?v=20261031">
     <meta name="theme-color" content="#000000">
-    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
-    <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="icon-96.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" href="favicon.ico?v=20261031" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png?v=20261031">
+    <link rel="icon" type="image/png" sizes="96x96" href="icon-96.png?v=20261031">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261031">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261031">
     <link rel="canonical" href="https://gamercb2026.github.io/Chart-Editor-GCD/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="FNF Chart Editor GCD">
-    <meta property="og:title" content="FNF Chart Editor GCD - V0.8.2 Event Update">
+    <meta property="og:title" content="FNF Chart Editor GCD - V0.8.3 Editor GCD Update">
     <meta property="og:description" content="Herramienta web para crear y editar charts de Friday Night Funkin V-Slice.">
     <meta property="og:url" content="https://gamercb2026.github.io/Chart-Editor-GCD/">
     <meta property="og:image" content="https://gamercb2026.github.io/Chart-Editor-GCD/PRM/ImagenPRM1.png">
@@ -20,14 +20,14 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:type" content="image/png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="FNF Chart Editor GCD - V0.8.2 Event Update">
+    <meta name="twitter:title" content="FNF Chart Editor GCD - V0.8.3 Editor GCD Update">
     <meta name="twitter:description" content="Herramienta web para crear y editar charts de Friday Night Funkin V-Slice.">
     <meta name="twitter:image" content="https://gamercb2026.github.io/Chart-Editor-GCD/PRM/ImagenPRM1.png">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"FNF Chart Editor GCD","url":"https://gamercb2026.github.io/Chart-Editor-GCD/","image":"https://gamercb2026.github.io/Chart-Editor-GCD/PRM/ImagenPRM1.png","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>FNF Chart Editor GCD - V0.8.2 Event Update</title>
+    <title>FNF Chart Editor GCD - V0.8.3 Editor GCD Update</title>
     <meta name="description" content="FNF Chart Editor GCD es una herramienta web para crear y editar charts de Friday Night Funkin V-Slice.">
     <meta name="google-site-verification" content="HoPFeGB2vyj6WGcWtANG3RN5dgnxbF1lW8QlIJo7qxg" />
     
@@ -35,22 +35,35 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- TUS ESTILOS MODULARES -->
-    <link rel="stylesheet" href="css/base.css?v=082m">
-    <link rel="stylesheet" href="css/menu.css?v=082m">
-    <link rel="stylesheet" href="css/charter.css?v=084v">
+    <link rel="preload" href="fonts/Outfit.ttf?v=083game1" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/Rowdies-Bold.ttf?v=083game1" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="css/base.css?v=083game1">
+    <link rel="stylesheet" href="css/menu.css?v=083pg24">
+    <link rel="stylesheet" href="css/charter.css?v=083pg24">
     <link rel="stylesheet" href="css/ImportChartMenu.css?v=082m">
     <link rel="stylesheet" href="css/mobile.css?v=082m">
-    <link rel="stylesheet" href="css/StageEditor.css?v=082m">
-    <link rel="stylesheet" href="css/EventUpdate.css?v=082m">
-    <link rel="stylesheet" href="css/NoteEvents.css?v=082m">
+    <link rel="stylesheet" href="css/EventUpdate.css?v=083pg20">
+    <link rel="stylesheet" href="css/NoteEvents.css?v=083pg20">
     <!-- UI cuadrada profesional (cargue al final para ganar todos los overrides) -->
     <link rel="stylesheet" href="css/SquareUI.css?v=083t">
     <link rel="stylesheet" href="css/GCDUpdate.css?v=082n">
     <link rel="stylesheet" href="css/CharteoRapido.css?v=082r5b">
-    <link rel="stylesheet" href="css/TemaClaro.css?v=082r5b">
+    <link rel="stylesheet" href="css/TemaClaro.css?v=083pg24">
+    <link rel="stylesheet" href="css/StageEditor.css?v=083t42">
+    <link rel="stylesheet" href="css/ModalesGCD.css?v=083g">
+    <link rel="stylesheet" href="css/AnimationEditor.css?v=083v">
+    <link rel="stylesheet" href="css/CameraEditor.css?v=083pg25">
+    <link rel="stylesheet" href="css/ShaderEditor.css?v=083cee">
+    <link rel="stylesheet" href="css/Idiomas.css?v=083cee">
+    <link rel="stylesheet" href="css/Descargas.css?v=083pg12">
+    <link rel="stylesheet" href="css/InterfaceGCD.css?v=083pg24">
+    <link rel="stylesheet" href="css/MovilGCD.css?v=083t32">
+    <link rel="stylesheet" href="css/ProyectosGCD.css?v=083pg11">
+    <link rel="stylesheet" href="css/ComodidadGCD.css?v=083pg11">
+    <link rel="stylesheet" href="css/Preview4.css?v=083pg24">
 </head>
 <body class="portrait-allowed">
-    <div class="beta-badge">V0.8.2 <span class="beta-badge-name">Event Update</span></div>
+    <div class="beta-badge">V0.8.3 <span class="beta-badge-name">B1</span></div>
 
     <input type="file" id="import-fnfc-input" accept=".fnfc" style="display: none;" onchange="procesarArchivoFNFC(this)">
     <input type="file" id="import-codename-input" accept=".json" style="display: none;" onchange="procesarArchivoCodename(this)">
@@ -61,19 +74,101 @@
         <img src="Icons/GiraTuCel.png" alt="Gira tu dispositivo">
     </div>
 
+    
+    <!-- V0.8.3 Stage Editor -->
+    <input type="file" id="import-fnfs-input" accept=".fnfs,.zip" style="display:none" onchange="importarArchivoFNFS(this)">
+    <div id="stg-modal-inicio" class="stg-modal" onclick="if(event.target===this)cerrarModalNuevoStage()">
+        <div class="stg-modal-box">
+            <div class="stg-modal-head"><h2><i class="fa-solid fa-cubes"></i> Nuevo Stage</h2><button class="stg-x" onclick="cerrarModalNuevoStage()"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="stg-opciones">
+                <button class="stg-op" onclick="cerrarModalNuevoStage();abrirVentanaRecientesStage()"><i class="fa-solid fa-clock-rotate-left"></i><span><b>Abrir Recientes</b><small>Stages guardados automáticamente o a mano</small></span></button>
+                <button class="stg-op" onclick="pedirImportarFNFS()"><i class="fa-solid fa-file-import"></i><span><b>Importar Stage</b><small>Import Center: .fnfs, .json, Psych, Codename y Kade</small></span></button>
+                <button class="stg-op stg-op-main" onclick="cerrarModalNuevoStage();crearStageNuevo()"><i class="fa-solid fa-plus"></i><span><b>Crear Stage Nuevo</b><small>Stage vacío con BF, Dad y GF</small></span></button>
+            </div>
+        </div>
+    </div>
+    <div id="stg-modal-recientes" class="stg-modal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="stg-modal-box">
+            <div class="stg-modal-head"><h2><i class="fa-solid fa-clock-rotate-left"></i> Abrir Recientes</h2><button class="stg-x" onclick="document.getElementById('stg-modal-recientes').classList.remove('active')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="stg-lista-recientes" class="stg-lista"></div>
+        </div>
+    </div>
+    <div id="stage-editor" class="stage-editor hidden">
+        <div class="stg-menubar">
+            <div class="stg-menu" data-bloq-prueba><button class="stg-menu-btn">Archivos</button><div class="stg-drop">
+                <button data-acc="new"><i class="fa-solid fa-file"></i> Nuevo stage<kbd>Ctrl+N</kbd></button><button data-acc="open"><i class="fa-solid fa-folder-open"></i> Abrir / Importar stage<kbd>Ctrl+O</kbd></button><button data-acc="recent"><i class="fa-solid fa-clock-rotate-left"></i> Abrir recientes<kbd></kbd></button>
+                <hr><button data-acc="save"><i class="fa-solid fa-floppy-disk"></i> Guardar stage<kbd>Ctrl+S</kbd></button><button data-acc="saveas"><i class="fa-solid fa-file-export"></i> Guardar stage como<kbd>Ctrl+Shift+S</kbd></button><button data-acc="archive"><img class="stg-archivar-icon" src="Icons/Stage Editor/IconArchivar.png" alt="" aria-hidden="true"> Archivar Stage<kbd></kbd></button>
+                <hr><button data-acc="clear"><i class="fa-solid fa-broom"></i> Limpiar assets<kbd></kbd></button><button data-acc="exit"><i class="fa-solid fa-right-from-bracket"></i> Salir<kbd>Ctrl+Q</kbd></button></div></div>
+            <div class="stg-menu" data-bloq-prueba><button class="stg-menu-btn">Editor</button><div class="stg-drop">
+                <button data-acc="undo"><i class="fa-solid fa-rotate-left"></i> Deshacer<kbd>Ctrl+Z</kbd></button><button data-acc="redo"><i class="fa-solid fa-rotate-right"></i> Rehacer<kbd>Ctrl+Y</kbd></button>
+                <hr><button data-acc="copy"><i class="fa-solid fa-copy"></i> Copiar<kbd>Ctrl+C</kbd></button><button data-acc="cut"><i class="fa-solid fa-scissors"></i> Cortar<kbd>Ctrl+X</kbd></button><button data-acc="paste"><i class="fa-solid fa-paste"></i> Pegar<kbd>Ctrl+V</kbd></button><button data-acc="delete"><i class="fa-solid fa-trash"></i> Borrar objeto<kbd>Ctrl+Del</kbd></button>
+                <hr><button data-acc="newobj"><i class="fa-solid fa-square-plus"></i> Nuevo objeto<kbd></kbd></button><button data-acc="find"><i class="fa-solid fa-magnifying-glass"></i> Buscar objeto<kbd>Ctrl+F</kbd></button><button data-acc="none"><i class="fa-solid fa-ban"></i> No seleccionar nada<kbd>Ctrl+D</kbd></button></div></div>
+            <div class="stg-menu"><button class="stg-menu-btn">Vista</button><div class="stg-drop">
+                <span class="stg-sub">Tema</span><button data-tema="light"><i class="fa-solid fa-check"></i> Claro</button><button data-tema="dark"><i class="fa-solid fa-check"></i> Oscuro</button>
+                <hr><button data-vista="chars"><i class="fa-solid fa-check"></i> Ver personajes</button><button data-vista="nombres"><i class="fa-solid fa-check"></i> Ver nombres</button><button data-vista="suelo"><i class="fa-solid fa-check"></i> Líneas del suelo</button><button data-vista="marcadores"><i class="fa-solid fa-check"></i> Marcadores de posición</button><button data-vista="camara"><i class="fa-solid fa-check"></i> Límites de cámara</button></div></div>
+            <div class="stg-menu" data-bloq-prueba><button class="stg-menu-btn">Windows</button><div class="stg-drop">
+                <button data-win="graphic"><i class="fa-solid fa-check"></i> Gráfico del objeto</button><button data-win="anims"><i class="fa-solid fa-check"></i> Animaciones del objeto</button><button data-win="props"><i class="fa-solid fa-check"></i> Propiedades del objeto</button><hr><button data-win="char"><i class="fa-solid fa-check"></i> Propiedades del personaje</button><hr><button data-win="stage"><i class="fa-solid fa-check"></i> Ajustes del stage</button></div></div>
+            <div class="stg-menu"><button class="stg-menu-btn" data-acc="guide">Ayuda</button></div>
+            <div class="stg-menu"><button class="stg-menu-btn stg-probar" id="stg-probar" data-acc="test"><i class="fa-solid fa-play"></i> <span>Probar Stage</span></button></div>
+            <span class="stg-nombre" id="stg-nombre">Stage nuevo</span>
+        </div>
+        <div class="stg-area"><canvas id="stg-canvas"></canvas><div id="stg-ventanas"></div></div>
+        <div class="stg-bottombar"><span id="stg-modo-txt" title="TAB: cambiar modo">Modo: Objetos</span><span class="stg-sep"></span><span id="stg-sel-txt">Ninguno</span><span class="stg-sep"></span><span id="stg-step-txt" title="Clic: cambiar">Paso: 1px</span><span id="stg-angle-txt" title="Clic: cambiar">Ángulo: 5°</span><span class="stg-zoom" id="stg-zoom">Zoom 1.00x</span></div>
+    </div>
+
+    <div id="anim-editor" class="anim-editor hidden">
+        <div class="ae-menubar">
+            <div class="ae-menu"><button class="ae-menu-btn">Archivos</button><div class="ae-drop">
+                <button data-ae="guardar"><i class="fa-solid fa-floppy-disk"></i> Guardar .json</button>
+                <button data-ae="importar"><i class="fa-solid fa-file-import"></i> Importar Sprite…</button>
+                <button data-ae="archivar"><i class="fa-solid fa-box-archive"></i> Archivar</button>
+                <hr><button data-ae="salir"><i class="fa-solid fa-right-from-bracket"></i> Salir</button></div></div>
+            <div class="ae-menu"><button class="ae-menu-btn">Vista</button><div class="ae-drop">
+                <button data-ae-tema="light"><i class="fa-solid fa-check"></i> Tema Claro</button>
+                <button data-ae-tema="dark"><i class="fa-solid fa-check"></i> Tema Oscuro</button></div></div>
+            <span class="ae-nombre" id="ae-nombre">Animation Editor · BF</span>
+        </div>
+        <div class="ae-cuerpo">
+            <aside class="ae-lado" id="ae-lado"></aside>
+            <div class="ae-area"><canvas id="ae-canvas"></canvas><div class="ae-ayuda" id="ae-ayuda">Arrastra al personaje para moverlo · Shift+arrastrar o flechas: offset de la pose · Arrastrar el fondo / clic derecho: mover cámara · Rueda: zoom · R: centrar</div><div class="ae-cargando" id="ae-cargando">Cargando sprites de BF…</div></div>
+            <div class="ae-mini" id="ae-mini">
+                <div class="ae-mini-head"><span><i class="fa-solid fa-wand-magic-sparkles"></i> Personaje</span><button type="button" class="ae-mini-min" id="ae-mini-min" title="Minimizar"><i class="fa-solid fa-minus"></i></button></div>
+                <div class="ae-mini-body">
+                    <div class="ae-campo"><b>Tipo De Personaje:</b><button type="button" class="ae-btn ae-tipo" id="ae-tipo"><i class="fa-solid fa-image"></i> Sprite</button></div>
+                    <div class="ae-campo"><b id="ae-lista-tit">Sprites:</b><select id="ae-sprites" hidden></select><div class="ae-lista ae-lista-mini" id="ae-lista-mini"></div><small id="ae-sprites-nota"></small></div>
+                    <div class="ae-campo" id="ae-controles"></div>
+                    <div class="ae-campo"><button type="button" class="ae-btn ae-ancho" id="ae-btn-importar"><i class="fa-solid fa-file-import"></i> Importar Sprite</button></div>
+                    <div class="ae-campo"><b>Descripción:</b><p class="ae-desc">Esta herramienta te permitirá crear tus sprites espero te sirva de mucha ayuda así que en cuanto tengas tu sprite preparado podrás guardarlo y adaptarlo a FNF Base (V Slice) muchísimas gracias por confiar en este proyecto nos ayudara a crear mas paginas así para ustedes</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="main-menu">
         <div class="sidebar-tabs">
             <button class="tab-btn active" id="tab-recientes" onclick="switchTab('recientes')">
-                <img src="Icons/Projects.png" class="menu-icon icon-projects" alt=""> Proyectos Chart Editor
+                <img src="Icons/ProjectsChartEditor.png" class="menu-icon icon-projects" alt=""> Proyectos Chart Editor
             </button>
             <button class="tab-btn tab-btn-stage" id="tab-stage" type="button" onclick="switchTab('stage')">
                 <i class="fa-solid fa-cubes menu-icon-fa"></i> Proyectos Stage Editor
+            </button>
+            <button class="tab-btn tab-btn-anim" id="tab-anim" type="button" onclick="switchTab('anim')">
+                <i class="fa-solid fa-person-running menu-icon-fa"></i> Proyectos Animation Editor
+            </button>
+            <button class="tab-btn tab-btn-cam" id="tab-cam" type="button" onclick="switchTab('cam')">
+                <i class="fa-solid fa-video menu-icon-fa"></i> Proyectos Camera Editor
+            </button>
+            <button class="tab-btn tab-btn-shd" id="tab-shd" type="button" onclick="switchTab('shd')">
+                <i class="fa-solid fa-lock menu-icon-fa"></i> Proyectos Shader Editor
             </button>
             <button class="tab-btn" id="tab-ajustes" onclick="switchTab('ajustes')">
                 <img src="Icons/Config.png" class="menu-icon icon-config" alt=""> Ajustes App
             </button>
             <button class="tab-btn" id="tab-creditos" onclick="switchTab('creditos')">
                 <img src="Icons/Credits.png" class="menu-icon icon-credits" alt=""> Créditos
+            </button>
+            <button class="tab-btn tab-btn-descargas" id="tab-descargas" type="button" onclick="switchTab('descargas')">
+                <i class="fa-solid fa-download menu-icon-fa"></i> Descargas
             </button>
         </div>
 
@@ -87,15 +182,71 @@
 
 
         <div id="panel-stage" class="content-panel">
-            <div class="panel-header">
-                <h1 class="panel-title">Stage Editor</h1>
-                <p class="panel-subtitle">Próximamente…</p>
+            <div class="panel-header stage-panel-header">
+                <div class="stage-header-text">
+                    <span class="stage-kicker"><i class="fa-solid fa-cubes"></i> Nuevo editor</span>
+                    <h1 class="panel-title">Proyectos Stage Editor</h1>
+                    <p class="panel-subtitle">Stages archivados en este navegador. Los guardados automáticos están en <b>Nuevo Stage → Abrir recientes</b>.</p>
+                </div>
             </div>
-            <div class="stage-editor-hero">
-                <div class="stage-editor-hero-icon"><i class="fa-solid fa-cubes"></i></div>
-                <h1>Stage Editor</h1>
-                <p>Próximamente podrás editar escenarios y capas de stage desde aquí. Esta sección está en construcción.</p>
-                <span class="stage-editor-badge">Próximamente</span>
+            <div class="folder-grid stage-folder-grid" id="lista-stages-grid">
+                <div class="folder-card new-project new-stage" role="button" tabindex="0" onclick="abrirModalNuevoStage()">
+                    <img class="folder-icon new-project-icon" src="Icons/Chart Editor/Carpeta.png" alt="">
+                    <h3>Nuevo Stage</h3>
+                </div>
+            </div>
+            <p class="stage-empty-hint"><i class="fa-regular fa-lightbulb"></i> Pulsa <strong>Nuevo Stage</strong> para crear, importar (.fnfs) o abrir un stage reciente.</p>
+        </div>
+
+        <div id="panel-anim" class="content-panel">
+            <div class="panel-header ae-panel-header">
+                <div>
+                    <span class="ae-kicker"><i class="fa-solid fa-person-running"></i> Nuevo editor</span>
+                    <h1 class="panel-title">Proyectos Animation Editor</h1>
+                    <p class="panel-subtitle">Crea tus sprites o personajes para FNF sin problemas</p>
+                </div>
+            </div>
+            <div class="folder-grid ae-folder-grid" id="lista-anim-grid">
+                <div class="folder-card new-project new-anim" role="button" tabindex="0" onclick="aeAbrir()">
+                    <img class="folder-icon new-project-icon" src="Icons/Chart Editor/Carpeta.png" alt="">
+                    <h3>Nueva Animación</h3>
+                </div>
+            </div>
+            <p class="ae-empty-hint"><i class="fa-regular fa-lightbulb"></i> Pulsa <strong>Nueva Animación</strong> para abrir el Animation Editor con los sprites de BF. Lo que archives aparece aquí.</p>
+        </div>
+
+        <div id="panel-cam" class="content-panel">
+            <div class="panel-header ce-panel-header">
+                <div>
+                    <span class="ce-kicker"><i class="fa-solid fa-video"></i> Nuevo editor</span>
+                    <h1 class="panel-title">Proyectos Camera Editor</h1>
+                    <p class="panel-subtitle">Modifica tus cámaras a tu gusto para tu FNF V-Slice</p>
+                </div>
+            </div>
+            <div class="folder-grid ce-folder-grid" id="lista-cam-grid">
+                <div class="folder-card new-project new-cam" role="button" tabindex="0" onclick="ceNuevo()">
+                    <img class="folder-icon new-project-icon" src="Icons/Chart Editor/Carpeta.png" alt="">
+                    <h3>Nueva Cámara</h3>
+                </div>
+            </div>
+            <p class="ce-empty-hint"><i class="fa-regular fa-lightbulb"></i> Pulsa <strong>Nueva Cámara</strong>: importa la song, el chart, los eventos y los personajes, y edita los Focus Camera en la línea de tiempo. Lo que archives aparece aquí.</p>
+        </div>
+
+        <div id="panel-shd" class="content-panel">
+            <div class="shd-fx" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="panel-header shd-panel-header">
+                <div>
+                    <span class="shd-kicker"><i class="fa-solid fa-fire"></i> Exclusivo · V0.9.0 Beta 2</span>
+                    <h1 class="panel-title"><i class="fa-solid fa-lock shd-title-lock" aria-hidden="true"></i> Proyectos Shader Editor</h1>
+                    <p class="panel-subtitle">Shaders para tus stages de FNF V-Slice · genera tu .hxc o .frag</p>
+                </div>
+            </div>
+            <div class="shd-hero">
+                <div class="shd-ring shd-ring-img"><img src="Icons/Shader Editor/EsperarShader.png" alt="" draggable="false"></div>
+                <h2 class="shd-soon" data-t="PRÓXIMAMENTE">PRÓXIMAMENTE</h2>
+                <p class="shd-desc">Estimado espectador, como a mí cuando ella me dejó, espero que este proyecto les encante a cada uno de ustedes. Por favor, les pido más espera hasta la actualización V0.9.0 Beta 2: esta próxima update les traerá el Shader Editor para sus stages de FNF V-Slice. Intentaré mirar cómo crearlo para que les pueda generar su .hxc o .frag de su shader para sus mods. Así que me voy, así como cuando ella se fue de mi vida, mi estimado espectador.</p>
+                <div class="shd-tags"><span>.frag</span><span>.hxc</span><span>FlxRuntimeShader</span><span>V-Slice</span></div>
+                <button type="button" class="shd-new" aria-disabled="true" onclick="shdProximamente()"><i class="fa-solid fa-lock"></i> Nuevo Shader <small>llega en V0.9.0 Beta 2</small></button>
             </div>
         </div>
 
@@ -105,16 +256,18 @@
                 <p class="panel-subtitle">Personaliza la apariencia visual y comportamiento táctil.</p>
             </div>
             <div class="settings-list">
+                <div class="settings-section-title">Ajustes Chart Editor</div>
                 <div class="setting-item">
                     <div class="setting-info">
-                        <div class="setting-name">Tema de Interfaz</div>
-                        <div class="setting-desc">Elige la paleta cromática general del entorno de trabajo.</div>
+                        <div class="setting-name">Antiguo Chart Editor Interfaz</div>
+                        <div class="setting-desc">Usa la grilla de cuadritos anterior al rediseño. Eventos, notas y el chart no cambian.</div>
                     </div>
                     <div class="theme-selector-row">
-                        <div class="theme-select-card" id="theme-light-btn" onclick="setTheme('light')"><i class="fa-solid fa-sun"></i> Claro</div>
-                        <div class="theme-select-card active-theme" id="theme-dark-btn" onclick="setTheme('dark')"><i class="fa-solid fa-moon"></i> Oscuro</div>
+                        <div class="theme-select-card" id="gcd-classic-grid-on" role="button" tabindex="0" aria-pressed="false" onclick="setClassicGridGCD(true)"><i class="fa-solid fa-table-cells"></i> Activado</div>
+                        <div class="theme-select-card active-theme" id="gcd-classic-grid-off" role="button" tabindex="0" aria-pressed="true" onclick="setClassicGridGCD(false)"><i class="fa-solid fa-ban"></i> Desactivado</div>
                     </div>
                 </div>
+
                 <div class="setting-item">
                     <div class="setting-info">
                         <div class="setting-name">Pantalla completa</div>
@@ -142,6 +295,102 @@
                     <div class="theme-selector-row">
                         <div class="theme-select-card portrait-select-card active-theme" id="portrait-on-btn" onclick="setPortraitMode(true)"><i class="fa-solid fa-mobile-screen"></i> Activado</div>
                         <div class="theme-select-card portrait-select-card" id="portrait-off-btn" onclick="setPortraitMode(false)"><i class="fa-solid fa-ban"></i> Desactivado</div>
+                    </div>
+                </div>
+                <div class="setting-item gcd-apk-only" id="gcd-apk-testsong" hidden>
+                    <div class="setting-info">
+                        <div class="setting-name">Test Song</div>
+                        <div class="setting-desc">FNF Test Song Chart Editor GCD incluido en la app (solo APK).</div>
+                    </div>
+                    <div class="theme-selector-row">
+                        <div class="theme-select-card" role="button" tabindex="0" onclick="abrirTestSongAPK()"><i class="fa-solid fa-gamepad" style="color:#ff91f1"></i> Test Song</div>
+                    </div>
+                </div>
+
+                <div class="settings-section-title" id="gcd-personalizacion-title">Personalización</div>
+                <div id="gcd-palette-slot"></div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-name">Tema de Interfaz</div>
+                        <div class="setting-desc">Elige la paleta cromática general del entorno de trabajo.</div>
+                    </div>
+                    <div class="theme-selector-row">
+                        <div class="theme-select-card" id="theme-light-btn" onclick="setTheme('light')"><i class="fa-solid fa-sun"></i> Claro</div>
+                        <div class="theme-select-card active-theme" id="theme-dark-btn" onclick="setTheme('dark')"><i class="fa-solid fa-moon"></i> Oscuro</div>
+                    </div>
+                </div>
+                <div class="setting-item gcd-audio-item">
+                    <div class="setting-info">
+                        <div class="setting-name">Sonido de clic</div>
+                        <div class="setting-desc">Suena un clic en cada toque o clic de la interfaz.</div>
+                    </div>
+                    <div class="theme-selector-row">
+                        <div class="theme-select-card active-theme" id="gcd-audio-click-on" role="button" tabindex="0" onclick="GCDAudio.set('click', true)"><i class="fa-solid fa-hand-pointer"></i> Activado</div>
+                        <div class="theme-select-card" id="gcd-audio-click-off" role="button" tabindex="0" onclick="GCDAudio.set('click', false)"><i class="fa-solid fa-volume-xmark"></i> Desactivado</div>
+                    </div>
+                </div>
+                <div class="setting-item gcd-audio-item">
+                    <div class="setting-info">
+                        <div class="setting-name">Música en Stage Editor</div>
+                        <div class="setting-desc">Música de fondo (GCDMenu) mientras editas un stage.</div>
+                    </div>
+                    <div class="theme-selector-row">
+                        <div class="theme-select-card active-theme" id="gcd-audio-stage-on" role="button" tabindex="0" onclick="GCDAudio.set('stageMusic', true)"><i class="fa-solid fa-music"></i> Activado</div>
+                        <div class="theme-select-card" id="gcd-audio-stage-off" role="button" tabindex="0" onclick="GCDAudio.set('stageMusic', false)"><i class="fa-solid fa-volume-xmark"></i> Desactivado</div>
+                    </div>
+                </div>
+                <div class="setting-item gcd-audio-item">
+                    <div class="setting-info">
+                        <div class="setting-name">Música en Animation Editor</div>
+                        <div class="setting-desc">Música de fondo (GCDMenu) mientras editas animaciones.</div>
+                    </div>
+                    <div class="theme-selector-row">
+                        <div class="theme-select-card active-theme" id="gcd-audio-anim-on" role="button" tabindex="0" onclick="GCDAudio.set('animMusic', true)"><i class="fa-solid fa-music"></i> Activado</div>
+                        <div class="theme-select-card" id="gcd-audio-anim-off" role="button" tabindex="0" onclick="GCDAudio.set('animMusic', false)"><i class="fa-solid fa-volume-xmark"></i> Desactivado</div>
+                    </div>
+                </div>
+                <div class="setting-item gcd-audio-item">
+                    <div class="setting-info">
+                        <div class="setting-name">Volumen de la música</div>
+                        <div class="setting-desc">Música de fondo del menú, Stage Editor y Animation Editor.</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px; width: 45%;">
+                        <input type="range" id="gcd-audio-music" min="0" max="100" step="5" value="100" style="flex:1;" aria-label="Volumen de la música" oninput="GCDAudio.setPct('music', this.value)" onchange="GCDAudio.setPct('music', this.value, true)">
+                        <span id="gcd-audio-music-val" style="font-family: monospace; font-weight: bold; min-width: 42px; color: var(--text-main);">100%</span>
+                    </div>
+                </div>
+                <div class="setting-item gcd-audio-item">
+                    <div class="setting-info">
+                        <div class="setting-name">Volumen de los sonidos</div>
+                        <div class="setting-desc">Clic, Enter y el sonido al moverte por el menú.</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px; width: 45%;">
+                        <input type="range" id="gcd-audio-sfx" min="0" max="100" step="5" value="50" style="flex:1;" aria-label="Volumen de los sonidos" oninput="GCDAudio.setPct('sfx', this.value)" onchange="GCDAudio.setPct('sfx', this.value, true)">
+                        <span id="gcd-audio-sfx-val" style="font-family: monospace; font-weight: bold; min-width: 42px; color: var(--text-main);">50%</span>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-name">Música de fondo propia</div>
+                        <div class="setting-desc">Sube un audio para reemplazar GCDMenu.mp3 en el menú y los editores.</div>
+                        <div class="gcd-file-status" id="gcd-custom-music-status">Usando: GCDMenu.mp3 (predeterminada)</div>
+                    </div>
+                    <div class="gcd-file-actions">
+                        <input type="file" id="gcd-custom-music-input" accept="audio/*,.mp3,.ogg,.wav,.m4a,.flac,.aac,.opus" hidden>
+                        <button type="button" class="gcd-file-btn" onclick="document.getElementById('gcd-custom-music-input').click()"><i class="fa-solid fa-upload"></i> Subir audio</button>
+                        <button type="button" class="gcd-file-btn" id="gcd-custom-music-reset" disabled onclick="restaurarMusicaFondoGCD()"><i class="fa-solid fa-rotate-left"></i> Restaurar predeterminada</button>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-name">Fondo de interfaz propio</div>
+                        <div class="setting-desc">Sube una imagen para el fondo del menú de la interfaz.</div>
+                        <div class="gcd-file-status" id="gcd-custom-bg-status">Usando: Menu.png (predeterminado)</div>
+                    </div>
+                    <div class="gcd-file-actions">
+                        <input type="file" id="gcd-custom-bg-input" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden>
+                        <button type="button" class="gcd-file-btn" onclick="document.getElementById('gcd-custom-bg-input').click()"><i class="fa-solid fa-upload"></i> Subir imagen</button>
+                        <button type="button" class="gcd-file-btn" id="gcd-custom-bg-reset" disabled onclick="restaurarFondoInterfazGCD()"><i class="fa-solid fa-rotate-left"></i> Restaurar predeterminado</button>
                     </div>
                 </div>
             </div>
@@ -186,11 +435,31 @@
                         </span>
                         <i class="fa-solid fa-arrow-up-right-from-square credit-link-icon" aria-hidden="true"></i>
                     </a>
-                    <a class="credit-card artist" href="https://www.youtube.com/channel/UCG1qp616TBicoRyesQDFJMQ" target="_blank" rel="noopener noreferrer" title="Canal de YouTube de Deyrox">
-                        <span class="credit-avatar" data-initial="D"><img src="Credits/Deyrox.png" alt="Deyrox" loading="lazy" onerror="this.remove()"></span>
+                    <a class="credit-card artist" href="https://www.youtube.com/channel/UCG1qp616TBicoRyesQDFJMQ" target="_blank" rel="noopener noreferrer" title="Canal de YouTube de Dreyrox">
+                        <span class="credit-avatar" data-initial="D"><img src="Credits/Deyrox.png" alt="Dreyrox" loading="lazy" onerror="this.remove()"></span>
                         <span class="credit-info">
-                            <span class="credit-name">Deyrox</span>
+                            <span class="credit-name">Dreyrox</span>
                             <span class="credit-role">Dibujante de la página Chart Editor GCD con algunos dibujos y cambios de página</span>
+                        </span>
+                        <i class="fa-solid fa-arrow-up-right-from-square credit-link-icon" aria-hidden="true"></i>
+                    </a>
+                    <a class="credit-card artist" href="https://www.youtube.com/channel/UCyU4tdo7N-a_-MlvSAW7ACw" target="_blank" rel="noopener noreferrer" title="Canal de YouTube de Freini">
+                        <span class="credit-avatar" data-initial="F"><img src="Credits/Freini.png" alt="Freini" loading="lazy" onerror="this.remove()"></span>
+                        <span class="credit-info">
+                            <span class="credit-name">Freini</span>
+                            <span class="credit-role">Freini es un artista muy bueno de hecho es el mas activo y dispuesto en la parte de arte</span>
+                        </span>
+                        <i class="fa-solid fa-arrow-up-right-from-square credit-link-icon" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <div class="credit-group" style="margin-top: 15px;">
+                    <h3><i class="fa-solid fa-music" style="color: #ffcc4d; margin-right: 5px;"></i> COMPOSITORES</h3>
+                    <a class="credit-card composer" href="https://www.youtube.com/channel/UCbSSsqEFoFKIZd4lycgRRJg" target="_blank" rel="noopener noreferrer" title="Canal de YouTube de PanchitoManriquez">
+                        <span class="credit-avatar" data-initial="P"><img src="Credits/Panchito.png" alt="PanchitoManriquez" loading="lazy" onerror="this.remove()"></span>
+                        <span class="credit-info">
+                            <span class="credit-name">PanchitoManriquez</span>
+                            <span class="credit-role">Creador de sonidos y música de fondo que contiene la página también sabe hacer remakes</span>
                         </span>
                         <i class="fa-solid fa-arrow-up-right-from-square credit-link-icon" aria-hidden="true"></i>
                     </a>
@@ -203,6 +472,42 @@
                     </p>
                 </div>
             </div>
+        </div>
+
+        <!-- Descargas GCD: apartado exclusivo de descargas (APK y futuras descargas) -->
+        <div id="panel-descargas" class="content-panel">
+            <div class="panel-header dl-panel-header">
+                <div>
+                    <span class="dl-kicker"><i class="fa-solid fa-shield-halved"></i> Descargas oficiales</span>
+                    <h1 class="panel-title dl-title">BIENVENIDO A DESCARGAS GCD</h1>
+                </div>
+            </div>
+            <div class="dl-intro">
+                <p class="dl-texto">Bienvenido, espero esta pagina web te guste. Digamos que tras mucho esfuerzo y hacer que esta pagina web sea un éxito, logramos adaptarlo a un apk para que puedan descargarlo de forma oficial sin que te metas unos 9999 virus. Espero te sirva esta app de un modo en que les sea mas cómodo usarlo sin acceso a internet o cosas mejores, de pronto y alguna actualización exclusiva que puedan usar. Posiblemente se adapte el Test Song Chart Editor GCD para que puedan usarlo desde la misma aplicación; de este modo contendrían un FNF incluido totalmente desde la app (de paso este apartado se usara para mas cosas, no solo para descargar el apk).</p>
+            </div>
+            <!-- Para agregar más descargas: copia un bloque .dl-card dentro de .dl-grid -->
+            <div class="dl-grid" id="dl-grid">
+                <div class="dl-card dl-card-apk">
+                    <div class="dl-card-tags"><span class="dl-tag"><i class="fa-brands fa-android"></i> Android</span><span class="dl-tag">APK oficial</span></div>
+                    <a class="dl-btn" id="dl-btn-apk" href="descargas/ChartEditorGCD.apk" download="ChartEditorGCD.apk" title="Descargar Chart Editor GCD para Android">
+                        <span class="dl-btn-shine" aria-hidden="true"></span>
+                        <span class="dl-btn-label">Descargar Chart Editor GCD</span>
+                        <img class="dl-btn-logo" src="icon-192.png" alt="Chart Editor GCD" draggable="false">
+                    </a>
+                    <p class="dl-card-nota"><i class="fa-solid fa-circle-check"></i> Archivo oficial, sin virus</p>
+                </div>
+                <!-- iOS (.ipa) — solo en la web; se oculta dentro del APK / app iOS (html.gcd-apk) -->
+                <div class="dl-card dl-card-ipa" id="dl-card-ipa">
+                    <div class="dl-card-tags"><span class="dl-tag"><i class="fa-brands fa-apple"></i> iOS</span><span class="dl-tag dl-tag-demo">DEMO</span></div>
+                    <a class="dl-btn dl-btn-ipa" id="dl-btn-ipa" href="descargas/ChartEditorGCD.ipa" download="ChartEditorGCD.ipa" title="Descargar Chart Editor GCD para iOS (.ipa)">
+                        <span class="dl-btn-shine" aria-hidden="true"></span>
+                        <span class="dl-btn-label">Descargar .ipa</span>
+                        <img class="dl-btn-logo" src="icon-192.png" alt="Chart Editor GCD" draggable="false">
+                    </a>
+                    <p class="dl-card-nota dl-card-nota-demo"><i class="fa-solid fa-triangle-exclamation"></i> Sigue siendo una demo y puede tener demasiados errores. Se instala con Sideloadly.</p>
+                </div>
+            </div>
+            <p class="dl-proximamente"><i class="fa-regular fa-clock"></i> Más descargas muy pronto</p>
         </div>
     </div>
 
@@ -218,13 +523,13 @@
                     
                     <!-- Archivar / Guardar En El Archivador -->
                     <div class="dropdown-item" id="menu-item-archivar" onclick="menuArchivarChart()">
-                        <img class="audioguard-icon" src="Icons/AudioGuard.PNG" alt="" aria-hidden="true">
+                        <img class="audioguard-icon" src="Icons/Chart Editor/AudioGuard.PNG" alt="" aria-hidden="true">
                         <span id="menu-item-archivar-label">Archivar Chart</span>
                     </div>
                     
                     <div class="dropdown-item" onclick="menuGuardarChartTo()"><i class="fa-solid fa-floppy-disk" style="margin-right: 6px;"></i> Guardar Chart a...</div>
                     <div class="dropdown-divider"></div>
-                    <div class="dropdown-item" onclick="menuExit()"><i class="fa-solid fa-door-open" style="margin-right: 6px;"></i> Exit</div>
+                    <div class="dropdown-item" onclick="menuExit()"><i class="fa-solid fa-door-open" style="margin-right: 6px;"></i> Salir</div>
                 </div>
             </div>
             <div class="menu-item-wrapper" id="menu-editor-wrapper">
@@ -254,9 +559,17 @@
             <button type="button" class="note-kind-indicator" id="note-kind-indicator" onclick="desactivarNoteKindActivo()" title="Las flechas nuevas llevan este Note Event. Toca para volver a flechas normales." hidden><i class="fa-solid fa-star"></i> <span id="note-kind-indicator-label"></span> <i class="fa-solid fa-xmark"></i></button>
             <div class="menu-item-wrapper" id="menu-vista-wrapper">
                 <div class="top-menu-btn" onclick="toggleMenuVista(event)">VISTA</div>
-                <div class="dropdown-menu">
+                <div class="dropdown-menu dropdown-menu-wide">
                     <div class="dropdown-item dropdown-toggle" id="menu-item-tema" onclick="alternarTemaGCD()" title="Cambiar entre tema Oscuro y Claro"><i class="fa-solid fa-circle-half-stroke" style="margin-right: 6px; color: #ffdf00;"></i><span class="dropdown-label">Tema: Oscuro</span><span class="dropdown-check"><i class="fa-solid fa-check"></i></span></div>
                     <div class="dropdown-item" id="menu-item-fnfgcd" onclick="abrirFNFGCD()" title="Jugar el chart actual en FNF GCD (Inst, Voces y Chart)"><i class="fa-solid fa-gamepad" style="margin-right: 6px; color: #ff91f1;"></i><span class="dropdown-label">FNF GCD (Prueba)</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item dropdown-toggle" id="menu-item-downscroll" onclick="alternarDownscrollGCD()"><i class="fa-solid fa-arrow-down" style="margin-right:6px;color:#5de7ff"></i> Downscroll <span class="dropdown-check" id="check-downscroll"><i class="fa-solid fa-check"></i></span></div>
+                    <div class="dropdown-item dropdown-toggle" id="menu-item-waveforms" onclick="alternarWaveformsVistaGCD()"><i class="fa-solid fa-wave-square" style="margin-right:6px;color:#ff91f1"></i> Waveforms <span class="dropdown-check" id="check-waveforms"><i class="fa-solid fa-check"></i></span></div>
+                    <div class="dropdown-item dropdown-toggle" id="menu-item-wave-inst" onclick="alternarWaveformInstGCD()"><i class="fa-solid fa-music" style="margin-right:6px;color:#c8b8ff"></i> Instrumental <span class="dropdown-check" id="check-wave-inst"><i class="fa-solid fa-check"></i></span></div>
+                    <div class="dropdown-item" onclick="zoomGrillaGCD(1)"><i class="fa-solid fa-magnifying-glass-plus" style="margin-right:6px"></i> Zoom In <span class="dropdown-shortcut">Ctrl+Scroll</span></div>
+                    <div class="dropdown-item" onclick="zoomGrillaGCD(-1)"><i class="fa-solid fa-magnifying-glass-minus" style="margin-right:6px"></i> Zoom Out</div>
+                    <div class="dropdown-item" onclick="zoomGrillaGCD(0)"><i class="fa-solid fa-compress" style="margin-right:6px"></i> Reset Zoom</div>
+                    <div class="dropdown-item" onclick="abrirVentanaTimingGCD()"><i class="fa-solid fa-clock" style="margin-right:6px;color:#ff7ab8"></i> Timing</div>
                 </div>
             </div>
             <div class="top-menu-btn active-tab audio-tab-btn" id="audio-tab-btn" role="button" aria-pressed="true" title="Mostrar / ocultar el panel de audio" onclick="alternarPanelAudioGCD()">AUDIO</div>
@@ -266,12 +579,13 @@
                     <div class="dropdown-item" onclick="abrirVentanaDificultad()"><i class="fa-solid fa-layer-group" style="margin-right: 6px; color: #ffdf00;"></i> Dificultad</div>
                     <div class="dropdown-item" onclick="abrirVentanaEvents()"><i class="fa-solid fa-bolt" style="margin-right: 6px; color: #ffdf00;"></i> Events</div>
                     <div class="dropdown-item" id="menu-item-note-events" onclick="abrirVentanaNoteEvents()"><i class="fa-solid fa-star" style="margin-right: 6px; color: #ff91f1;"></i> Evento de Notas</div>
+                    <div class="dropdown-item" id="menu-item-timing" onclick="abrirVentanaTimingGCD()"><i class="fa-solid fa-clock" style="margin-right: 6px; color: #5de7ff;"></i> Timing</div>
                     <div class="dropdown-item" onclick="abrirVentanaMetadata()"><i class="fa-solid fa-database" style="margin-right: 6px; color: #5de7ff;"></i> Metadata</div>
                     <div class="dropdown-divider"></div>
                     <div class="dropdown-item dropdown-toggle" id="menu-item-visualizar-personajes" onclick="alternarVisualizarPersonajes()"><i class="fa-solid fa-user-group" style="margin-right: 6px; color: #ff91f1;"></i> Visualizar personajes <span class="dropdown-test-tag">BETA</span><span class="dropdown-check"><i class="fa-solid fa-check"></i></span></div>
                 </div>
             </div>
-            <div class="top-menu-btn" onclick="abrirVentanaHelp()">HELP</div>
+            <div class="top-menu-btn" onclick="abrirVentanaHelp()">AYUDA</div>
             <div class="menu-item-wrapper" id="menu-extras-wrapper">
                 <div class="top-menu-btn" onclick="toggleMenuExtras(event)">EXTRAS</div>
                 <div class="dropdown-menu extras-dropdown">
@@ -382,14 +696,16 @@
             </div>
 
             <div class="editor-center-column">
-                <canvas id="wave-canvas"></canvas>
                 <div id="playback-line"></div>
                 <div id="lane-labels-wrapper">
                     <div style="flex: 1; text-align: center; color: #ff5b84; font-size: 12px; font-weight: 900; background: rgba(10,8,15,0.9); padding: 5px; border: 2px solid #ff5b84; border-top: none; border-bottom-left-radius: 8px;">ENEMIGO (Opponent)</div>
                     <div style="flex: 1; text-align: center; color: #5b84ff; font-size: 12px; font-weight: 900; background: rgba(10,8,15,0.9); padding: 5px; border: 2px solid #5b84ff; border-top: none; border-bottom-right-radius: 8px;">JUGADOR (Player)</div>
                 </div>
                 
-                <div id="scroll-workspace" onscroll="manejarScrollManual()">
+                <div id="scroll-workspace">
+                    <div id="lane-fills" aria-hidden="true"></div>
+                    <canvas id="wave-canvas"></canvas>
+                    <div id="scroll-sizer" aria-hidden="true"></div>
                     <div id="scroll-inner">
                         <div class="v-slice-grid-container" id="grilla-dinamica-container">
                             <div class="grid-half oponent-side" id="cols-oponente"></div>
@@ -436,8 +752,8 @@
         </div>
 
         <div class="bottom-playback-bar">
-            <div class="playback-info-left"><span id="txt-time">00:00.00</span><span>Beat: 0.00</span></div>
-            <div class="playback-info-right"><span id="display-song-name">Normal</span><button id="display-song-difficulty" class="playback-difficulty-button" type="button" onclick="cambiarDificultadSiguiente()">NORMAL</button><span id="display-song-bpm">BPM: 160</span></div>
+            <div class="playback-info-left"><span id="txt-time">00:00.00</span><span id="txt-beat">Beat: 0.00</span><span id="txt-step">Step: 0</span></div>
+            <div class="playback-info-right"><span id="display-song-name">Normal</span><button id="display-song-difficulty" class="playback-difficulty-button" type="button" onclick="cambiarDificultadSiguiente()">NORMAL</button><span id="display-song-bpm">BPM: 160</span><span id="display-song-snap">1/16</span><span id="display-song-rate">1x</span></div>
         </div>
     </div>
 
@@ -487,6 +803,8 @@
             <select id="event-type-select" class="events-field" onchange="cambiarTipoEventoGCD()">
                 <option value="Focus Camera">Focus Camera</option>
                 <option value="Scroll Speed">Scroll Speed</option>
+                <option value="Scroll Velocity">Scroll Velocity</option>
+                <option value="Render Distance">Render Distance</option>
                 <option value="Set Camera Bop">Set Camera Bop</option>
                 <option value="Set Health Icon">Set Health Icon</option>
                 <option value="Zoom Camera">Zoom Camera</option>
@@ -521,11 +839,11 @@
             </div>
             <div class="events-actions-row">
                 <button class="event-delete-button" id="event-delete-button" type="button" onclick="eliminarEventoSeleccionado()" disabled><i class="fa-solid fa-trash"></i> Eliminar evento</button>
-                <button class="event-stack-button" id="event-stack-button" type="button" onclick="apilarEventoEnCasillaGCD()" disabled title="Pone otro evento del mismo tipo en esta casilla (luego puedes cambiar su tipo). También: Alt + clic en la casilla."><i class="fa-solid fa-layer-group"></i> Añadir otro evento en esta casilla</button>
+                <button class="event-stack-button" id="event-stack-button" type="button" onclick="apilarEventoEnCasillaGCD()" disabled title="Pone otro evento del mismo tipo en esta casilla (luego puedes cambiar su tipo). También: Alt + clic en la casilla."><i class="fa-solid fa-layer-group"></i> Cadena: añadir evento</button>
             </div>
             <div class="events-empty-state">
                 <i class="fa-solid fa-circle-info"></i>
-                <span>Selecciona un evento para editar su configuración.</span>
+                <span>Selecciona un evento para editarlo. Varios en la misma casilla = Cadena de eventos (Preview #4): elige cada uno en la grilla. Doble clic abre su ventana.</span>
             </div>
             <!-- V0.8.2i: Importar eventos de V-Slice desde .hxc (js/ImportarEventos.js) -->
             <div class="ie-section" id="ie-section">
@@ -569,9 +887,23 @@
             <div class="difficulty-actions difficulty-download-actions">
                 <button class="difficulty-action-button" id="difficulty-download-chart" type="button" onclick="descargarJsonVariacionActivaGCD('chart')" title="Descarga el chart.json de la variación actual (igual que dentro del .fnfc)"><i class="fa-solid fa-download"></i> Descargar Chart</button>
                 <button class="difficulty-action-button" id="difficulty-download-metadata" type="button" onclick="descargarJsonVariacionActivaGCD('metadata')" title="Descarga el metadata.json de la variación actual (igual que dentro del .fnfc)"><i class="fa-solid fa-download"></i> Descargar Metadata</button>
+                <button class="difficulty-action-button difficulty-import-button" id="difficulty-import-chart" type="button" onclick="importarChartJsonGCD()" title="Importa un chart.json (V-Slice) en la variación actual; después pide la canción (o Omitir)"><i class="fa-solid fa-file-import"></i> Importar Chart</button>
+                <button class="difficulty-action-button difficulty-import-button" id="difficulty-import-metadata" type="button" onclick="importarMetadataJsonGCD()" title="Importa un metadata.json (V-Slice) en la variación actual"><i class="fa-solid fa-file-import"></i> Importar Metadata</button>
             </div>
             <button class="difficulty-restore-button" type="button" onclick="restaurarDificultadesFaltantes()"><i class="fa-solid fa-rotate-left"></i> Añadir dificultad faltante</button>
-            <button class="difficulty-variation-button" type="button" onclick="mostrarEntradaNuevaVariacion()" title="Crear una variación nueva como copia de la variación activa"><i class="fa-solid fa-folder-plus"></i> Añadir variación de canción</button>
+            <button class="difficulty-variation-button" type="button" onclick="abrirModalAddVariationGCD()" title="Crear una variación (metadata + chart V-Slice)"><i class="fa-solid fa-folder-plus"></i> Añadir variación</button>
+            <div class="difficulty-footer-p4" id="difficulty-footer-p4">
+                <label class="events-field-label">Dificultad
+                  <input id="diff-footer-name" class="events-field" type="text" readonly value="">
+                </label>
+                <label class="events-field-label">Scroll speed
+                  <input id="diff-footer-speed" class="events-field" type="number" min="0.1" step="0.1" value="1" onchange="aplicarScrollSpeedFooterGCD()">
+                </label>
+                <label class="events-field-label">Difficulty rank
+                  <input id="diff-footer-rank" class="events-field" type="number" min="0" max="20" step="1" value="0" onchange="aplicarRankFooterGCD()">
+                </label>
+                <button type="button" class="difficulty-action-button" onclick="estimarDificultadGCD()"><i class="fa-solid fa-gauge-high"></i> Estimate</button>
+            </div>
         </div>
     </div>
 
@@ -614,14 +946,14 @@
 
     <div class="floating-editor-window help-window" id="help-window" role="dialog" aria-labelledby="help-window-title" aria-hidden="true">
         <div class="floating-window-header" id="help-window-header">
-            <div class="floating-window-title" id="help-window-title"><i class="fa-solid fa-circle-question"></i> Help</div>
-            <button class="floating-window-minimize" type="button" onclick="alternarMinimizarHelp()" aria-label="Minimizar Help"><i class="fa-solid fa-minus"></i></button>
-            <button class="floating-window-close" type="button" onclick="cerrarVentanaHelp()" aria-label="Cerrar Help"><i class="fa-solid fa-xmark"></i></button>
+            <div class="floating-window-title" id="help-window-title"><i class="fa-solid fa-circle-question"></i> Ayuda</div>
+            <button class="floating-window-minimize" type="button" onclick="alternarMinimizarHelp()" aria-label="Minimizar Ayuda"><i class="fa-solid fa-minus"></i></button>
+            <button class="floating-window-close" type="button" onclick="cerrarVentanaHelp()" aria-label="Cerrar Ayuda"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="floating-window-body help-content">
             <div class="events-window-toolbar">
                 <span class="events-window-kicker">CHART EDITOR GUIDE</span>
-                <span class="events-window-status">HELP</span>
+                <span class="events-window-status">AYUDA</span>
             </div>
             <section>
                 <h3>Inicio y archivos</h3>
@@ -757,11 +1089,13 @@
             <span class="char-anim-label" id="char-anim-opponent"></span>
             <div class="char-import-steps" id="char-steps-opponent" hidden></div>
             <input type="file" class="char-file-input" id="char-file-opponent" multiple hidden>
+            <button type="button" class="char-restore-fondo" onclick="alternarQuitarFondoPersonaje('opponent')" title="Mostrar fondo" aria-label="Mostrar fondo"><i class="fa-solid fa-image"></i></button>
         </div>
         <div class="char-preview-toolbar">
             <button class="char-import-btn" type="button" onclick="importarPersonaje('opponent')" title="Importar personaje (.json + .xml + .png)"><i class="fa-solid fa-file-import"></i> <span class="char-import-label">Importar personaje</span></button>
             <select class="char-anim-select char-requiere-personaje" id="char-anim-select-opponent" onchange="probarAnimacionPersonaje('opponent', this.value)" title="Probar una animación"></select>
             <button class="char-tool-btn char-requiere-personaje" type="button" onclick="voltearPersonaje('opponent')" title="Voltear (espejo)" aria-label="Voltear personaje"><i class="fa-solid fa-arrows-left-right"></i></button>
+            <button class="char-tool-btn" type="button" onclick="alternarQuitarFondoPersonaje('opponent')" title="Quitar fondo (deja solo el personaje)" aria-label="Quitar fondo"><i class="fa-solid fa-image"></i></button>
             <button class="char-tool-btn danger char-requiere-personaje" type="button" onclick="quitarPersonaje('opponent')" title="Quitar personaje" aria-label="Quitar personaje"><i class="fa-solid fa-trash"></i></button>
         </div>
     </div>
@@ -776,12 +1110,47 @@
             <span class="char-anim-label" id="char-anim-player"></span>
             <div class="char-import-steps" id="char-steps-player" hidden></div>
             <input type="file" class="char-file-input" id="char-file-player" multiple hidden>
+            <button type="button" class="char-restore-fondo" onclick="alternarQuitarFondoPersonaje('player')" title="Mostrar fondo" aria-label="Mostrar fondo"><i class="fa-solid fa-image"></i></button>
         </div>
         <div class="char-preview-toolbar">
             <button class="char-import-btn" type="button" onclick="importarPersonaje('player')" title="Importar personaje (.json + .xml + .png)"><i class="fa-solid fa-file-import"></i> <span class="char-import-label">Importar personaje</span></button>
             <select class="char-anim-select char-requiere-personaje" id="char-anim-select-player" onchange="probarAnimacionPersonaje('player', this.value)" title="Probar una animación"></select>
             <button class="char-tool-btn char-requiere-personaje" type="button" onclick="voltearPersonaje('player')" title="Voltear (espejo)" aria-label="Voltear personaje"><i class="fa-solid fa-arrows-left-right"></i></button>
+            <button class="char-tool-btn" type="button" onclick="alternarQuitarFondoPersonaje('player')" title="Quitar fondo (deja solo el personaje)" aria-label="Quitar fondo"><i class="fa-solid fa-image"></i></button>
             <button class="char-tool-btn danger char-requiere-personaje" type="button" onclick="quitarPersonaje('player')" title="Quitar personaje" aria-label="Quitar personaje"><i class="fa-solid fa-trash"></i></button>
+        </div>
+    </div>
+
+
+    <!-- Preview #4: Add Variation modal -->
+    <div class="import-chart-overlay" id="modal-add-variation" hidden role="dialog" aria-modal="true" aria-labelledby="add-var-title">
+        <div class="import-chart-panel add-variation-panel">
+            <div class="import-chart-header">
+                <div>
+                    <span class="import-chart-kicker">VARIATION</span>
+                    <h2 id="add-var-title">Añadir variación</h2>
+                    <p>Crea song-metadata-&lt;var&gt;.json y song-chart-&lt;var&gt;.json (V-Slice).</p>
+                </div>
+                <button type="button" class="import-chart-close" onclick="cerrarModalAddVariationGCD()" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="add-var-grid">
+                <label>Variation Name <input id="add-var-id" class="events-field" type="text" placeholder="erect" maxlength="32"></label>
+                <label>Song Name <input id="add-var-song" class="events-field" type="text"></label>
+                <label>Song Artist <input id="add-var-artist" class="events-field" type="text"></label>
+                <label>Charter <input id="add-var-charter" class="events-field" type="text"></label>
+                <label>Stage <input id="add-var-stage" class="events-field" type="text" placeholder="mainStage"></label>
+                <label>Note Style <input id="add-var-notestyle" class="events-field" type="text" value="funkin"></label>
+                <label>Album <input id="add-var-album" class="events-field" type="text" placeholder="volume1"></label>
+                <label>Sticker Pack <input id="add-var-stickers" class="events-field" type="text" placeholder="Default"></label>
+                <label>Player Character <input id="add-var-player" class="events-field" type="text" placeholder="bf"></label>
+                <label>Opponent Character <input id="add-var-opponent" class="events-field" type="text" placeholder="dad"></label>
+                <label>Girlfriend Character <input id="add-var-gf" class="events-field" type="text" placeholder="gf"></label>
+                <label>Starting BPM <input id="add-var-bpm" class="events-field" type="number" min="1" step="0.001" value="100"></label>
+            </div>
+            <div class="import-chart-actions" style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end">
+                <button type="button" class="difficulty-action-button" onclick="cerrarModalAddVariationGCD()">Cancel</button>
+                <button type="button" class="difficulty-action-button" style="background:#d6244e;color:#fff;border-color:#d6244e" onclick="confirmarModalAddVariationGCD()"><i class="fa-solid fa-plus"></i> Add</button>
+            </div>
         </div>
     </div>
 
@@ -912,6 +1281,49 @@
         </div>
     </div>
     <!-- MODAL DE RE-VINCULAR AUDIOS -->
+    <div class="modal-overlay" id="modal-importar-song">
+        <div class="modal-window">
+            <div class="modal-step active">
+                <div class="modal-header">
+                    <h2><i class="fa-solid fa-music" style="margin-right: 5px;"></i> Canción del chart importado</h2>
+                    <span class="close-modal-btn" onclick="gcdImpSongResponder('cancelar')" title="Cancelar importación"><i class="fa-solid fa-xmark"></i></span>
+                </div>
+                <p class="imp-song-texto">Elige la canción (Inst) para este chart. Si es la misma que ya usas, pulsa <b>Omitir</b> y se queda la canción asignada.</p>
+                <p class="imp-song-actual-wrap">Canción actual: <b id="imp-song-actual">—</b></p>
+                <div class="modal-inputs-scroll" style="padding: 10px 20px;">
+                    <div class="form-group">
+                        <label>Inst (Instrumental)</label>
+                        <div class="file-input-wrapper">
+                            <span class="file-label-text" id="label-imp-inst">Ninguno</span>
+                            <span class="file-btn-mock"><i class="fa-solid fa-magnifying-glass"></i> Buscar</span>
+                            <input type="file" id="file-imp-inst" accept=".ogg,.mp3,.wav,audio/*" onchange="gcdImpSongArchivo('file-imp-inst', 'label-imp-inst')">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Voces del jugador (opcional)</label>
+                        <div class="file-input-wrapper">
+                            <span class="file-label-text" id="label-imp-voice1">Ninguno</span>
+                            <span class="file-btn-mock"><i class="fa-solid fa-magnifying-glass"></i> Buscar</span>
+                            <input type="file" id="file-imp-voice1" accept=".ogg,.mp3,.wav,audio/*" onchange="gcdImpSongArchivo('file-imp-voice1', 'label-imp-voice1')">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Voces del oponente (opcional)</label>
+                        <div class="file-input-wrapper">
+                            <span class="file-label-text" id="label-imp-voice2">Ninguno</span>
+                            <span class="file-btn-mock"><i class="fa-solid fa-magnifying-glass"></i> Buscar</span>
+                            <input type="file" id="file-imp-voice2" accept=".ogg,.mp3,.wav,audio/*" onchange="gcdImpSongArchivo('file-imp-voice2', 'label-imp-voice2')">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-buttons imp-song-botones" style="padding: 15px 20px;">
+                    <button class="btn btn-cancel" id="btn-imp-song-omitir" onclick="gcdImpSongResponder('omitir')"><i class="fa-solid fa-forward"></i> Omitir</button>
+                    <button class="btn btn-confirm" id="btn-imp-song-usar" onclick="gcdImpSongResponder('usar')" disabled><i class="fa-solid fa-check"></i> Usar esta canción</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="modal-revincular-audio">
         <div class="modal-window">
             <div class="modal-step active">
@@ -958,7 +1370,10 @@
     </div>
     
     <script>
-  if ('serviceWorker' in navigator) {
+  // En el APK los archivos ya vienen dentro de la app: sin service worker (evita versiones viejas en caché).
+  if (window.GCDAndroid && 'serviceWorker' in navigator) {
+    try { navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {}); } catch (e) {}
+  } else if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js')
         .then(reg => console.log('Service Worker registrado con éxito', reg))
@@ -968,29 +1383,62 @@
 </script>
 
     <!-- TUS SCRIPTS MODULARES -->
+    <script src="js/ModalesGCD.js?v=083g"></script>
     <script src="js/variables.js?v=082m"></script>
-    <script src="js/audio.js?v=082m"></script>
-    <script src="js/charter.js?v=084v"></script>
+    <script src="js/audio.js?v=083pg26"></script>
+    <script src="js/charter.js?v=083pg26"></script>
     <script src="js/EditorAcciones.js?v=082m"></script>
     <script src="js/EasingGCD.js?v=082m"></script>
-    <script src="js/EventosGCD.js?v=082m"></script>
-    <script src="js/AnimateAtlas.js?v=082m"></script>
-    <script src="js/VisualizarPersonajes.js?v=082n3"></script>
-    <script src="js/NoteEvents.js?v=082n3"></script>
+    <script src="js/EventosGCD.js?v=083pg20"></script>
+    <script src="js/TimingGCD.js?v=083pg26"></script>
+    <script src="js/Preview4UI.js?v=083pg20"></script>
+    <script src="js/AnimateAtlas.js?v=083pg13"></script>
+    <script src="js/VisualizarPersonajes.js?v=083pg20"></script>
+    <script src="js/NoteEvents.js?v=083pg20"></script>
     <script src="js/ImportarEventos.js?v=082n3"></script>
     <script src="js/astc.js?v=082n3"></script>
-    <script src="js/ImagenesASTC.js?v=082n3"></script>
-    <script src="js/ModoLibre.js?v=082m"></script>
-    <script src="js/PilaNotas.js?v=082m"></script>
+    <script src="js/ImagenesASTC.js?v=083t32"></script>
+    <script src="js/ModoLibre.js?v=083pg14"></script>
+    <script src="js/PilaNotas.js?v=083pg22"></script>
     <script src="js/CharteoRapido.js?v=082r4"></script>
     <script src="js/SeleccionDistancia.js?v=082r5"></script>
-    <script src="js/ImportChart.js?v=082n"></script>
+    <script src="js/ImportChart.js?v=083pg26"></script>
     <script src="js/archivador.js?v=082n"></script>
-    <script src="js/Variaciones.js?v=082n"></script>
-    <script src="js/StageEditor.js?v=082m"></script>
-    <script src="js/menu.js?v=082nf3"></script>
+    <script src="js/Variaciones.js?v=083pg20"></script>
+    <script src="js/ImportarJsonGCD.js?v=083pg14"></script>
+    <script src="js/StageDefaults.js?v=083f"></script>
+    <script src="js/StageEditor.js?v=083pg13"></script>
+    <script src="js/StageEditorV5.js?v=083pg13"></script>
+    <script src="js/StageImportar.js?v=083pg11"></script>
+    <script src="js/StagePersonajes.js?v=083pg13"></script>
+    <script src="js/StageArchivar.js?v=083t42"></script>
+    <script src="js/StageVertical.js?v=083o"></script>
+    <script src="js/AnimationEditor.js?v=083z"></script>
+    <script src="js/AnimationImportar.js?v=083pg13"></script>
+    <script src="js/AnimationR3.js?v=083z"></script>
+    <script src="js/AnimationR4.js?v=083t32"></script>
+<script src="js/AnimationR5.js?v=083z"></script>
+<script src="js/AnimationR6.js?v=083z2"></script>
+<script src="js/AnimationVertical.js?v=083z2"></script>
+<script src="js/CameraHScript.js?v=083cee"></script>
+<script src="js/CameraScripts.js?v=083cee"></script>
+<script src="js/CameraEditor.js?v=083pg25"></script>
+<script src="js/ShaderEditor.js?v=083cee"></script>
+    <script src="js/menu.js?v=083pg26"></script>
     <script src="js/GCDUpdate.js?v=082n3"></script>
 <script src="js/Tema.js?v=082r5b"></script>
 <script src="js/PantallaCompleta.js?v=082r6"></script>
+<script src="js/IconosGCD.js?v=083t42"></script>
+<script src="js/AudioGCD.js?v=083pg24"></script>
+<script src="js/PersonalizacionGCD.js?v=083pg24"></script>
+<script src="js/PantallaCarga.js?v=083t32"></script>
+<script src="js/Descargas.js?v=083pg12"></script>
+<script src="js/i18n-en.js?v=083pg25"></script>
+<script src="js/i18n-pt.js?v=083pg25"></script>
+<script src="js/i18n.js?v=083t38"></script>
+<script src="js/InterfaceGCD.js?v=083pg24"></script>
+<script src="js/ProyectosGCD.js?v=083pg11"></script>
+<script src="js/ComodidadGCD.js?v=083pg11"></script>
+<script src="js/SoporteGCD.js?v=083pg11"></script>
 </body>
 </html>
