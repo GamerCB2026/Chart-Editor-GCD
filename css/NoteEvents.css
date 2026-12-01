@@ -143,3 +143,6 @@ body.nk-badge-img .note-kind-badge.unknown { box-shadow: 0 0 0 1.5px #ff5b84; bo
     body.portrait-allowed .nk-main-btn { min-height: 50px; }
     body.portrait-allowed .nk-btn { padding: 9px 8px; }
 }
+
+/* Preview #4: notekinds con color */
+.nk-kind-item[style*="--nk-c"] { border-left: 4px solid var(--nk-c, #ff91f1); padding-left: 8px; }

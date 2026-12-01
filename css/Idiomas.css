@@ -1,0 +1,6 @@
+
+/* V0.8.3 · selector de idioma */
+#gcd-idioma-flot { margin: 8px 10px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(128,128,128,.4); background: rgba(128,128,128,.15); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+#gcd-idioma-flot option { color: #111; background: #fff; }
+#gcd-idioma-item .theme-selector-row { flex-wrap: wrap; }
+.gcd-flag { display: inline-block; min-width: 26px; padding: 2px 5px; margin-right: 4px; border-radius: 6px; background: rgba(128,128,128,.25); font-size: 11px; font-weight: 800; text-align: center; }

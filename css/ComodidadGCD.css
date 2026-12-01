@@ -1,0 +1,226 @@
+/* V0.8.3 — ComodidadGCD: solo comodidad y adaptación a móvil (horizontal/vertical) y PC.
+   NO cambia la temática ni la organización de cada editor; solo extiende tamaños, aire y safe-area. */
+
+/* ---- Global: sin zoom accidental por doble toque, respetar notch, sin scroll-chaining ---- */
+#main-menu button, #main-menu .folder-card, #main-menu select, #main-menu input,
+.stage-editor button, .anim-editor button, .cam-editor button, #editor-workspace button,
+.stg-menu-btn, .ae-menu-btn, .ce-menu-btn, .top-menu-btn, .stg-drop button, .ae-drop button, .ce-drop button { touch-action: manipulation; }
+.stg-area, .ae-area, .ce-preview, #editor-workspace .chart-scroll, .cmg-sheet { overscroll-behavior: contain; }
+
+/* ---- Objetivos táctiles cómodos (coarse = dedo) en los menús de los 4 editores ---- */
+@media (pointer: coarse) {
+  .stg-menu-btn, .ae-menu-btn, .ce-menu-btn, .top-menu-btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .stg-drop button, .ae-drop button, .ce-drop button, .dropdown-item { min-height: 46px !important; }
+  .stg-win-head button, .ce-win-h button { min-width: 44px !important; min-height: 44px !important; }
+  /* las barras de menús no deben cortar botones: se pueden deslizar */
+  /* (El scroll horizontal de la barra se quitó: recortaba los menús Archivos/Editar en horizontal.) */
+}
+
+/* ---- Safe-area para las barras pegadas a los bordes ---- */
+@supports (padding: env(safe-area-inset-left)) {
+  .stg-menubar, .ae-menubar, .ce-menubar, .top-menu-bar { padding-left: calc(10px + env(safe-area-inset-left)); padding-right: calc(10px + env(safe-area-inset-right)); }
+  .stg-bottombar, .cam-editor.ce-movil .ce-transport { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+}
+
+/* ---- Teclado virtual: el modal/campo enfocado no queda tapado ---- */
+.cmg-keyboard .modal-window, .cmg-keyboard .stg-modal-box, .cmg-keyboard .ae-modal-caja, .cmg-keyboard .ce-modal { max-height: 72vh; overflow: auto; }
+#main-menu input, #main-menu select, .stg-win input, .ce-win input, .ae-modal input { scroll-margin: 90px; }
+
+/* ---- Vertical (celular de pie): hojas inferiores cómodas y sin desbordes ---- */
+@media (max-width: 640px) and (orientation: portrait), (max-width: 480px) {
+  .modal-window, .stg-modal-box, .ae-modal-caja, .ce-modal { width: calc(100vw - 20px) !important; max-width: 480px; max-height: 86vh; }
+  .modal-buttons, .ae-modal-pie, .ce-modal-f { position: sticky; bottom: 0; background: inherit; padding-top: 10px; }
+  .modal-buttons button, .ae-modal-pie button, .ce-modal-f button, .stg-modal-box .btn { min-height: 46px; flex: 1 1 auto; }
+  .stg-win, .ce-win { border-radius: 16px 16px 0 0 !important; }
+  /* el aviso de rotación no estorba a los apartados ya adaptados */
+  .cmg-sheet-grab { display: block; width: 42px; height: 5px; border-radius: 3px; margin: 6px auto 2px; background: rgba(255,255,255,.4); }
+}
+
+/* ---- Horizontal de celular: aprovechar el alto, barras compactas ---- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .modal-window, .stg-modal-box, .ae-modal-caja, .ce-modal { max-height: 94vh; overflow: auto; }
+  #main-menu .panel-header.pg-hero { min-height: 0; }
+}
+
+/* ---- PC: un poco más de aire y agrupación, sin cambiar la organización ---- */
+@media (hover: hover) and (min-width: 1000px) {
+  .stg-drop, .ae-drop, .ce-drop, .dropdown-menu { padding: 6px !important; border-radius: 12px; }
+  .stg-drop button, .ae-drop button, .ce-drop button, .dropdown-item { border-radius: 8px; }
+  .stg-drop hr, .ae-drop hr, .ce-drop hr, .dropdown-divider { opacity: .5; margin: 5px 4px; }
+  .top-menu-btn, .stg-menu-btn, .ae-menu-btn, .ce-menu-btn { border-radius: 8px; }
+}
+
+/* ---- Tooltips suaves para botones con title (no tapan nada, solo PC) ---- */
+@media (hover: hover) and (pointer: fine) {
+  .cmg-tip { position: relative; }
+  .cmg-tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) translateY(4px);
+    padding: 5px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; color: #fff; background: rgba(15,15,22,.95);
+    border: 1px solid rgba(255,255,255,.18); border-radius: 7px; box-shadow: 0 6px 16px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 999; }
+  .cmg-tip:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .cmg-tip::after { transition: none; } }
+
+/* ---- FIX horizontal: poder entrar siempre a los apartados (Archivos, Editar, ...) de los editores ---- */
+/* Chart y Animation: su barra ya no se recorta (se quitó el overflow que metía ComodidadGCD). Stage/Camera conservan su scroll propio. */
+@media (orientation: landscape) and (max-height: 640px) {
+  /* la barra puede envolver, pero NUNCA recorta el desplegable del menú */
+  .top-menu-bar { flex-wrap: wrap; }
+  /* el desplegable abierto queda por encima de todo y se puede desplazar si es largo */
+  .menu-item-wrapper.open .dropdown-menu,
+  .anim-editor .ae-menu.open .ae-drop,
+  .stage-editor .stg-menu.open .stg-drop,
+  .cam-editor .ce-menu.open .ce-drop { max-height: 76vh; overflow-y: auto; z-index: 9000; }
+}
+
+/* ---- Rendimiento: aislar el repintado de las capas decorativas (no cambia su aspecto) ---- */
+.pg-fx, .pg-deco, .pg-stripes { contain: layout paint; }
+.pg-cover, .pg-tag, .pg-cam { contain: paint; }
+.pg-disco img, .pg-arrows img, .pg-fx i { will-change: transform; }
+
+/* ---- Candado del título de Shader Editor (evita que background-clip:text lo oculte) ---- */
+#panel-shd .panel-title .shd-title-lock {
+  -webkit-text-fill-color: var(--sh-accent, #c084fc) !important;
+  color: var(--sh-accent, #c084fc) !important;
+  margin-right: 10px;
+}
+
+/* ---- Botón Reportar errores en esquina (solo inicio y menú principal) ---- */
+.gcd-report-btn {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(255,255,255,.32);
+  background: rgba(15,17,26,.72);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  box-shadow: 0 4px 14px rgba(0,0,0,.38);
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.gcd-report-btn i { color: #fbbf24; font-size: 14px; }
+.gcd-report-btn:hover { transform: translateY(-1px); border-color: #fbbf24; background: rgba(24,27,42,.92); }
+#main-menu.gcd-screen-section .gcd-report-btn,
+#main-menu.hidden .gcd-report-btn { display: none !important; }
+@media (max-width: 640px) {
+  .gcd-report-btn { min-height: 36px; padding: 6px 11px; font-size: 12px; }
+}
+
+/* ---- Banner detector de errores (cerrable, sin spam) ---- */
+.gcd-err-banner {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(94vw, 560px);
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(248,113,113,.65);
+  background: rgba(22,18,28,.96);
+  color: #fff;
+  box-shadow: 0 12px 32px rgba(0,0,0,.55);
+  font-family: var(--gcd-ui, system-ui, sans-serif);
+}
+.gcd-err-banner[hidden] { display: none !important; }
+.gcd-err-ico { color: #f87171; font-size: 18px; flex: 0 0 auto; }
+.gcd-err-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.gcd-err-txt { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+.gcd-err-det { font-size: 11px; color: rgba(255,255,255,.68); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gcd-err-link {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: #ef4444;
+  color: #fff !important;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.gcd-err-link:hover { background: #dc2626; }
+.gcd-err-x {
+  flex: 0 0 auto;
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  cursor: pointer;
+  display: grid; place-items: center;
+}
+.gcd-err-x:hover { background: rgba(255,255,255,.2); }
+
+/* ---- Rendimiento APK y editores abiertos (evita tirones sin quitar el estilo visual) ---- */
+body.ce-abierto #main-menu,
+body.anim-editor-abierto #main-menu,
+body.stage-editor-abierto #main-menu,
+#main-menu.hidden {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.ce-abierto #main-menu *,
+body.anim-editor-abierto #main-menu *,
+body.stage-editor-abierto #main-menu *,
+#main-menu.hidden * {
+  animation-play-state: paused !important;
+}
+html.gcd-apk *,
+html.gcd-apk *::before,
+html.gcd-apk *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.gcd-apk #main-menu.gcd-screen-section .gcd-fx-glow {
+  animation-play-state: paused !important;
+  opacity: .22;
+}
+html.gcd-apk .gcd-particle:nth-child(n+7) { display: none !important; }
+html.gcd-apk .pg-card { will-change: transform; }
+
+/* ---- Landscape cómodo (Chart + Stage + Animation + Camera): sin solapes ni paneles apretados ---- */
+@media (orientation: landscape) and (max-height: 560px) {
+  .top-prototype-text { display: none !important; } /* evitaba solape con .beta-badge V0.8.3 B1 */
+  .beta-badge { top: 4px; right: 8px; font-size: 11px; padding: 3px 6px; z-index: 10050; }
+  #editor-workspace .top-menu-bar { height: auto; min-height: 30px; flex-wrap: wrap; gap: 2px; padding: 2px 6px; }
+  #editor-workspace .top-menu-btn { padding: 5px 8px; font-size: 11px; min-height: 28px; }
+  #editor-workspace .workspace-body { grid-template-columns: minmax(150px, 22vw) 1fr minmax(110px, 16vw); height: calc(100dvh - 58px); gap: 0; }
+  #editor-workspace .control-panel-left, #editor-workspace .control-panel-right { overflow-y: auto; overscroll-behavior: contain; padding: 6px; gap: 6px; }
+  #editor-workspace .control-panel-left .panel-section, #editor-workspace .control-panel-right .panel-section { margin: 0; }
+  #editor-workspace .left-play-btn, #editor-workspace .sustain-btn { padding: 8px 6px; font-size: 11px; min-height: 36px; }
+  #editor-workspace .bottom-playback-bar { height: 26px; font-size: 11px; padding: 0 8px; }
+  /* Stage / Animation / Camera */
+  .stg-menubar, .ae-menubar, .ce-menubar { flex-wrap: wrap; min-height: 0; }
+  .stg-menu-btn, .ae-menu-btn, .ce-menu-btn { min-height: 34px; padding: 4px 8px; font-size: 12px; }
+  .stg-area, .ae-area, .ce-preview { max-height: calc(100dvh - 72px); }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  #editor-workspace .workspace-body { grid-template-columns: minmax(130px, 20vw) 1fr minmax(96px, 14vw); }
+  #editor-workspace .control-panel-right .character-card small { display: none; }
+}
+/* Solo APK: el botón Test Song de Ajustes; en web permanece oculto */
+html:not(.gcd-apk) #gcd-apk-testsong { display: none !important; }
+html.gcd-apk #gcd-apk-testsong { display: flex !important; }
+
+/* ---- APK perf 2: menos trabajo en segundo plano ---- */
+html.gcd-apk .gcd-fx-glow { animation-duration: 120s !important; }
+html.gcd-apk #main-menu.gcd-screen-section .gcd-fx-glow,
+html.gcd-apk #main-menu.hidden .gcd-fx-glow { display: none !important; }
+html.gcd-apk .pg-card { transition: transform .12s ease !important; }
+html.gcd-apk .pg-disco img, html.gcd-apk .pg-arrows img { will-change: auto; }
+html.gcd-apk body.ce-abierto .gcd-err-banner,
+html.gcd-apk body.anim-editor-abierto .gcd-err-banner { bottom: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  html.gcd-apk * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

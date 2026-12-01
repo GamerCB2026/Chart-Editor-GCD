@@ -1,0 +1,79 @@
+/* V0.8.3 B1 (t32) — Importar Chart/Metadata, gestos táctiles y formatos móviles (Stage / Animation / Camera). */
+
+/* ---------- Ventana Dificultad: Importar debajo de cada Descargar ---------- */
+.difficulty-actions.difficulty-download-actions .difficulty-import-button { border-color: #ffd166; color: #ffe9b0; }
+.difficulty-actions.difficulty-download-actions .difficulty-import-button:hover { background: #3a3220; }
+html[data-theme="light"] .difficulty-actions.difficulty-download-actions .difficulty-import-button { border-color: #e0a100 !important; color: #3b2a00 !important; }
+html[data-theme="light"] .difficulty-actions.difficulty-download-actions .difficulty-import-button:hover { background: #efe3c2 !important; }
+#modal-importar-song .imp-song-texto { font-size: 12px; color: var(--text-sub); padding: 15px 20px 0; line-height: 1.45; }
+#modal-importar-song .imp-song-actual-wrap { font-size: 12px; color: #ffd166; padding: 6px 20px 0; overflow-wrap: anywhere; }
+#modal-importar-song .imp-song-botones { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+#modal-importar-song .imp-song-botones .btn { min-height: 40px; }
+#modal-importar-song #btn-imp-song-usar:disabled { opacity: .5; cursor: not-allowed; }
+@media (pointer: coarse) { .difficulty-action-button { min-height: 40px; font-size: 12px; } }
+
+/* ---------- Camera Editor: gestos + celular ---------- */
+.cam-editor .ce-preview canvas { touch-action: none; cursor: grab; }
+.cam-editor .ce-preview canvas:active { cursor: grabbing; }
+.cam-editor .ce-vista-reset { position: absolute; top: 8px; right: 8px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px;
+  border: 1px solid var(--ce-accent); border-radius: 18px; background: rgba(0,0,0,.55); color: var(--ce-text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.cam-editor .ce-vista-reset[hidden] { display: none; }
+@media (pointer: coarse) {
+  .cam-editor .ce-menu-btn { min-height: 40px; padding: 8px 12px; }
+  .cam-editor .ce-drop button { min-height: 44px; font-size: 14px; }
+  .cam-editor .ce-btn { min-height: 40px; }
+  .cam-editor .ce-win-h button { width: 40px; height: 40px; }
+  .cam-editor .ce-f input, .cam-editor .ce-f select, .cam-editor .ce-win button { min-height: 40px; font-size: 14px; }
+}
+/* vertical: barra de menús en una sola fila deslizable, transporte compacto y ventanas como hoja inferior */
+.cam-editor.ce-movil .ce-menubar { flex-wrap: nowrap; overflow-x: auto; overflow-y: visible; scrollbar-width: none; min-height: 46px; padding: 3px 6px; }
+.cam-editor.ce-movil .ce-menubar::-webkit-scrollbar { display: none; }
+.cam-editor.ce-movil .ce-logo span, .cam-editor.ce-movil .ce-logo { font-size: 11px; margin-right: 4px; white-space: nowrap; flex: none; }
+.cam-editor.ce-movil .ce-menu { flex: none; position: static; }
+.cam-editor.ce-movil .ce-title { display: none; }
+.cam-editor.ce-movil .ce-drop { position: fixed; left: 8px; right: 8px; bottom: 8px; top: auto; max-height: 60vh; overflow: auto; z-index: 80; box-shadow: 0 -10px 40px rgba(0,0,0,.6); }
+.cam-editor.ce-movil .ce-preview { max-height: 36vh; }
+.cam-editor.ce-movil .ce-transport { display: grid; grid-template-columns: auto 1fr auto auto; grid-template-areas: "ini time seg arch" "play play cam zoom"; gap: 8px; padding: 8px 10px; align-items: center; }
+.cam-editor.ce-movil .ce-transport [data-c="inicio"] { grid-area: ini; }
+.cam-editor.ce-movil .ce-transport .ce-time { grid-area: time; order: 0; flex-basis: auto; text-align: left; font-size: 17px; }
+.cam-editor.ce-movil .ce-transport .ce-info { display: none; }
+.cam-editor.ce-movil .ce-transport #ce-seguir { grid-area: seg; font-size: 0 !important; gap: 0; }
+.cam-editor.ce-movil .ce-transport #ce-seguir i { font-size: 16px; }
+.cam-editor.ce-movil .ce-transport [data-c="archivar"] { grid-area: arch; }
+.cam-editor.ce-movil .ce-playbtn { grid-area: play; width: 100% !important; height: 52px !important; min-width: 0 !important; border-radius: 26px !important; font-size: 15px !important; gap: 8px; }
+.cam-editor.ce-movil .ce-playbtn i { font-size: 20px; }
+.cam-editor.ce-movil .ce-transport [data-c="add-cam"] { grid-area: cam; }
+.cam-editor.ce-movil .ce-transport [data-c="add-zoom"] { grid-area: zoom; }
+.cam-editor.ce-movil .ce-tl { min-height: 180px; }
+.cam-editor.ce-movil .ce-win { max-height: 46vh !important; border-radius: 16px 16px 12px 12px; }
+.cam-editor.ce-movil .ce-win.min { width: auto !important; }
+/* horizontal en el celular: menús compactos, vista grande y ventanas en un panel lateral */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cam-editor:not(.ce-movil) .ce-menubar { height: 36px; }
+  .cam-editor:not(.ce-movil) .ce-menu-btn { min-height: 32px; padding: 4px 9px; }
+  .cam-editor:not(.ce-movil) .ce-drop { top: 32px; max-height: calc(100vh - 44px); overflow: auto; }
+  .cam-editor:not(.ce-movil) .ce-transport { height: 40px; gap: 6px; padding: 0 6px; flex-wrap: nowrap; }
+  .cam-editor:not(.ce-movil) .ce-transport .ce-time { min-width: 0; font-size: 13px; }
+  .cam-editor:not(.ce-movil) .ce-transport .ce-info { display: none; }
+  .cam-editor:not(.ce-movil) .ce-transport .ce-btn { min-height: 32px; padding: 4px 8px; font-size: 12px; }
+  .cam-editor:not(.ce-movil) #ce-seguir { font-size: 0 !important; }
+  .cam-editor:not(.ce-movil) #ce-seguir i { font-size: 14px; }
+  .cam-editor:not(.ce-movil) .ce-tl { height: 40%; min-height: 120px; }
+  .cam-editor:not(.ce-movil) .ce-win { position: fixed !important; left: auto !important; right: 6px !important; top: 42px !important; bottom: 6px !important; width: min(320px, 42vw) !important; max-height: none !important; }
+  .cam-editor:not(.ce-movil) .ce-win.min { bottom: auto !important; }
+  .cam-editor:not(.ce-movil) .ce-win-h { cursor: default; }
+  .cam-editor:not(.ce-movil) .ce-f { grid-template-columns: 90px 1fr; }
+}
+
+/* ---------- Animation Editor: el dedo mueve sin que la página se desplace ---------- */
+#ae-canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) {
+  #anim-editor .ae-menu-btn { min-height: 40px; }
+  #anim-editor button { min-height: 36px; }
+}
+
+/* ---------- Stage Editor: objetivos táctiles más cómodos ---------- */
+@media (pointer: coarse) {
+  .stage-editor .stg-menu-btn, .stage-editor .stg-menubar button { min-height: 40px; }
+  .stage-editor .stg-win-head button { min-width: 38px; min-height: 38px; }
+}

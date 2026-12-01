@@ -1,0 +1,176 @@
+/* V0.8.3 pg16 — Preview #4 UI (grilla, colas, downscroll, visualizador, ventanas) */
+
+/* Timing */
+.timing-header-pink { background: linear-gradient(90deg, #e85a9b, #c43d7a) !important; border-bottom-color: #ff8fc4 !important; }
+.timing-header-pink .floating-window-title { color: #fff; }
+.timing-header-pink .floating-window-title i { color: #ffe6f3; }
+.timing-row-p4 { margin-bottom: 8px; padding: 8px; border: 1px solid #3a3448; border-radius: 8px; background: #1a1724; }
+.timing-row-main { font-size: 12px; color: #ddd6ef; }
+.timing-window-p4 { border-color: #e85a9b; z-index: 1300; }
+
+/* Cola de duración: amarillo, como un sustain */
+/* Cola de duración: amarillo, sale desde la línea (centro de la casilla) */
+.event-duration-tail {
+  position: absolute; left: 50%; top: 50%; width: 6px; margin-left: -3px;
+  background: #ffdf00;
+  border-radius: 2px; pointer-events: none; z-index: 3;
+  box-shadow: none;
+}
+.events-side .grid-cell, .events-column .grid-cell, .events-column, .grid-column, .grid-cell { overflow: visible; }
+
+/* Notas centradas en la casilla = sobre la línea del centro (hitbox alineada) */
+.grid-note-circle {
+  position: relative; left: auto; top: auto;
+  transform: scale(0.95);
+}
+.sustain-line { top: 22px; }
+
+/* Workspace OPACO (evita componer toda la grilla contra los personajes).
+   El canvas de ondas vive DENTRO del workspace, detrás de las notas. */
+.editor-center-column,
+#scroll-workspace {
+  background-color: var(--bg-workspace) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  filter: none;
+}
+html[data-theme="light"] .editor-center-column,
+html[data-theme="light"] #scroll-workspace { background-color: var(--bg-workspace) !important; box-shadow: none !important; }
+.grid-cell, .grid-column, .events-column, .events-side .grid-cell, .events-column .grid-cell { overflow: visible !important; }
+.grid-cell-lead { pointer-events: none; cursor: default; opacity: 0.7; }
+
+/* Grilla Preview 4 (por defecto). html.gcd-classic-grid usa la de cuadritos. */
+html:not(.gcd-classic-grid) .v-slice-grid-container {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  z-index: 2;
+}
+html:not(.gcd-classic-grid) .grid-column {
+  background: transparent;
+  border-right: none;
+}
+html:not(.gcd-classic-grid) .grid-cell {
+  background-color: transparent !important;
+  border-top-color: transparent !important;
+}
+html:not(.gcd-classic-grid) .grid-column:nth-child(even) .grid-cell:nth-child(odd),
+html:not(.gcd-classic-grid) .grid-column:nth-child(odd) .grid-cell:nth-child(even) { background-color: transparent !important; }
+html:not(.gcd-classic-grid) .grid-cell::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  z-index: 1;
+  transform: translateY(-50%);
+}
+html:not(.gcd-classic-grid) .grid-cell.beat-line::before { height: 2px; background: rgba(255, 255, 255, 0.5); }
+html:not(.gcd-classic-grid) .grid-cell.measure-line::before { height: 2px; background: rgba(255, 255, 255, 0.92); }
+html:not(.gcd-classic-grid) .events-side .grid-cell,
+html:not(.gcd-classic-grid) .events-side .grid-cell:nth-child(odd) { background-color: rgba(20, 18, 28, 0.28) !important; }
+html:not(.gcd-classic-grid) .events-side { border-left-color: rgba(255, 255, 255, 0.28); }
+html:not(.gcd-classic-grid) .oponent-side { border-right-color: rgba(255, 255, 255, 0.28); }
+html:not(.gcd-classic-grid) .grid-cell-lead::before { background: rgba(255, 255, 255, 0.12); }
+
+html:not(.gcd-classic-grid)[data-theme="light"] .v-slice-grid-container { background-color: transparent !important; box-shadow: none !important; }
+html:not(.gcd-classic-grid)[data-theme="light"] .grid-column { background: transparent !important; border-right: none !important; }
+html:not(.gcd-classic-grid)[data-theme="light"] .grid-cell,
+html:not(.gcd-classic-grid)[data-theme="light"] .grid-column:nth-child(even) .grid-cell:nth-child(odd),
+html:not(.gcd-classic-grid)[data-theme="light"] .grid-column:nth-child(odd) .grid-cell:nth-child(even) { background-color: transparent !important; border-top-color: transparent !important; }
+html:not(.gcd-classic-grid)[data-theme="light"] .grid-cell::before { background: rgba(0, 0, 0, 0.22); }
+html:not(.gcd-classic-grid)[data-theme="light"] .grid-cell.beat-line::before { background: rgba(0, 0, 0, 0.5); }
+html:not(.gcd-classic-grid)[data-theme="light"] .grid-cell.measure-line::before { background: #000; }
+html:not(.gcd-classic-grid)[data-theme="light"] .events-side .grid-cell,
+html:not(.gcd-classic-grid)[data-theme="light"] .events-side .grid-cell:nth-child(odd) { background-color: rgba(255, 255, 255, 0.45) !important; }
+html:not(.gcd-classic-grid)[data-theme="light"] .events-side { border-left-color: #111 !important; }
+html:not(.gcd-classic-grid)[data-theme="light"] .oponent-side { border-right-color: #111 !important; }
+
+/* Antiguo Chart Editor Interfaz: grilla de cuadritos (antes de Preview 4). */
+html.gcd-classic-grid .v-slice-grid-container {
+  background-color: rgba(22, 20, 33, 0.4) !important;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.9) !important;
+}
+html.gcd-classic-grid .grid-column { border-right: 1px solid rgba(60, 60, 69, 0.3); }
+html.gcd-classic-grid .grid-column:last-child { border-right: none; }
+html.gcd-classic-grid .grid-cell {
+  background-color: rgba(36, 36, 46, 0.6) !important;
+  border-top: 1px solid rgba(60, 60, 69, 0.4) !important;
+}
+html.gcd-classic-grid .grid-column:nth-child(even) .grid-cell:nth-child(odd),
+html.gcd-classic-grid .grid-column:nth-child(odd) .grid-cell:nth-child(even) { background-color: rgba(27, 27, 36, 0.6) !important; }
+html.gcd-classic-grid .grid-cell::before { content: none !important; display: none !important; }
+html.gcd-classic-grid .grid-cell.beat-line { border-top: 2px solid rgba(255, 255, 255, 0.25) !important; }
+html.gcd-classic-grid .grid-cell.measure-line { border-top: 3px solid rgba(255, 255, 255, 0.75) !important; }
+html.gcd-classic-grid .events-side .grid-cell { background-color: rgba(52, 43, 60, 0.65) !important; }
+html.gcd-classic-grid .events-side .grid-cell:nth-child(odd) { background-color: rgba(40, 34, 48, 0.65) !important; }
+
+html.gcd-classic-grid[data-theme="light"] .v-slice-grid-container { background-color: rgba(229, 227, 238, 0.4) !important; box-shadow: 0 0 30px rgba(152, 129, 129, 0.9) !important; }
+html.gcd-classic-grid[data-theme="light"] .grid-column { border-right: 1px solid rgba(209, 209, 215, 0.3) !important; }
+html.gcd-classic-grid[data-theme="light"] .grid-column:last-child { border-right: none !important; }
+html.gcd-classic-grid[data-theme="light"] .grid-cell { background-color: rgba(221, 221, 228, 0.6) !important; border-top: 1px solid rgba(209, 209, 215, 0.4) !important; }
+html.gcd-classic-grid[data-theme="light"] .grid-column:nth-child(even) .grid-cell:nth-child(odd),
+html.gcd-classic-grid[data-theme="light"] .grid-column:nth-child(odd) .grid-cell:nth-child(even) { background-color: rgba(226, 226, 234, 0.6) !important; }
+html.gcd-classic-grid[data-theme="light"] .grid-cell.beat-line { border-top: 2px solid rgba(64, 64, 64, 0.25) !important; }
+html.gcd-classic-grid[data-theme="light"] .grid-cell.measure-line { border-top: 3px solid rgba(64, 64, 64, 0.75) !important; }
+html.gcd-classic-grid[data-theme="light"] .events-side .grid-cell { background-color: rgba(219, 213, 225, 0.65) !important; }
+html.gcd-classic-grid[data-theme="light"] .events-side .grid-cell:nth-child(odd) { background-color: rgba(224, 220, 230, 0.65) !important; }
+
+/* Visualizador: un solo control "quitar fondo" */
+.char-restore-fondo {
+  display: none;
+  position: absolute; right: 6px; bottom: 6px; z-index: 9;
+  width: 28px; height: 28px; border: 1px solid #4a4258; border-radius: 6px;
+  background: rgba(25, 23, 34, 0.9); color: #ddd6ef; cursor: pointer;
+  align-items: center; justify-content: center; font-size: 12px;
+}
+.char-preview-window.char-no-fondo {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.char-preview-window.char-no-fondo .char-preview-header,
+.char-preview-window.char-no-fondo .char-preview-toolbar,
+.char-preview-window.char-no-fondo .char-preview-empty,
+.char-preview-window.char-no-fondo .char-anim-label,
+.char-preview-window.char-no-fondo .char-import-steps { display: none !important; }
+.char-preview-window.char-no-fondo .char-preview-body { background: transparent !important; }
+.char-preview-window.char-no-fondo .char-restore-fondo { display: inline-flex; }
+
+.difficulty-footer-p4 {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid #332f42;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.difficulty-footer-p4 .difficulty-action-button { grid-column: 1 / -1; }
+
+.add-variation-panel { width: min(520px, 94vw); max-height: 90vh; overflow: auto; }
+.add-var-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.add-var-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #c9c4d6; font-weight: 700; }
+
+.dropdown-menu-wide { width: 240px; }
+.dropdown-menu-wide .dropdown-item { display: flex; align-items: center; gap: 4px; }
+.dropdown-shortcut { margin-left: auto; opacity: 0.55; font-size: 10px; }
+
+.bottom-playback-bar { gap: 8px; }
+.playback-info-left, .playback-info-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* Downscroll: invierte el flujo. El canvas de waveforms conserva el centrado. */
+html.gcd-downscroll #scroll-workspace { transform: scaleY(-1); }
+html.gcd-downscroll #wave-canvas,
+html.gcd-downscroll #lane-fills { transform: translateX(-50%); }
+html.gcd-downscroll .grid-note-circle { transform: scale(0.95, -0.95); }
+html.gcd-downscroll .event-stack-item,
+html.gcd-downscroll .event-note-icon,
+html.gcd-downscroll .event-type-badge,
+html.gcd-downscroll .nota-pila-badge,
+html.gcd-downscroll .note-kind-badge { transform: scaleY(-1); }
+
+html.gcd-hide-waveforms #wave-canvas,
+html.gcd-hide-waveforms .waveform-canvas { display: none !important; }
+#menu-item-wave-inst { padding-left: 22px; }
+
+@media (max-width: 720px) {
+  .add-var-grid { grid-template-columns: 1fr; }
+  .char-restore-fondo { width: 32px; height: 32px; }
+  .difficulty-footer-p4 { grid-template-columns: 1fr; }
+}

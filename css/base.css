@@ -1,8 +1,17 @@
+/* Tipografías abiertas (SIL OFL 1.1, Google Fonts) empaquetadas localmente para uso offline. */
 @font-face {
-    font-family: 'Freeplay';
-    src: url('../fonts/freeplay.ttf') format('truetype');
-    font-weight: normal;
+    font-family: 'GCD Outfit';
+    src: url('../fonts/Outfit.ttf?v=083game1') format('truetype');
+    font-weight: 100 900;
     font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'GCD Rowdies';
+    src: url('../fonts/Rowdies-Bold.ttf?v=083game1') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
 }
 
 :root {
@@ -25,7 +34,9 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Freeplay', 'Segoe UI', Tahoma, sans-serif;
+    font-family: 'GCD Outfit', 'Segoe UI', Tahoma, system-ui, sans-serif;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
     user-select: none;
 }
 
@@ -47,9 +58,10 @@ body, html {
     border-radius: 4px;
     background: #161421;
     color: #ff5b84;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
+    font-size: 13px;
+    font-weight: normal;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
     pointer-events: none;
 }
 

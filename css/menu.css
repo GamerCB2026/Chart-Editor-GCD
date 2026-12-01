@@ -52,6 +52,7 @@
 .credit-card.owner { border-left: 4px solid #ff5b84; background: linear-gradient(90deg, #252233 0%, #1d1b29 100%); }
 .credit-card.helper { border-left: 4px solid #5de7ff; }
 .credit-card.artist { border-left: 4px solid #ff91f1; }
+.credit-card.composer { border-left: 4px solid #ffcc4d; }
 /* V0.8.2: foto de cada integrante (Credits/<Nombre>.png); si falta, se ve la inicial */
 .credit-avatar { position: relative; flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; background: var(--bg-editor-input); border: 2px solid var(--border-editor-panel); display: grid; place-items: center; }
 .credit-avatar::before { content: attr(data-initial); font-size: 18px; font-weight: 800; color: var(--text-editor-title); }
@@ -59,6 +60,7 @@
 .credit-card.owner .credit-avatar { border-color: #ff5b84; }
 .credit-card.helper .credit-avatar { border-color: #5de7ff; }
 .credit-card.artist .credit-avatar { border-color: #ff91f1; }
+.credit-card.composer .credit-avatar { border-color: #ffcc4d; }
 .credit-info { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
 .credit-name { font-size: 14px; font-weight: bold; color: var(--text-main); }
 .credit-role { font-size: 11px; color: var(--text-sub); }
@@ -88,4 +90,34 @@
 .btn { padding: 10px 18px; font-size: 13px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; }
 .btn-cancel { background-color: #332f42; color: #cccbdf; }
 .btn-confirm { background-color: #d6244e; color: white; }
-.btn-confirm:disabled { background-color: #6a1a2d; cursor: not-allowed; color: #aaa; }
+.btn-confirm:disabled { background-color: #6a1a2d; cursor: not-allowed; color: #aaa; }
+
+/* V0.8.3 pg24 — secciones de Configuración */
+.settings-section-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-main);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 10px 0 0;
+}
+.settings-list > .settings-section-title:first-child { margin-top: 0; }
+#gcd-palette-slot { width: 100%; }
+#gcd-palette-slot #gcd-color-palette { margin-bottom: 0; }
+.gcd-file-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; max-width: 48%; }
+.gcd-file-btn {
+  padding: 10px 14px;
+  background-color: var(--bg-menu);
+  border: 1px solid var(--border-panel);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+.gcd-file-btn:hover { filter: brightness(1.08); }
+.gcd-file-btn:disabled { opacity: 0.45; cursor: default; }
+.gcd-file-status { font-size: 11px; color: var(--text-sub); margin-top: 6px; }
+@media (max-width: 720px) {
+  .gcd-file-actions { max-width: 100%; width: 100%; justify-content: flex-start; }
+}
