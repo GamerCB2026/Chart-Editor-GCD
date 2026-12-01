@@ -15,6 +15,7 @@ let ignorarSiguienteScroll = false;
 let ignorarScrollHasta = 0; // performance.now() until which programmatic scroll is ignored
  
 const alturaCelda = 45;
+const FILAS_GUIA_INICIO_GCD = 2; // pasos vacíos al inicio (no se colocan flechas ni se pasa el playhead)
 const CARRILES_JUGADOR = [0, 1, 2, 3];
 const CARRILES_OPONENTE = [4, 5, 6, 7];
 let globalZoomFactor = 0.65;

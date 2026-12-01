@@ -150,7 +150,7 @@ function crearCirculoNotaGCD(contenedor, nota, c) {
     const len = Math.max(0, parseInt(nota && nota.len, 10) || 0);
     if (len > 0) {
         const line = document.createElement("div");
-        line.className = "sustain-line";
+        line.className = "sustain-line sustain-col-" + (c % 4);
         line.style.height = len * alturaCelda + "px";
         contenedor.appendChild(line);
     }
@@ -209,12 +209,14 @@ function pintarCeldaNotasGCD(f, c, indice) {
 }
 
 function pintarTodasLasNotasGCD() {
+    if (typeof marcarIndiceNotasSucioGCD === "function") marcarIndiceNotasSucioGCD();
     const notes = notasActualesGCD();
     const indice = indiceCeldasNotas(notes);
     indice.forEach((_, base) => {
         const { f, c } = partesClaveNotaGCD(base);
         if (Number.isFinite(f) && Number.isFinite(c)) pintarCeldaNotasGCD(f, c, indice);
     });
+    if (typeof pintarSustainsHuerfanosGCD === "function") pintarSustainsHuerfanosGCD();
 }
 
 // Solo el resaltado de selección (sin repintar sprites).

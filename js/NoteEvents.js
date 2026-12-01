@@ -19,6 +19,14 @@
 // =====================================================================
 
 const NK_DB_NAME = "fnf_gcd_notekinds";
+// Preview #4: lista de notekinds con color (hash estable del id).
+function nkColorPreview4(id) {
+    const s = String(id || "");
+    let h = 0; for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    const hue = Math.abs(h) % 360;
+    return `hsl(${hue} 72% 58%)`;
+}
+
 const NK_STORE = "kinds";
 const NK_BADGE_SRC = "noteassets/EventNote.png";
 const NK_DIRECCIONES = ["left", "down", "up", "right"]; // carril % 4
@@ -75,7 +83,10 @@ const NK_PREDETERMINADOS = [
     { id: "weekend-1-punchlowspin", nombre: "Punch Low (Spin) (Blazin')", nota: "En el editor oficial aparece como \"Punch High (Spin) (Blazin')\" por un error de blazin.hxc." },
     { id: "weekend-1-reversefakeout", nombre: "Fakeout (Reverse) (Blazin')" },
     { id: "weekend-1-taunt", nombre: "Taunt (If Fakeout) (Blazin')" },
-    { id: "weekend-1-tauntforce", nombre: "Taunt (Forced) (Blazin')" }
+    { id: "weekend-1-tauntforce", nombre: "Taunt (Forced) (Blazin')" },
+    // Preview #4 / v0.9 playtest note kinds
+    { id: "noAnim", nombre: "No Animation (0.9)", script: "NoAnimNoteKind" },
+    { id: "nonScoreable", nombre: "Non-Scoreable (0.9)", script: "NonScoreableNoteKind" }
 ];
 const nkDefsPredeterminadas = {}; // id -> definición (sin parámetros)
 
@@ -1172,7 +1183,7 @@ function nkHTMLItemPredeterminado(info, usados) {
         busca = nkTextoBusqueda(info.nombre, info.id);
     }
     const titulo = info.nota ? ` title="${nkEscapar(info.nota)}"` : "";
-    return `<button type="button" class="nk-kind-item compact${activo ? " active" : ""}" data-kind="${nkEscapar(info.id)}" data-busqueda="${busca}"${titulo} onclick="editarNoteKind(this.dataset.kind)">
+    return `<button type="button" class="nk-kind-item compact${activo ? " active" : ""}" data-kind="${nkEscapar(info.id)}" data-busqueda="${busca}" style="--nk-c:${nkColorPreview4(info.id)}" data-nk-color="1"${titulo} onclick="editarNoteKind(this.dataset.kind)">
                 ${preview}
                 <span class="nk-item-copy"><strong>${nkEscapar(info.nombre)}</strong><small>${detalle}</small></span>
                 ${activo ? '<span class="nk-active-tag">ACTIVO</span>' : '<i class="fa-solid fa-chevron-right"></i>'}
@@ -1194,7 +1205,7 @@ function nkHTMLLista() {
         html += `<div class="nk-kind-list" data-nk-grupo="imp">${defs.map((def) => {
             const n = usados.get(def.id) || 0;
             const activo = !nkCustomActivo && noteKindActivo === def.id;
-            return `<button type="button" class="nk-kind-item${activo ? " active" : ""}" data-kind="${nkEscapar(def.id)}" data-busqueda="${nkTextoBusqueda(def.descripcion, def.id)}" onclick="editarNoteKind(this.dataset.kind)">
+            return `<button type="button" class="nk-kind-item${activo ? " active" : ""}" data-kind="${nkEscapar(def.id)}" data-busqueda="${nkTextoBusqueda(def.descripcion, def.id)}" style="--nk-c:${nkColorPreview4(def.id)}" data-nk-color="1" onclick="editarNoteKind(this.dataset.kind)">
                 ${nkVistaPreviaHTML(def)}
                 <span class="nk-item-copy"><strong>${nkEscapar(def.descripcion || def.id)}</strong><small>kind: ${nkEscapar(def.id)} · ${def.params.length} parámetro${def.params.length === 1 ? "" : "s"}${n ? ` · ${n} en el chart` : ""}</small></span>
                 ${activo ? '<span class="nk-active-tag">ACTIVO</span>' : '<i class="fa-solid fa-chevron-right"></i>'}
@@ -1653,9 +1664,9 @@ async function eliminarNoteKind() {
     const def = noteKindsGCD[noteEventsUI.editando];
     if (!def) { nkToast("Las notas predeterminadas no se pueden eliminar"); return; }
     const pred = nkEsPredeterminado(def.id);
-    if (!confirm(pred
+    if (!(await gcdConfirmar(pred
         ? `¿Quitar el .hxc importado de "${def.descripcion || def.id}"? Vuelve a quedar la nota predeterminada.`
-        : `¿Eliminar la nota personalizada "${def.descripcion || def.id}"? Las flechas del chart conservan su kind.`)) return;
+        : `¿Eliminar la nota personalizada "${def.descripcion || def.id}"? Las flechas del chart conservan su kind.`, "Eliminar nota", "Eliminar"))) return;
     delete noteKindsGCD[def.id];
     if (noteKindActivo === def.id && !pred && !nkCustomActivo) noteKindActivo = null;
     nkActualizarEstilosSprites();

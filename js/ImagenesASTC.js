@@ -49,3 +49,13 @@ async function normalizarImagenGCD(blob) {
         nkCargarImagen = async function (blob) { return original(await normalizarImagenGCD(blob)); };
     }
 })();
+
+// V0.8.3 t32: si en la misma carpeta están "x.png" y "x.astc" (o .ktx/.ktx2), se usa la PNG;
+// si solo está la ASTC, se usa la ASTC (se decodifica a PNG al cargarla).
+function gcdPreferirPNG(lista) {
+    const arr = Array.from(lista || []);
+    const clave = (f) => String(f.webkitRelativePath || f._ruta || f.name || "").replace(/\\/g, "/").toLowerCase().replace(/\.[^./]+$/, "");
+    const conPng = new Set(arr.filter((f) => /\.png$/i.test(f.name || "")).map(clave));
+    return arr.filter((f) => !(/\.(astc|ktx2?)$/i.test(f.name || "") && conPng.has(clave(f))));
+}
+window.gcdPreferirPNG = gcdPreferirPNG;

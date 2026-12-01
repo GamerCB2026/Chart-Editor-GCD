@@ -1395,7 +1395,7 @@ async function ieEliminarEvento(id) {
     const def = eventosImportadosGCD[id];
     if (!def) return;
     const n = ieEventosEnChart()[id] || 0;
-    if (!window.confirm(`¿Eliminar el evento importado "${def.titulo}"?${n ? `\n\nEl chart tiene ${n}: se quedan como "no importado" y sus datos se conservan.` : ""}`)) return;
+    if (!(await gcdConfirmar(`¿Eliminar el evento importado "${def.titulo}"?${n ? `\n\nEl chart tiene ${n}: se quedan como "no importado" y sus datos se conservan.` : ""}`, "Eliminar evento", "Eliminar"))) return;
     ieLiberarIcono(def);
     delete eventosImportadosGCD[id];
     if (typeof tipoEventoNuevoGCD !== "undefined" && tipoEventoNuevoGCD === "ext:" + id) tipoEventoNuevoGCD = "Focus Camera";

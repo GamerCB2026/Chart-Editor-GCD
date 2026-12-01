@@ -1,7 +1,8 @@
 // =====================================================================
-// V0.8.2 "Event Update" — Tipos de evento de la ventana Events
-// Focus Camera (formulario propio en charter.js) + Scroll Speed,
-// Set Camera Bop, Set Health Icon, Zoom Camera y Play Animation.
+// V0.8.2 "Event Update" + V0.8.3 pg14 (FNF Preview #4 / v0.9 playtest)
+// Focus Camera + Scroll Speed (+ advanced) + Scroll Velocity + Render Distance
+// + Set Camera Bop, Set Health Icon, Zoom Camera y Play Animation.
+// Fuentes: funkin.me/blog/2026-11-14 + Funkin preview/public-playtest SongEvent schemas.
 // Cada evento nuevo se guarda en currentChartData.events[fila] como
 //   { type: "Scroll Speed", v: { ...valores V-Slice... } }
 // y se exporta tal cual al song-chart.json: { t, e: "ScrollSpeed", v }.
@@ -18,14 +19,43 @@ const EVENTOS_GCD = {
     },
     "Scroll Speed": {
         id: "ScrollSpeed", label: "Scroll Speed", icon: "eventassets/Default.png",
-        desc: "Cambia la velocidad de las flechas", corto: "SS", principal: "scroll",
-        orden: ["duration", "scroll", "strumline", "ease", "absolute"],
+        desc: "Cambia la velocidad de las flechas (espaciado incluido)", corto: "SS", principal: "scroll",
+        orden: ["duration", "scroll", "strumline", "ease", "absolute", "useStart", "startScroll"],
         campos: [
-            { key: "scroll", label: "Target Value", tipo: "number", def: 1, step: 0.1, min: 0, unidad: "x" },
+            { key: "scroll", label: "Target Value", tipo: "number", def: 1, step: 0.1, min: 0.1, unidad: "x" },
             { key: "duration", label: "Duration", tipo: "number", def: 4, step: 0.5, min: 0, unidad: "steps" },
             { key: "ease", label: "Easing Type", tipo: "select", def: "linear", opciones: EASES_GCD, ease: true },
             { key: "strumline", label: "Target Strumline", tipo: "select", def: "both", opciones: [["both", "Both"], ["opponent", "Opponent"], ["player", "Player"]] },
-            { key: "absolute", label: "Absolute", tipo: "bool", def: false }
+            { key: "absolute", label: "Absolute", tipo: "bool", def: false },
+            { key: "useStart", label: "Use Start Value", tipo: "bool", def: false },
+            { key: "startScroll", label: "Start Value", tipo: "number", def: 1, step: 0.1, min: 0.1, unidad: "x" }
+        ]
+    },
+    // Preview #4 / v0.9: cambia velocidad visual sin alterar el espaciado (ScrollVelocityEvent.hx)
+    "Scroll Velocity": {
+        id: "ScrollVelocity", label: "Scroll Velocity", icon: "eventassets/Default.png",
+        desc: "Velocidad de las flechas sin cambiar el espaciado (Preview #4)", corto: "SV", principal: "velocity",
+        orden: ["velocity", "duration", "ease", "strumline", "column", "nonDestructive", "useStart", "startVelocity"],
+        campos: [
+            { key: "velocity", label: "Velocity", tipo: "number", def: 1, step: 0.1, min: -10, unidad: "x" },
+            { key: "duration", label: "Duration", tipo: "number", def: 4, step: 0.5, min: 0, unidad: "steps" },
+            { key: "ease", label: "Easing Type", tipo: "select", def: "linear", opciones: EASES_GCD, ease: true },
+            { key: "strumline", label: "Target Strumline", tipo: "select", def: "both", opciones: [["both", "Both"], ["player", "Player"], ["opponent", "Opponent"]] },
+            { key: "column", label: "Target Column", tipo: "select", def: "all", opciones: [["all", "All"], ["left", "Left"], ["down", "Down"], ["up", "Up"], ["right", "Right"]] },
+            { key: "nonDestructive", label: "Non-destructive", tipo: "bool", def: false },
+            { key: "useStart", label: "Use Start Velocity", tipo: "bool", def: false },
+            { key: "startVelocity", label: "Start Velocity", tipo: "number", def: 1, step: 0.1, min: -10, unidad: "x" }
+        ]
+    },
+    // Preview #4 / v0.9: distancia de render de notas (RenderDistanceEvent.hx)
+    "Render Distance": {
+        id: "RenderDistance", label: "Render Distance", icon: "eventassets/Default.png",
+        desc: "Hasta dónde se dibujan las flechas entrantes (Preview #4)", corto: "RD", principal: "distance",
+        orden: ["distance", "useDefault", "strumline"],
+        campos: [
+            { key: "distance", label: "Distance", tipo: "number", def: 1000, step: 50, min: 0, unidad: "ms" },
+            { key: "useDefault", label: "Use Default", tipo: "bool", def: false },
+            { key: "strumline", label: "Target Strumline", tipo: "select", def: "both", opciones: [["both", "Both"], ["player", "Player"], ["opponent", "Opponent"]] }
         ]
     },
     "Set Camera Bop": {
@@ -71,6 +101,25 @@ const EVENTOS_GCD = {
             { key: "target", label: "Target", tipo: "text", def: "boyfriend", placeholder: "boyfriend", mitad: true },
             { key: "anim", label: "Animation", tipo: "text", def: "idle", placeholder: "idle", mitad: true },
             { key: "force", label: "Force", tipo: "bool", def: false }
+        ]
+    },
+    // Preview #4 / v0.9 playtest (preview/public-playtest)
+    "Bop Camera Once": {
+        id: "BopCameraOnce", label: "Bop Camera Once", icon: "eventassets/Default.png",
+        desc: "Un bop de cámara inmediato (camGame / camHUD)", corto: "BO", principal: "camGame",
+        orden: ["camGame", "camHUD"],
+        campos: [
+            { key: "camGame", label: "Game Intensity", tipo: "number", def: 1, step: 0.1, min: 0, unidad: "x" },
+            { key: "camHUD", label: "HUD Intensity", tipo: "number", def: 1, step: 0.1, min: 0, unidad: "x" }
+        ]
+    },
+    "Set Target Bop Speed": {
+        id: "SetTargetBopSpeed", label: "Set Target Bop Speed", icon: "eventassets/Default.png",
+        desc: "Cambia el ritmo de baile de un personaje o prop", corto: "TB", principal: "target",
+        orden: ["target", "rate"],
+        campos: [
+            { key: "target", label: "Target", tipo: "text", def: "boyfriend", placeholder: "boyfriend" },
+            { key: "rate", label: "Rate", tipo: "number", def: 2, step: 0.25, min: 0, unidad: "beats/dance" }
         ]
     }
 };
@@ -208,7 +257,7 @@ function crearImagenIconoEventoGCD(src, clase, alFallar) {
 
 function quitarIconoEventoCeldaGCD(cell) {
     if (!cell) return;
-    cell.querySelectorAll(".event-stack-item, .event-note-icon, .event-type-badge").forEach((el) => el.remove());
+    cell.querySelectorAll(".event-stack-item, .event-note-icon, .event-type-badge, .event-duration-tail").forEach((el) => el.remove());
     cell.removeAttribute("title");
     cell.classList.remove("event-stack-multi");
     delete cell.dataset.eventCount;
@@ -252,6 +301,47 @@ function crearItemEventoGCD(evento, clave) {
 }
 
 // Compatibilidad: pinta UN evento en la casilla (sin pila).
+
+// Preview #4: cola de duración (como sustain) para eventos con duration > 0 (steps).
+function duracionEventoStepsGCD(evento) {
+    if (!evento || typeof evento !== "object") return 0;
+    if (evento.type === "Focus Camera" || (evento.type && String(evento.type).toLowerCase().includes("focus"))) {
+        const d = Number(evento.duration);
+        return Number.isFinite(d) && d > 0 ? d : 0;
+    }
+    const def = definicionEventoGCD(evento);
+    let v = evento.v;
+    if (evento.type === IE_TIPO_EXTERNO) v = evento.v;
+    else if (def && def.id !== "FocusCamera") v = (evento.v && typeof evento.v === "object") ? evento.v : evento;
+    if (v && typeof v === "object" && Number.isFinite(Number(v.duration))) {
+        const d = Number(v.duration);
+        return d > 0 ? d : 0;
+    }
+    if (Number.isFinite(Number(evento.duration))) {
+        const d = Number(evento.duration);
+        return d > 0 ? d : 0;
+    }
+    return 0;
+}
+
+function pintarColaDuracionEventoGCD(cell, evento) {
+    if (!cell) return;
+    cell.querySelectorAll(".event-duration-tail").forEach((el) => el.remove());
+    const steps = duracionEventoStepsGCD(evento);
+    if (!(steps > 0)) return;
+    const hCell = (typeof alturaCelda === "number" && alturaCelda > 0) ? alturaCelda : (cell.offsetHeight || 45);
+    const tail = document.createElement("div");
+    tail.className = "event-duration-tail";
+    tail.style.height = Math.max(4, steps * hCell) + "px";
+    tail.title = `Duración: ${steps} steps`;
+    cell.appendChild(tail);
+}
+
+function refrescarColaDuracionEventoSeleccionadoGCD() {
+    if (typeof eventoSeleccionado === "undefined" || eventoSeleccionado === null) return;
+    if (typeof pintarFilaEventosGCD === "function") pintarFilaEventosGCD(eventoSeleccionado);
+}
+
 function pintarIconoEventoCeldaGCD(cell, evento, clave) {
     if (!cell) return;
     quitarIconoEventoCeldaGCD(cell);
@@ -260,6 +350,7 @@ function pintarIconoEventoCeldaGCD(cell, evento, clave) {
     cell.appendChild(item);
     cell.title = item.title;
     cell.dataset.eventCount = "1";
+    pintarColaDuracionEventoGCD(cell, evento);
 }
 
 // ---------------------------------------------------------------------
@@ -345,6 +436,13 @@ function pintarFilaEventosGCD(fila, clavesDadas) {
     cell.classList.toggle("event-stack-multi", claves.length > 1);
     cell.title = claves.length === 1 ? cell.firstElementChild.title : `${claves.length} eventos en esta casilla`;
     cell.classList.toggle("event-selected", algunoSel);
+    // Cola de duración: la más larga de la pila
+    let maxEv = null, maxD = 0;
+    claves.forEach((k) => {
+        const d = duracionEventoStepsGCD(ev[k]);
+        if (d > maxD) { maxD = d; maxEv = ev[k]; }
+    });
+    if (maxEv) pintarColaDuracionEventoGCD(cell, maxEv);
 }
 
 // Resalta (sin repintar íconos) la selección de eventos de una fila.
@@ -554,6 +652,9 @@ function cambiarCampoEventoGCD(campo, control) {
     evento.v = normalizarValoresEventoGCD(def, { ...evento.v, [campo.key]: valor, ...extra });
     actualizarTituloEventoGCD(eventoSeleccionado, `${def.label} ${JSON.stringify(evento.v)}`);
     if (typeof registrarCambioConfigEvento === "function") registrarCambioConfigEvento(eventoSeleccionado, antes, evento);
+    if (campo.key === "duration" || extra.duration !== undefined) {
+        if (typeof pintarFilaEventosGCD === "function") pintarFilaEventosGCD(eventoSeleccionado);
+    }
 }
 
 // V0.8.2k: "Añadir otro evento en esta casilla" (queda pegado al seleccionado).

@@ -26,6 +26,7 @@ async function alternarPantallaCompletaGCD() {
                 try { await screen.orientation.lock("landscape"); } catch (e) { /* se ignora */ }
             }
         } else {
+            if (typeof gcdSalidaFSIntencional === "function") gcdSalidaFSIntencional();
             const salir = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
             try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
             if (salir) await Promise.resolve(salir.call(document));

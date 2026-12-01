@@ -333,3 +333,30 @@ document.addEventListener("DOMContentLoaded", () => {
     actualizarUIModoLibre();
 });
 if (document.readyState !== "loading") setTimeout(() => { hacerVentanaModoLibreMovible(); actualizarUIModoLibre(); }, 0);
+
+
+// Preview #4: tecla B = mover libre (sin imán de casilla) — equivalente a free-move del Chart Editor oficial.
+(function gcdTeclaBModoLibre() {
+    if (window.__gcdTeclaBLibre) return;
+    window.__gcdTeclaBLibre = true;
+    window.addEventListener("keydown", (e) => {
+        if (e.code !== "KeyB" && e.key !== "b" && e.key !== "B") return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (typeof esCampoDeTexto === "function" && esCampoDeTexto(e.target)) return;
+        if (document.body.classList.contains("stage-editor-abierto") || document.body.classList.contains("ce-abierto") || document.getElementById("anim-editor") && !document.getElementById("anim-editor").hidden) return;
+        if (!window.currentChartData) return;
+        e.preventDefault();
+        // Mantener B = modo libre con imán 0 (totalmente libre); soltar no desactiva (como toggle del oficial)
+        if (!modoLibreActivo) {
+            imanModoLibre = 0;
+            guardarModoLibreLS();
+            activarModoLibre(true);
+            if (typeof mostrarToastGCD === "function") mostrarToastGCD("Libre (B): sin imán — mueve la flecha a ojo");
+        } else if (imanModoLibre > 0) {
+            fijarImanModoLibre(0);
+            if (typeof mostrarToastGCD === "function") mostrarToastGCD("Libre (B): imán 0");
+        } else {
+            activarModoLibre(false);
+        }
+    }, true);
+})();

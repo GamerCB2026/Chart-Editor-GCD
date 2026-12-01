@@ -69,13 +69,119 @@ function calcularFilasDesdeNotas(notes) {
 	return Math.max(16, Math.ceil((maxRow + 16) / 16) * 16);
 }
 
-function calcularFilasDesdeDuracion(duracion, bpm) {
-	if (!Number.isFinite(duracion) || duracion <= 0 || !Number.isFinite(bpm) || bpm <= 0) return 0;
-	const totalSteps = Math.ceil(duracion / ((60 / bpm) / 4));
-	return Math.max(16, Math.ceil(totalSteps / 16) * 16);
+function calcularFilasDesdeDuracion(duracion, bpm, chartOTcs) {
+	if (!Number.isFinite(duracion) || duracion <= 0) return 0;
+	let tcs = null;
+	if (Array.isArray(chartOTcs)) tcs = chartOTcs;
+	else if (chartOTcs && Array.isArray(chartOTcs.timeChanges)) tcs = chartOTcs.timeChanges;
+	if (tcs && tcs.length) {
+		const tMs = duracion * 1000;
+		let beat = 0;
+		for (let i = 0; i < tcs.length; i++) {
+			const cur = tcs[i];
+			const t0 = Number(cur && cur.t);
+			const tStart = Number.isFinite(t0) ? t0 : 0;
+			const rawBpm = Number(cur && (cur.bpm != null ? cur.bpm : cur.b));
+			const bpmCur = (Number.isFinite(rawBpm) && rawBpm > 0)
+				? rawBpm
+				: ((Number.isFinite(bpm) && bpm > 0) ? bpm : 100);
+			const tNext = (i + 1 < tcs.length) ? Number(tcs[i + 1].t) : Infinity;
+			const tEnd = Number.isFinite(tNext) ? tNext : Infinity;
+			if (tMs <= tStart) break;
+			const span = Math.min(tMs, tEnd) - tStart;
+			if (span > 0) beat += (span / 1000) * (bpmCur / 60);
+			if (tMs < tEnd) break;
+		}
+		if (Number.isFinite(beat) && beat >= 0) return Math.max(0, Math.ceil(beat * 4 - 1e-9));
+	}
+	const b = (Number.isFinite(bpm) && bpm > 0)
+		? bpm
+		: (typeof currentChartData !== "undefined" && currentChartData && currentChartData.bpm > 0 ? currentChartData.bpm : 0);
+	if (!Number.isFinite(b) || b <= 0) return 0;
+	return Math.max(0, Math.ceil((duracion / ((60 / b) / 4)) - 1e-9));
+}
+
+function duracionInstSegundosGCD() {
+	if (typeof buffers !== "undefined" && buffers && buffers.inst && Number.isFinite(buffers.inst.duration) && buffers.inst.duration > 0)
+		return buffers.inst.duration;
+	if (typeof audioInst !== "undefined" && audioInst && Number.isFinite(audioInst.duration) && audioInst.duration > 0)
+		return audioInst.duration;
+	if (typeof getMasterDuration === "function") {
+		const d = getMasterDuration();
+		if (Number.isFinite(d) && d > 0) return d;
+	}
+	return 0;
+}
+
+function maxFilaOcupadaChartGCD(chart) {
+	let max = -1;
+	const scan = (obj) => {
+		if (!obj || typeof obj !== "object") return;
+		for (const key of Object.keys(obj)) {
+			const f = parseInt(String(key).split("-")[0], 10);
+			if (!Number.isFinite(f)) continue;
+			const n = obj[key];
+			const len = n && Number.isFinite(Number(n.len)) ? Math.max(0, parseInt(n.len, 10) || 0) : 0;
+			max = Math.max(max, f + len);
+		}
+	};
+	if (!chart) return max;
+	scan(chart.notes);
+	scan(chart.events);
+	if (chart.difficulties) {
+		for (const d of Object.values(chart.difficulties)) {
+			if (!d) continue;
+			scan(d.notes);
+			scan(d.events);
+		}
+	}
+	return max;
+}
+
+let _recalcLargoTimerGCD = 0;
+
+function programarRecalcLargoChartGCD() {
+	if (_recalcLargoTimerGCD) clearTimeout(_recalcLargoTimerGCD);
+	_recalcLargoTimerGCD = setTimeout(() => {
+		_recalcLargoTimerGCD = 0;
+		recalcularLargoChartDesdeAudioGCD();
+	}, 80);
+}
+
+/**
+ * El largo del chart (totalRows) sale siempre de la duración real del Inst,
+ * convertido a steps con el BPM actual y los timeChanges. Conserva notas/eventos
+ * que queden más allá del audio. Ambas interfaces (P4 y clásica) usan este dato.
+ */
+function recalcularLargoChartDesdeAudioGCD(opciones) {
+	opciones = opciones || {};
+	if (typeof currentChartData === "undefined" || !currentChartData) return false;
+	const dur = (typeof duracionInstSegundosGCD === "function") ? duracionInstSegundosGCD() : 0;
+	let rows = 0;
+	if (dur > 0) rows = calcularFilasDesdeDuracion(dur, currentChartData.bpm, currentChartData);
+	const ocupada = maxFilaOcupadaChartGCD(currentChartData);
+	if (ocupada >= 0) rows = Math.max(rows, ocupada + 1);
+	if (!(dur > 0) && ocupada < 0) return false;
+	if (rows < 1) rows = 1;
+	const cambio = currentChartData.totalRows !== rows;
+	if (!cambio && !opciones.forzar) {
+		if (!opciones.sinResync && typeof resyncTrasCambioGrilla === "function") resyncTrasCambioGrilla();
+		return false;
+	}
+	currentChartData.totalRows = rows;
+	if (!opciones.sinGrilla && typeof generarEstructuraGrilla === "function") {
+		generarEstructuraGrilla(rows);
+		if (typeof pintarTodasLasNotasGCD === "function") pintarTodasLasNotasGCD();
+		else if (typeof pintarNotasActuales === "function") pintarNotasActuales();
+		if (typeof pintarEventosActuales === "function") pintarEventosActuales();
+	}
+	if (!opciones.sinResync && typeof resyncTrasCambioGrilla === "function") resyncTrasCambioGrilla();
+	else if (typeof actualizarAlturaScroll === "function") actualizarAlturaScroll();
+	return true;
 }
 
 function pintarNotasActuales() {
+	if (typeof marcarIndiceNotasSucioGCD === "function") marcarIndiceNotasSucioGCD();
 	// V0.8.2l: cada casilla se pinta con todas sus flechas (pila / flechas separadas).
 	if (typeof pintarTodasLasNotasGCD === "function") { pintarTodasLasNotasGCD(); return; }
 	const notes = currentChartData && currentChartData.notes ? currentChartData.notes : {};
@@ -92,7 +198,7 @@ function pintarNotasActuales() {
 		const len = Math.max(0, parseInt(notes[key].len, 10) || 0);
 		if (len > 0) {
 			const line = document.createElement("div");
-			line.className = "sustain-line";
+			line.className = "sustain-line sustain-col-" + (c % 4);
 			line.style.height = len * alturaCelda + "px";
 			cell.appendChild(line);
 		}
@@ -102,7 +208,7 @@ function pintarNotasActuales() {
 }
 
 function pintarEventosActuales() {
-	document.querySelectorAll(".events-column .event-stack-item, .events-column .event-note-icon, .events-column .event-type-badge").forEach((el) => el.remove());
+	document.querySelectorAll(".events-column .event-stack-item, .events-column .event-note-icon, .events-column .event-type-badge, .events-column .event-duration-tail").forEach((el) => el.remove());
 	document.querySelectorAll(".events-column .grid-cell[title]").forEach((el) => el.removeAttribute("title"));
 	document.querySelectorAll(".events-column .grid-cell.event-stack-multi").forEach((el) => el.classList.remove("event-stack-multi"));
 	const events = currentChartData && currentChartData.events ? currentChartData.events : {};
@@ -1029,7 +1135,7 @@ function renderizarProyectosArchivados() {
 
 	grid.innerHTML = `
 		<div class="folder-card new-project" onclick="abrirModalNuevoChart()">
-			<img class="folder-icon new-project-icon" src="Icons/Carpeta.png" alt="">
+			<img class="folder-icon new-project-icon" src="Icons/Chart Editor/Carpeta.png" alt="">
 			<h3>Nuevo Chart</h3>
 		</div>`;
 
@@ -1044,7 +1150,7 @@ function renderizarProyectosArchivados() {
 				<i class="fa-solid fa-trash"></i>
 			</button>
 			<div class="folder-icon" onclick="cargarProyectoDesdeArchivo('${proy.id}')">
-				<img class="audioguard-icon audioguard-card" src="Icons/AudioGuard.PNG" alt="">
+				<img class="audioguard-icon audioguard-card" src="Icons/Chart Editor/AudioGuard.PNG" alt="">
 			</div>
 			<h3 onclick="cargarProyectoDesdeArchivo('${proy.id}')">${proy.songName}</h3>
 			<p style="font-size:11px; color:var(--text-sub);">BPM: ${proy.bpm}</p>`;
@@ -1052,9 +1158,9 @@ function renderizarProyectosArchivados() {
 	});
 }
 
-function eliminarProyectoArchivado(event, id) {
+async function eliminarProyectoArchivado(event, id) {
 	event.stopPropagation();
-	if (!confirm("¿Eliminar chart?")) return;
+	if (!(await gcdConfirmar("¿Eliminar chart?", "Eliminar", "Eliminar"))) return;
 	let proyectos = (typeof leerProyectosArchivadosLS === "function")
 		? leerProyectosArchivadosLS()
 		: (JSON.parse(localStorage.getItem("fnf_mobile_charts") || "[]") || []);

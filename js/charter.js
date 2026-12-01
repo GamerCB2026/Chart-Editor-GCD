@@ -8,10 +8,12 @@ function inicializarWorkspace() {
     let chequearAltura = setInterval(() => {
         if (document.getElementById("scroll-workspace").clientHeight > 0 || intentos > 15) {
             clearInterval(chequearAltura); 
+            if (typeof recalcularLargoChartDesdeAudioGCD === "function") recalcularLargoChartDesdeAudioGCD({ sinResync: true });
             actualizarAlturaScroll();
             reposicionarScroll();
             aplicarMuteEstadosUI();
             if (typeof actualizarPanelPersonajes === "function") actualizarPanelPersonajes();
+            if (typeof refrescarFooterDificultadGCD === "function") refrescarFooterDificultadGCD();
             
             // Empujoncito extra para forzar a la pantalla a dibujarse
             if (typeof refrescarWaveformsTrasCarga === "function") setTimeout(() => refrescarWaveformsTrasCarga(), 150);
@@ -144,7 +146,9 @@ function actualizarListaDificultades() {
             const existe = Boolean(difs[nombre]);
             const activo = esActiva && nombre === dificultadActiva;
             const notas = existe ? Object.keys((activo ? currentChartData.notes : difs[nombre].notes) || {}).length : 0;
-            const detalle = existe ? (notas ? `${notas} ${notas === 1 ? "nota" : "notas"}` : "Vacía") : "Faltante";
+            const spMap = (activo ? currentChartData.scrollSpeeds : (datos && datos.scrollSpeeds)) || {};
+            const sp = Number(spMap[nombre]) > 0 ? Number(spMap[nombre]) : (Number(datos && datos.speed) > 0 ? Number(datos.speed) : 1);
+            const detalle = existe ? (notas ? `${notas} notas, ${sp}x` : `Vacía, ${sp}x`) : "Faltante";
             return `<button class="difficulty-item ${activo ? "active" : ""} ${existe ? "" : "missing"}" type="button" data-variacion="${escaparHTMLDificultad(carpeta)}" data-dificultad="${escaparHTMLDificultad(nombre)}" ${existe ? `onclick="seleccionarDificultadGCD('${carpeta}', '${nombre}')"` : "disabled"}>
                 <span class="difficulty-item-branch"></span><span class="difficulty-item-name">${escaparHTMLDificultad(nombre)}</span><small>${detalle}</small>
             </button>`;
@@ -486,36 +490,329 @@ function restaurarDificultadesFaltantes() {
     if (añadidas.length && typeof mostrarToastGCD === "function") mostrarToastGCD(`Añadidas: ${añadidas.join(", ")}`);
 }
  
+function pinCapasViewportGCD(workspace) {
+    const ws = workspace || document.getElementById("scroll-workspace");
+    if (!ws) return;
+    const top = (ws.scrollTop || 0) + "px";
+    const canvas = document.getElementById("wave-canvas");
+    if (canvas && canvas.style.top !== top) canvas.style.top = top;
+    const fills = document.getElementById("lane-fills");
+    if (fills && typeof currentChartData !== "undefined" && currentChartData) {
+        const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
+        const z = (typeof globalZoomFactor === "number" && globalZoomFactor > 0) ? globalZoomFactor : 1;
+        const H = ws.clientHeight;
+        const scroll = (typeof scrollLogicoGCD === "function") ? scrollLogicoGCD() : (ws.scrollTop || 0);
+        const scaled = (currentChartData.totalRows + filasGuia) * alturaCelda * z;
+        const gridYTop = (H / 2 - filasGuia * alturaCelda * z) - scroll;
+        const y0 = Math.max(0, gridYTop);
+        const y1 = Math.min(H, gridYTop + scaled);
+        const fTop = ((ws.scrollTop || 0) + y0) + "px";
+        const fH = Math.max(0, y1 - y0) + "px";
+        if (fills.style.top !== fTop) fills.style.top = fTop;
+        if (fills.style.height !== fH) fills.style.height = fH;
+    } else if (fills && fills.style.top !== top) {
+        fills.style.top = top;
+    }
+    if (typeof aplicarOffsetScrollGrillaGCD === "function") aplicarOffsetScrollGrillaGCD(ws);
+}
+
 function actualizarAlturaScroll() {
     const workspace = document.getElementById("scroll-workspace");
     if (!currentChartData || workspace.clientHeight === 0) return;
-    const totalHeightPx = currentChartData.totalRows * alturaCelda;
+    const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
+    const totalHeightPx = (currentChartData.totalRows + filasGuia) * alturaCelda;
     const scaledGridHeight = totalHeightPx * globalZoomFactor;
     const H = workspace.clientHeight;
     
     let inner = document.getElementById("scroll-inner");
-    inner.style.height = scaledGridHeight + H + "px";
+    let sizer = document.getElementById("scroll-sizer");
+    if (!sizer && workspace) {
+        sizer = document.createElement("div");
+        sizer.id = "scroll-sizer";
+        sizer.setAttribute("aria-hidden", "true");
+        workspace.insertBefore(sizer, inner);
+    }
+    if (sizer) sizer.style.height = (scaledGridHeight + H) + "px";
+    if (inner) {
+        inner.style.top = "0px";
+        inner.style.height = (scaledGridHeight + H) + "px";
+        inner.style.transform = "";
+    }
     
     const grilla = document.getElementById("grilla-dinamica-container");
     grilla.style.position = "absolute";
-    grilla.style.top = H / 2 + "px";
+    // Time 0 queda en el playhead; las 2 filas guía quedan justo encima (no se puede ir más atrás).
+    // Centrar el bloque de 8 carriles (oponente+jugador, anchos iguales).
+    // La columna de eventos queda colgando a la derecha; origin en 4 celdas (180px).
+    const laneBlock = 8 * alturaCelda;
+    grilla.style.top = (H / 2 - filasGuia * alturaCelda * globalZoomFactor) + "px";
     grilla.style.left = "50%";
-    grilla.style.transformOrigin = "top center";
-    grilla.style.transform = `translateX(-50%) scale(${globalZoomFactor})`;
+    grilla.style.transformOrigin = (laneBlock / 2) + "px top";
+    grilla.style.transform = `translateX(${-laneBlock / 2}px) scale(${globalZoomFactor})`;
     
     const labels = document.getElementById("lane-labels-wrapper");
-    if (labels) labels.style.width = 360 * globalZoomFactor + "px";
+    if (labels) labels.style.width = laneBlock * globalZoomFactor + "px";
     
+    const laneW = (laneBlock * globalZoomFactor) + "px";
     const canvas = document.getElementById("wave-canvas");
     if (canvas) {
-        canvas.width = 360 * globalZoomFactor;
-        canvas.height = H;
-        canvas.style.width = 360 * globalZoomFactor + "px";
+        canvas.style.width = laneW;
+        canvas.style.height = H + "px";
+    }
+    const fills = document.getElementById("lane-fills");
+    if (fills) {
+        fills.style.width = laneW;
+        fills.style.height = H + "px";
+    }
+    pinCapasViewportGCD(workspace);
+    if (typeof sincronizarVentanaGrillaGCD === "function") sincronizarVentanaGrillaGCD(true);
+}
+
+const GRID_OVERSCAN_GCD = 8;
+let _gridColsGCD = {};
+let _gridColOutersGCD = {};
+let _gridEventColGCD = null;
+let _gridEventOuterGCD = null;
+let _gridWinGCD = { f0: 1e9, f1: -1, filas: 0 };
+let _gridWinRafGCD = 0;
+
+function yStartVentanaActualGCD() {
+    const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
+    const f0 = (_gridWinGCD && Number.isFinite(_gridWinGCD.f0)) ? _gridWinGCD.f0 : 0;
+    if (f0 > 1e8 || f0 <= 0) return 0;
+    return (f0 + filasGuia) * alturaCelda;
+}
+
+// Desplazamiento continuo (pg17): la ventana virtual recicla filas, pero el
+// bloque de la grilla debe moverse con el scroll/tiempo, no quedarse fijo
+// entre cambios de f0/f1. scroll-inner está anclado al viewport, así que
+// restamos el scroll lógico al top.
+function aplicarOffsetScrollGrillaGCD(workspace) {
+    const ws = workspace || document.getElementById("scroll-workspace");
+    const grilla = document.getElementById("grilla-dinamica-container");
+    if (!ws || !grilla || ws.clientHeight === 0) return;
+    const z = (typeof globalZoomFactor === "number" && globalZoomFactor > 0) ? globalZoomFactor : 1;
+    const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
+    const H = ws.clientHeight;
+    const baseTop = H / 2 - filasGuia * alturaCelda * z;
+    const yStart = yStartVentanaActualGCD();
+    // El scroll nativo de #scroll-workspace mueve la grilla (pg17).
+    // Solo compensamos la ventana virtual (yStart) para recortar filas.
+    const top = (baseTop + yStart * z) + "px";
+    if (grilla.style.top !== top) grilla.style.top = top;
+    const laneBlock = 8 * alturaCelda;
+    const gf = "translateX(" + (-laneBlock / 2) + "px) scale(" + z + ")";
+    if (grilla.style.transform !== gf) grilla.style.transform = gf;
+    const inner = document.getElementById("scroll-inner");
+    if (inner && inner.style.transform) inner.style.transform = "";
+}
+
+function peekFilasVentanaGCD() {
+    if (!currentChartData) return null;
+    const workspace = document.getElementById("scroll-workspace");
+    if (!workspace || !workspace.clientHeight) return null;
+    const z = (typeof globalZoomFactor === "number" && globalZoomFactor > 0) ? globalZoomFactor : 1;
+    const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
+    const H = workspace.clientHeight;
+    const scroll = (typeof scrollLogicoGCD === "function") ? scrollLogicoGCD() : (workspace.scrollTop || 0);
+    const gridTop = H / 2 - filasGuia * alturaCelda * z;
+    const y0 = (scroll - gridTop) / z;
+    const y1 = (scroll + H - gridTop) / z;
+    const filas = currentChartData.totalRows || 0;
+    const f0 = Math.max(0, Math.floor(y0 / alturaCelda) - filasGuia - GRID_OVERSCAN_GCD);
+    const f1 = Math.min(filas - 1, Math.ceil(y1 / alturaCelda) - filasGuia + GRID_OVERSCAN_GCD);
+    return [f0, f1];
+}
+
+function programarVentanaGrillaGCD() {
+    // Siempre aplicar el offset continuo este frame; el reciclo de filas puede esperar al rAF.
+    pinCapasViewportGCD();
+    const peek = peekFilasVentanaGCD();
+    if (peek && peek[0] === _gridWinGCD.f0 && peek[1] === _gridWinGCD.f1 && _gridWinGCD.filas === (currentChartData && currentChartData.totalRows)) {
+        return;
+    }
+    if (_gridWinRafGCD) return;
+    _gridWinRafGCD = requestAnimationFrame(() => {
+        _gridWinRafGCD = 0;
+        pinCapasViewportGCD();
+        sincronizarVentanaGrillaGCD(false);
+    });
+}
+
+function pasosCompasGrillaGCD() {
+    const beatsPerMeasure = Number((currentChartData && currentChartData.timeChanges && currentChartData.timeChanges[0] && currentChartData.timeChanges[0].n)
+        || (currentChartData && currentChartData.beatsPerMeasure) || 4) || 4;
+    const stepsPerBeat = 4;
+    return { stepsPerBeat, stepsPerMeasure: Math.max(1, beatsPerMeasure * stepsPerBeat) };
+}
+
+function crearCeldaVirtualGCD(col, f, c, esEvento, stepsPerBeat, stepsPerMeasure) {
+    const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
+    const cell = document.createElement("div");
+    cell.className = "grid-cell";
+    cell.style.position = "absolute";
+    cell.style.top = ((f + filasGuia) * alturaCelda) + "px";
+    cell.style.left = "0";
+    cell.style.width = "45px";
+    cell.style.height = alturaCelda + "px";
+    if (f % stepsPerBeat === 0) cell.classList.add("beat-line");
+    if (f % stepsPerMeasure === 0) cell.classList.add("measure-line");
+    if (esEvento) {
+        cell.id = "event-cell-" + f;
+        cell.onclick = (e) => manejarClickCeldaEvento(e, f, cell);
+    } else {
+        cell.id = "cell-" + f + "-" + c;
+        cell.onclick = (e) => manejarClickCelda(e, f, c, cell);
+    }
+    col.appendChild(cell);
+    return cell;
+}
+
+function sincronizarVentanaGrillaGCD(force) {
+    if (!currentChartData) return;
+    const filas = currentChartData.totalRows || 0;
+    if (!filas || !_gridEventColGCD) return;
+    const workspace = document.getElementById("scroll-workspace");
+    if (!workspace || workspace.clientHeight === 0) return;
+    const z = (typeof globalZoomFactor === "number" && globalZoomFactor > 0) ? globalZoomFactor : 1;
+    const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
+    const H = workspace.clientHeight;
+    const scroll = (typeof scrollLogicoGCD === "function") ? scrollLogicoGCD() : (workspace.scrollTop || 0);
+    const gridTop = H / 2 - filasGuia * alturaCelda * z;
+    const y0 = (scroll - gridTop) / z;
+    const y1 = (scroll + H - gridTop) / z;
+    let f0 = Math.floor(y0 / alturaCelda) - filasGuia - GRID_OVERSCAN_GCD;
+    let f1 = Math.ceil(y1 / alturaCelda) - filasGuia + GRID_OVERSCAN_GCD;
+    f0 = Math.max(0, f0);
+    f1 = Math.min(filas - 1, f1);
+    if (currentChartData.events && typeof duracionEventoStepsGCD === "function") {
+        const evs = currentChartData.events;
+        for (const k in evs) {
+            const f = parseInt(k, 10);
+            if (!Number.isFinite(f) || f >= f0 || f > f1) continue;
+            const d = Math.max(0, Number(duracionEventoStepsGCD(evs[k])) || 0);
+            if (f + d >= f0) f0 = Math.max(0, f);
+        }
+    }
+    if (!force && _gridWinGCD.f0 === f0 && _gridWinGCD.f1 === f1 && _gridWinGCD.filas === filas) {
+        aplicarOffsetScrollGrillaGCD(workspace);
+        return;
+    }
+
+    const yStart = (f0 <= 0) ? 0 : (f0 + filasGuia) * alturaCelda;
+    const yEnd = (f1 + filasGuia + 1) * alturaCelda;
+    const clipH = Math.max(alturaCelda, yEnd - yStart);
+    _gridWinGCD = { f0, f1, filas };
+    aplicarOffsetScrollGrillaGCD(workspace);
+    const recortar = (outer, inner) => {
+        if (!outer || !inner) return;
+        outer.style.height = clipH + "px";
+        outer.style.overflow = "hidden";
+        inner.style.transform = "translateY(" + (-yStart) + "px)";
+    };
+    for (const c of CARRILES_JUGADOR.concat(CARRILES_OPONENTE)) {
+        recortar(_gridColOutersGCD[c], _gridColsGCD[c]);
+    }
+    recortar(_gridEventOuterGCD, _gridEventColGCD);
+
+    const { stepsPerBeat, stepsPerMeasure } = pasosCompasGrillaGCD();
+    const keep = new Set();
+    for (let f = f0; f <= f1; f++) keep.add(f);
+
+    const syncCol = (col, c, esEvento) => {
+        const created = [];
+        if (!col) return created;
+        const have = new Set();
+        const kids = col.children;
+        for (let i = kids.length - 1; i >= 0; i--) {
+            const el = kids[i];
+            if (el.classList.contains("grid-cell-lead")) continue;
+            const id = el.id || "";
+            let f = -1;
+            if (esEvento) {
+                if (id.indexOf("event-cell-") === 0) f = parseInt(id.slice(11), 10);
+            } else {
+                const dash = id.indexOf("-", 5);
+                if (id.indexOf("cell-") === 0 && dash > 5) f = parseInt(id.slice(5, dash), 10);
+            }
+            if (!Number.isFinite(f) || f < 0 || !keep.has(f)) el.remove();
+            else have.add(f);
+        }
+        for (let f = f0; f <= f1; f++) {
+            if (have.has(f)) continue;
+            crearCeldaVirtualGCD(col, f, c, esEvento, stepsPerBeat, stepsPerMeasure);
+            created.push(f);
+        }
+        return created;
+    };
+
+    const nuevasNotas = [];
+    for (const c of CARRILES_JUGADOR.concat(CARRILES_OPONENTE)) {
+        const created = syncCol(_gridColsGCD[c], c, false);
+        for (let i = 0; i < created.length; i++) nuevasNotas.push([created[i], c]);
+    }
+    const nuevosEv = syncCol(_gridEventColGCD, 0, true);
+
+    let indice = null;
+    if (nuevasNotas.length && typeof pintarCeldaNotasGCD === "function") {
+        const notes = (typeof notasActualesGCD === "function") ? notasActualesGCD() : (currentChartData.notes || {});
+        if (typeof indiceCeldasNotas === "function") indice = indiceCeldasNotas(notes);
+        for (let i = 0; i < nuevasNotas.length; i++) pintarCeldaNotasGCD(nuevasNotas[i][0], nuevasNotas[i][1], indice);
+    }
+    if (nuevosEv.length && typeof pintarFilaEventosGCD === "function") {
+        for (let i = 0; i < nuevosEv.length; i++) pintarFilaEventosGCD(nuevosEv[i]);
+    }
+    pintarSustainsHuerfanosGCD(f0, f1);
+}
+
+// Colas de sustain cuya cabeza ya salió por arriba del viewport:
+// se pintan en el inner de la columna (no en la celda) para que el recorte
+// de la ventana deje ver el tramo visible, con la longitud y el color correctos.
+function pintarSustainsHuerfanosGCD(f0, f1) {
+    const cols = (typeof _gridColsGCD !== "undefined") ? _gridColsGCD : {};
+    for (const c in cols) {
+        const inner = cols[c];
+        if (!inner) continue;
+        const olds = inner.querySelectorAll(".sustain-orphan");
+        for (let i = 0; i < olds.length; i++) olds[i].remove();
+    }
+    if (!currentChartData) return;
+    const notes = (typeof notasActualesGCD === "function") ? notasActualesGCD() : (currentChartData.notes || {});
+    if (!notes) return;
+    const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
+    const winF0 = (typeof f0 === "number") ? f0 : (_gridWinGCD && _gridWinGCD.f0);
+    const winF1 = (typeof f1 === "number") ? f1 : (_gridWinGCD && _gridWinGCD.f1);
+    if (!Number.isFinite(winF0) || !Number.isFinite(winF1) || winF0 > 1e8) return;
+    for (const key in notes) {
+        const nota = notes[key];
+        const len = Math.max(0, parseInt(nota && nota.len, 10) || 0);
+        if (len <= 0) continue;
+        let f, c;
+        if (typeof partesClaveNotaGCD === "function") {
+            const p = partesClaveNotaGCD(key);
+            f = p.f; c = p.c;
+        } else {
+            const parts = String(key).split("-");
+            f = parseInt(parts[0], 10);
+            c = parseInt(parts[1], 10);
+        }
+        if (!Number.isFinite(f) || !Number.isFinite(c)) continue;
+        // Solo las que empezaron antes de la ventana y todavía cruzan filas visibles.
+        if (f >= winF0) continue;
+        if (f + len < winF0) continue;
+        const inner = cols[c];
+        if (!inner) continue;
+        const line = document.createElement("div");
+        line.className = "sustain-line sustain-orphan sustain-col-" + (c % 4);
+        line.style.top = ((f + filasGuia) * alturaCelda + 22) + "px";
+        line.style.height = (len * alturaCelda) + "px";
+        inner.appendChild(line);
     }
 }
 
 function generarEstructuraGrilla(filas) {
     // V0.8.2 Event Update: la grilla se reconstruye sin clases de selección.
+    // pg19: solo se materializan las filas visibles (más overscan), no las 2000+.
     if (typeof notasSeleccionadas !== "undefined") notasSeleccionadas.clear();
     notaSeleccionada = null;
     const jugador = document.getElementById("cols-jugador");
@@ -524,48 +821,59 @@ function generarEstructuraGrilla(filas) {
     jugador.innerHTML = "";
     oponente.innerHTML = "";
     events.innerHTML = "";
-    
-    for (const c of CARRILES_JUGADOR) {
-        const col = document.createElement("div");
-        col.className = "grid-column";
-        for (let f = 0; f < filas; f++) {
-            const cell = document.createElement("div");
-            cell.className = "grid-cell";
-            if (f % 4 === 0) cell.classList.add("beat-line");
-            if (f % 16 === 0) cell.classList.add("measure-line");
-            cell.id = `cell-${f}-${c}`;
-            cell.onclick = (e) => manejarClickCelda(e, f, c, cell);
-            col.appendChild(cell);
+    _gridColsGCD = {};
+    _gridColOutersGCD = {};
+    _gridEventColGCD = null;
+    _gridEventOuterGCD = null;
+    _gridWinGCD = { f0: 1e9, f1: -1, filas: 0 };
+
+    const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
+    const colH = (filas + filasGuia) * alturaCelda;
+    const agregarGuiaInicio = (col) => {
+        for (let i = 0; i < filasGuia; i++) {
+            const guia = document.createElement("div");
+            guia.className = "grid-cell grid-cell-lead";
+            guia.style.position = "absolute";
+            guia.style.top = (i * alturaCelda) + "px";
+            guia.style.left = "0";
+            guia.style.width = "45px";
+            guia.style.height = alturaCelda + "px";
+            guia.title = "Inicio del chart (no se pueden colocar flechas)";
+            col.appendChild(guia);
         }
-        jugador.appendChild(col);
+    };
+    const makeCol = (parent, extraClass) => {
+        const col = document.createElement("div");
+        col.className = extraClass ? ("grid-column " + extraClass) : "grid-column";
+        col.style.position = "relative";
+        col.style.height = colH + "px";
+        col.style.overflow = "hidden";
+        col.style.flex = "0 0 45px";
+        const inner = document.createElement("div");
+        inner.className = "grid-column-inner";
+        inner.style.position = "relative";
+        inner.style.width = "45px";
+        inner.style.height = colH + "px";
+        agregarGuiaInicio(inner);
+        col.appendChild(inner);
+        parent.appendChild(col);
+        return { outer: col, inner: inner };
+    };
+
+    for (const c of CARRILES_JUGADOR) {
+        const made = makeCol(jugador);
+        _gridColOutersGCD[c] = made.outer;
+        _gridColsGCD[c] = made.inner;
     }
     for (const c of CARRILES_OPONENTE) {
-        const col = document.createElement("div");
-        col.className = "grid-column";
-        for (let f = 0; f < filas; f++) {
-            const cell = document.createElement("div");
-            cell.className = "grid-cell";
-            if (f % 4 === 0) cell.classList.add("beat-line");
-            if (f % 16 === 0) cell.classList.add("measure-line");
-            cell.id = `cell-${f}-${c}`;
-            cell.onclick = (e) => manejarClickCelda(e, f, c, cell);
-            col.appendChild(cell);
-        }
-        oponente.appendChild(col);
+        const made = makeCol(oponente);
+        _gridColOutersGCD[c] = made.outer;
+        _gridColsGCD[c] = made.inner;
     }
-
-    const eventsColumn = document.createElement("div");
-    eventsColumn.className = "grid-column events-column";
-    for (let f = 0; f < filas; f++) {
-        const cell = document.createElement("div");
-        cell.className = "grid-cell";
-        cell.id = `event-cell-${f}`;
-        cell.onclick = (e) => manejarClickCeldaEvento(e, f, cell);
-        if (f % 4 === 0) cell.classList.add("beat-line");
-        if (f % 16 === 0) cell.classList.add("measure-line");
-        eventsColumn.appendChild(cell);
-    }
-    events.appendChild(eventsColumn);
+    const evMade = makeCol(events, "events-column");
+    _gridEventOuterGCD = evMade.outer;
+    _gridEventColGCD = evMade.inner;
+    sincronizarVentanaGrillaGCD(true);
 }
 
 function manejarClickCeldaEvento(e, f, cell) {
@@ -749,6 +1057,7 @@ function actualizarConfiguracionEvento() {
     if (positionFields) positionFields.hidden = evento.target !== "position";
     // V0.8.2 Event Update: los cambios de configuración también se pueden atrasar.
     if (typeof registrarCambioConfigEvento === "function") registrarCambioConfigEvento(eventoSeleccionado, eventoAntes, evento);
+    if (typeof pintarFilaEventosGCD === "function") pintarFilaEventosGCD(eventoSeleccionado);
 }
 
 function deseleccionarNotaActual() {
@@ -883,7 +1192,21 @@ function togglePlayPause() {
         isPlaying = false;
         syncPlayPauseButtons(false);
         cancelAnimationFrame(animationFrameId);
+        const inner = document.getElementById("scroll-inner");
+        if (inner) inner.style.transform = "";
+        if (currentChartData) {
+            const stepDuration = (60 / currentChartData.bpm) / 4;
+            const ws = document.getElementById("scroll-workspace");
+            if (ws) {
+                ignorarSiguienteScroll = true;
+                ws.scrollTop = (t / stepDuration) * alturaCelda * globalZoomFactor;
+                if (typeof programarVentanaGrillaGCD === "function") programarVentanaGrillaGCD();
+                else if (typeof pinCapasViewportGCD === "function") pinCapasViewportGCD(ws);
+            }
+        }
         if (typeof actualizarWaveforms === 'function') actualizarWaveforms(t, true);
+        if (typeof actualizarContadorDeTiempo === 'function') actualizarContadorDeTiempo(t, true);
+        if (typeof iniciarBuclePersonajes === 'function') iniciarBuclePersonajes();
     } else {
         const t = (typeof getMasterSongTime === 'function') ? getMasterSongTime() : (audioInst ? audioInst.currentTime : 0);
         lastHitTime = t - 0.001;
@@ -900,15 +1223,28 @@ function togglePlayPause() {
         isPlaying = true;
         syncPlayPauseButtons(true);
         animationFrameId = requestAnimationFrame(actualizarPlaybackFiel);
+        if (typeof iniciarBuclePersonajes === 'function') iniciarBuclePersonajes();
     }
+}
+
+function scrollLogicoGCD() {
+    if (typeof isPlaying !== "undefined" && isPlaying && currentChartData && typeof getMasterSongTime === "function") {
+        const currentStep = (typeof tiempoAStepGCD === "function")
+            ? tiempoAStepGCD(getMasterSongTime())
+            : (getMasterSongTime() / ((60 / currentChartData.bpm) / 4));
+        return currentStep * alturaCelda * globalZoomFactor;
+    }
+    const ws = document.getElementById("scroll-workspace");
+    return ws ? (ws.scrollTop || 0) : 0;
 }
 
 function reposicionarScroll(forceWave = false) {
     if (!currentChartData) return;
     if (typeof hayAudioCargado === 'function' ? !hayAudioCargado() : !audioInst) return;
     const tiempoActual = (typeof getMasterSongTime === 'function') ? getMasterSongTime() : audioInst.currentTime;
-    const stepDuration = (60 / currentChartData.bpm) / 4;
-    const currentStep = tiempoActual / stepDuration;
+    const currentStep = (typeof tiempoAStepGCD === "function")
+        ? tiempoAStepGCD(tiempoActual)
+        : (tiempoActual / ((60 / currentChartData.bpm) / 4));
 
     const workspace = document.getElementById('scroll-workspace');
     // Stronger ignore so programmatic scroll during play does NOT pause
@@ -918,7 +1254,9 @@ function reposicionarScroll(forceWave = false) {
     } else {
         ignorarScrollHasta = Date.now() + 80;
     }
-    workspace.scrollTop = (currentStep * alturaCelda * globalZoomFactor);
+    const y = currentStep * alturaCelda * globalZoomFactor;
+    if (workspace.scrollTop !== y) workspace.scrollTop = y;
+    if (typeof programarVentanaGrillaGCD === "function") programarVentanaGrillaGCD();
 
     if (typeof actualizarWaveforms === 'function') actualizarWaveforms(tiempoActual, forceWave);
 }
@@ -943,15 +1281,24 @@ function actualizarPlaybackFiel() {
                 let sonarHitsoundFrame = false;
                 const tiempoConLatencia = tiempoActual;
                 const lastHitConLatencia = lastHitTime;
-                for (let key in currentChartData.notes) {
-                    const parts = key.split("-");
-                    const f = parseInt(parts[0], 10);
-                    const c = parseInt(parts[1], 10);
-                    // V0.8.2k: las flechas del Modo Libre suenan en su tiempo exacto.
-                    const off = Number(currentChartData.notes[key] && currentChartData.notes[key].off) || 0;
-                    const noteTime = (f + off) * stepDuration;
-                    if (noteTime > lastHitConLatencia && noteTime <= tiempoConLatencia) {
-                        if ((wantP && c < 4) || (wantE && c >= 4)) sonarHitsoundFrame = true;
+                const rango = (typeof notasEnRangoTiempoGCD === "function")
+                    ? notasEnRangoTiempoGCD(lastHitConLatencia, tiempoConLatencia)
+                    : null;
+                if (rango) {
+                    for (let i = 0; i < rango.length; i++) {
+                        const c = rango[i].c;
+                        if ((wantP && c < 4) || (wantE && c >= 4)) { sonarHitsoundFrame = true; break; }
+                    }
+                } else {
+                    for (let key in currentChartData.notes) {
+                        const parts = key.split("-");
+                        const f = parseInt(parts[0], 10);
+                        const c = parseInt(parts[1], 10);
+                        const off = Number(currentChartData.notes[key] && currentChartData.notes[key].off) || 0;
+                        const noteTime = (f + off) * stepDuration;
+                        if (noteTime > lastHitConLatencia && noteTime <= tiempoConLatencia) {
+                            if ((wantP && c < 4) || (wantE && c >= 4)) { sonarHitsoundFrame = true; break; }
+                        }
                     }
                 }
                 if (sonarHitsoundFrame) playHitsound();
@@ -988,8 +1335,11 @@ function manejarScrollManual() {
     if (isPlaying) togglePlayPause();
 
     const workspace = document.getElementById('scroll-workspace');
-    const stepDuration = (60 / currentChartData.bpm) / 4;
-    let nuevoTiempo = ((workspace.scrollTop / globalZoomFactor) / alturaCelda) * stepDuration;
+    if (typeof programarVentanaGrillaGCD === "function") programarVentanaGrillaGCD();
+    const stepFromScroll = (workspace.scrollTop / globalZoomFactor) / alturaCelda;
+    let nuevoTiempo = (typeof stepATiempoGCD === "function")
+        ? stepATiempoGCD(stepFromScroll)
+        : (stepFromScroll * ((60 / currentChartData.bpm) / 4));
     if (nuevoTiempo < 0) nuevoTiempo = 0;
     const dur = (typeof getMasterDuration === 'function') ? getMasterDuration() : (audioInst && audioInst.duration);
     if (dur && nuevoTiempo > dur) nuevoTiempo = dur;
@@ -998,18 +1348,43 @@ function manejarScrollManual() {
     sincronizarPistasAudio(nuevoTiempo);
 
     lastHitTime = nuevoTiempo;
-    actualizarContadorDeTiempo(nuevoTiempo);
-    if (typeof actualizarWaveforms === 'function') actualizarWaveforms(nuevoTiempo, true);
+    actualizarContadorDeTiempo(nuevoTiempo, true);
+    if (typeof actualizarWaveforms === 'function') actualizarWaveforms(nuevoTiempo, false);
 }
 
-function actualizarContadorDeTiempo(tiempo) {
+let _lastTimeUiMs = 0;
+function actualizarContadorDeTiempo(tiempo, force) {
+    const ahoraUi = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    if (!force && (ahoraUi - _lastTimeUiMs) < 100) return;
+    _lastTimeUiMs = ahoraUi;
     let mins = Math.floor(tiempo / 60);
     let secs = Math.floor(tiempo % 60);
     let ms = Math.floor((tiempo % 1) * 100);
-    const stepDuration = 60 / currentChartData.bpm / 4;
-    const currentBeat = tiempo / stepDuration / 4;
-    document.getElementById("txt-time").innerHTML = `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}.${ms.toString().padStart(2, "0")}`;
-    document.querySelectorAll(".bottom-playback-bar span")[1].innerText = `Beat: ${currentBeat.toFixed(2)}`;
+    const msAbs = (Number(tiempo) || 0) * 1000;
+    let currentBeat;
+    if (typeof msABeatTimingGCD === "function" && currentChartData && Array.isArray(currentChartData.timeChanges) && currentChartData.timeChanges.length > 1) {
+        currentBeat = msABeatTimingGCD(msAbs);
+    } else {
+        const bpm = (currentChartData && currentChartData.bpm) || 100;
+        const stepDuration = 60 / bpm / 4;
+        currentBeat = tiempo / stepDuration / 4;
+    }
+    const currentStep = currentBeat * 4;
+    const tEl = document.getElementById("txt-time");
+    if (tEl) tEl.innerHTML = `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}.${ms.toString().padStart(2, "0")}`;
+    const bEl = document.getElementById("txt-beat");
+    if (bEl) bEl.innerText = `Beat: ${currentBeat.toFixed(2)}`;
+    else {
+        const spans = document.querySelectorAll(".bottom-playback-bar .playback-info-left span");
+        if (spans[1]) spans[1].innerText = `Beat: ${currentBeat.toFixed(2)}`;
+    }
+    const sEl = document.getElementById("txt-step");
+    if (sEl) sEl.innerText = `Step: ${Math.floor(currentStep)}`;
+    const bpmEl = document.getElementById("display-song-bpm");
+    if (bpmEl && typeof timingEnMsGCD === "function") {
+        const tc = timingEnMsGCD(msAbs);
+        bpmEl.textContent = `BPM: ${tc.bpm}`;
+    }
 }
 
 // SPACEBAR PLAY/PAUSE EVENT
@@ -1067,3 +1442,99 @@ document.addEventListener('visibilitychange', function () {
         sincronizarPistasAudio(t);
     }
 });
+
+// Preview #4: doble clic en flecha → Note Events; en evento → Events (y selecciona esa cadena).
+(function gcdDobleClicPreview4() {
+    if (window.__gcdDblPreview4) return;
+    window.__gcdDblPreview4 = true;
+    document.addEventListener("dblclick", (e) => {
+        const cell = e.target.closest && e.target.closest(".grid-cell");
+        if (!cell || !window.currentChartData) return;
+        if (typeof esCampoDeTexto === "function" && esCampoDeTexto(e.target)) return;
+        const esEvento = cell.classList.contains("event-cell") || cell.closest(".events-column");
+        if (esEvento) {
+            const item = e.target.closest(".event-stack-item");
+            const clave = item && item.dataset.evkey;
+            if (clave && currentChartData.events && currentChartData.events[clave]) {
+                if (typeof seleccionarEvento === "function") try { seleccionarEvento(clave); } catch (err) {}
+            }
+            if (typeof abrirVentanaEvents === "function") abrirVentanaEvents();
+            else if (typeof abrirVentana === "function") abrirVentana("events");
+            return;
+        }
+        const key = cell.dataset && (cell.dataset.key || cell.dataset.noteKey);
+        const notaKey = key || (cell.parentElement && [...cell.parentElement.children].indexOf(cell));
+        // Prefer data-row/col
+        const fila = cell.dataset.row, col = cell.dataset.col;
+        const nk = (fila != null && col != null) ? (fila + "-" + col) : null;
+        const hay = nk && currentChartData.notes && currentChartData.notes[nk];
+        if (hay && typeof abrirVentanaNoteEvents === "function") {
+            if (typeof seleccionarNota === "function") try { seleccionarNota(nk); } catch (err) {}
+            abrirVentanaNoteEvents();
+        }
+    }, true);
+})();
+
+
+// Índice de notas ordenado por tiempo: hitsounds y canto de personajes en O(log n).
+let _gcdNotasIndice = [];
+let _gcdNotasIndiceSucio = true;
+let _gcdNotasIndiceRef = null;
+let _gcdNotasIndiceCount = -1;
+let _gcdNotasIndiceBpm = 0;
+
+function marcarIndiceNotasSucioGCD() {
+    _gcdNotasIndiceSucio = true;
+}
+
+function asegurarIndiceNotasTiempoGCD() {
+    const notes = (typeof currentChartData !== "undefined" && currentChartData) ? currentChartData.notes : null;
+    if (!notes) { _gcdNotasIndice = []; _gcdNotasIndiceCount = 0; return; }
+    const bpm = currentChartData.bpm || 0;
+    let n = 0;
+    for (const k in notes) n++;
+    if (!_gcdNotasIndiceSucio && notes === _gcdNotasIndiceRef && n === _gcdNotasIndiceCount && bpm === _gcdNotasIndiceBpm) return;
+    const stepDuration = 60 / (bpm || 100) / 4;
+    const arr = [];
+    for (const key in notes) {
+        const parts = key.split("-");
+        const f = parseInt(parts[0], 10);
+        const c = parseInt(parts[1], 10);
+        if (!Number.isFinite(f) || !Number.isFinite(c)) continue;
+        const off = Number(notes[key] && notes[key].off) || 0;
+        const len = Math.max(0, parseFloat(notes[key] && notes[key].len) || 0);
+        arr.push({ t: (f + off) * stepDuration, c, len, key });
+    }
+    arr.sort((a, b) => a.t - b.t || a.c - b.c);
+    _gcdNotasIndice = arr;
+    _gcdNotasIndiceSucio = false;
+    _gcdNotasIndiceRef = notes;
+    _gcdNotasIndiceCount = n;
+    _gcdNotasIndiceBpm = bpm;
+}
+
+/** Notas con tiempo en (desde, hasta]. */
+function notasEnRangoTiempoGCD(desde, hasta) {
+    asegurarIndiceNotasTiempoGCD();
+    const a = _gcdNotasIndice;
+    let lo = 0, hi = a.length;
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (a[mid].t <= desde) lo = mid + 1;
+        else hi = mid;
+    }
+    const out = [];
+    for (let i = lo; i < a.length && a[i].t <= hasta; i++) out.push(a[i]);
+    return out;
+}
+
+(function bindScrollPasivoGCD() {
+    const bind = () => {
+        const ws = document.getElementById("scroll-workspace");
+        if (!ws || ws.__gcdScrollBound) return;
+        ws.__gcdScrollBound = true;
+        ws.addEventListener("scroll", manejarScrollManual, { passive: true });
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+    else bind();
+})();

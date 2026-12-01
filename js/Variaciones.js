@@ -13,7 +13,7 @@
 // =====================================================================
 
 const CAMPOS_VARIACION_GCD = ["songName", "author", "charter", "bpm", "speed", "player", "opponent", "girlfriend", "album", "difficulty", "ratings", "stickerPack", "stage",
-    "totalRows", "activeDifficulty", "difficulties", "events", "scrollSpeeds", "metaExtra", "dificultadesOriginales"];
+    "totalRows", "activeDifficulty", "difficulties", "events", "scrollSpeeds", "metaExtra", "dificultadesOriginales", "timeChanges"];
 let audiosVariacionesGCD = {}; // id -> { inst, v1, v2, buffers: { inst, v1, v2 } }
 let cambiandoVariacionGCD = false;
 
@@ -341,6 +341,15 @@ function datosVariacionDesdeVSlice(metaJson, chartJson, id) {
         events,
         scrollSpeeds,
         dificultadesOriginales: Object.keys(difficulties),
+        timeChanges: Array.isArray(metaJson.timeChanges) && metaJson.timeChanges.length
+            ? metaJson.timeChanges.map((tc, i) => ({
+                t: i === 0 ? 0 : Math.max(0, Number(tc.t) || 0),
+                b: Number(tc.b) || Number(tc.bt) || 0,
+                bpm: Number(tc.bpm) || bpm,
+                n: Number(tc.n) || 4,
+                d: Number(tc.d) || 4
+            }))
+            : [{ t: 0, b: 0, bpm: bpm, n: 4, d: 4 }],
         metaExtra: {
             variacion: id,
             instrumental: String(ch.instrumental || ""),

@@ -726,7 +726,7 @@ async function clasificarArchivosPersonaje(archivos, tipoPaso) {
         }
         if (tipo === "json") {
             try {
-                const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
+                const data = (typeof atlasParseJson === "function") ? atlasParseJson(await file.text(), file.name) : JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
                 e.data = data;
                 if (atlasEsAnimationJson(data)) e.clase = "animation";
                 else if (atlasEsSpritemapJson(data)) e.clase = "spritemap";
@@ -1311,6 +1311,7 @@ function voltearPersonaje(lado) {
     calcularVistaPersonaje(lado);
     estado.dibujoClave = "";
     document.getElementById(`char-window-${lado}`)?.classList.toggle("flipped", estado.flipUsuario);
+    iniciarBuclePersonajes();
 }
 
 function probarAnimacionPersonaje(lado, nombre) {
@@ -1324,6 +1325,7 @@ function probarAnimacionPersonaje(lado, nombre) {
     estado.cantando = false;
     estado.terminando = false;
     estado.previewHasta = performance.now() + Math.max(0.6, duracion + 0.35) * 1000;
+    iniciarBuclePersonajes();
 }
 
 function actualizarUIPersonaje(lado) {
@@ -1433,7 +1435,7 @@ function calcularVistaPersonaje(lado) {
 function ajustarCanvasPersonaje(lado) {
     const canvas = document.getElementById(`char-canvas-${lado}`);
     if (!canvas) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round((canvas.clientWidth || 1) * dpr));
     const h = Math.max(1, Math.round((canvas.clientHeight || 1) * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -1543,21 +1545,31 @@ function cancionSonando() {
     return typeof isPlaying !== "undefined" && isPlaying && typeof getMasterSongTime === "function";
 }
 
+const PJ_FRAME_MS = 1000 / 30;
+let _pjLastDrawMs = 0;
+
 function tickPersonajes(ahora) {
     buclePersonajesId = null;
     if (!visualizarPersonajesActivo || !hayPersonajesCargados()) return;
+    const sonandoPre = cancionSonando();
+    const hayPreview = LADOS_PERSONAJE.some((lado) => (personajesGCD[lado].previewHasta || 0) > ahora);
+    if (sonandoPre && !hayPreview && (ahora - _pjLastDrawMs) < PJ_FRAME_MS) {
+        buclePersonajesId = requestAnimationFrame(tickPersonajes);
+        return;
+    }
     try {
         const dt = Math.min(0.1, Math.max(0, (ahora - buclePersonajesUltimo) / 1000));
         buclePersonajesUltimo = ahora;
-        const sonando = cancionSonando();
+        _pjLastDrawMs = ahora;
+        const sonando = sonandoPre;
         const duracionBeat = 60 / bpmPersonajes();
         const duracionStep = duracionBeat / 4;
         let t;
         if (sonando) {
             t = getMasterSongTime();
         } else {
-            relojLibrePersonajes += dt;
-            t = relojLibrePersonajes;
+            relojLibrePersonajes = 0;
+            t = 0;
         }
         // Al pausar / reproducir / saltar en la canción: volver al idle.
         const salto = sonando && Math.abs(t - ultimoTiempoCancionPersonajes) > 0.75;
@@ -1632,7 +1644,8 @@ function tickPersonajes(ahora) {
     } catch (err) {
         console.warn("[Visualizar personajes]", err);
     }
-    buclePersonajesId = requestAnimationFrame(tickPersonajes);
+    const seguir = cancionSonando() || LADOS_PERSONAJE.some((lado) => (personajesGCD[lado].previewHasta || 0) > performance.now());
+    if (seguir) buclePersonajesId = requestAnimationFrame(tickPersonajes);
 }
 
 // Llamado desde actualizarPlaybackFiel (charter.js), en el mismo punto donde
@@ -1645,18 +1658,30 @@ function notificarNotasPersonajes(desde, hasta) {
     const duracionStep = 60 / bpmPersonajes() / 4;
     const elegida = { opponent: null, player: null };
     const notas = currentChartData.notes;
-    for (const key in notas) {
-        const guion = key.indexOf("-");
-        const f = parseInt(key, 10);
-        const c = parseInt(key.slice(guion + 1), 10);
-        if (!Number.isFinite(f) || !Number.isFinite(c)) continue;
-        const tiempoNota = (f + (Number(notas[key] && notas[key].off) || 0)) * duracionStep; // V0.8.2k Modo Libre
-        if (tiempoNota <= desde || tiempoNota > hasta) continue;
-        const lado = c >= 4 ? "opponent" : "player"; // 0-3 jugador, 4-7 oponente
-        if (!personajesGCD[lado].personaje) continue;
-        if (!elegida[lado] || tiempoNota >= elegida[lado].t) {
-            const len = Math.max(0, parseFloat(notas[key] && notas[key].len) || 0);
-            elegida[lado] = { t: tiempoNota, dir: ((c % 4) + 4) % 4, fin: tiempoNota + len * duracionStep };
+    const rango = (typeof notasEnRangoTiempoGCD === "function") ? notasEnRangoTiempoGCD(desde, hasta) : null;
+    if (rango) {
+        for (let i = 0; i < rango.length; i++) {
+            const n = rango[i];
+            const lado = n.c >= 4 ? "opponent" : "player";
+            if (!personajesGCD[lado].personaje) continue;
+            if (!elegida[lado] || n.t >= elegida[lado].t) {
+                elegida[lado] = { t: n.t, dir: ((n.c % 4) + 4) % 4, fin: n.t + (n.len || 0) * duracionStep };
+            }
+        }
+    } else {
+        for (const key in notas) {
+            const guion = key.indexOf("-");
+            const f = parseInt(key, 10);
+            const c = parseInt(key.slice(guion + 1), 10);
+            if (!Number.isFinite(f) || !Number.isFinite(c)) continue;
+            const tiempoNota = (f + (Number(notas[key] && notas[key].off) || 0)) * duracionStep;
+            if (tiempoNota <= desde || tiempoNota > hasta) continue;
+            const lado = c >= 4 ? "opponent" : "player";
+            if (!personajesGCD[lado].personaje) continue;
+            if (!elegida[lado] || tiempoNota >= elegida[lado].t) {
+                const len = Math.max(0, parseFloat(notas[key] && notas[key].len) || 0);
+                elegida[lado] = { t: tiempoNota, dir: ((c % 4) + 4) % 4, fin: tiempoNota + len * duracionStep };
+            }
         }
     }
     LADOS_PERSONAJE.forEach((lado) => {

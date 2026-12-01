@@ -22,6 +22,15 @@
 
 const ATLAS_PROFUNDIDAD_MAX = 32;
 
+function atlasParseJson(texto, etiqueta) {
+    try {
+        return JSON.parse(String(texto || "").replace(/^\uFEFF/, ""));
+    } catch (e) {
+        throw new Error((etiqueta || "JSON") + " inválido: " + (e && e.message ? e.message : e));
+    }
+}
+
+
 function atlasNum(v, porDefecto) {
     const n = Number(v);
     return Number.isFinite(n) ? n : porDefecto;
@@ -31,25 +40,44 @@ function atlasEsAnimationJson(data) {
     return !!(data && typeof data === "object" && !Array.isArray(data) && (data.AN || data.ANIMATION));
 }
 
+function atlasListaSprites(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+    const atlas = data.ATLAS || data.Atlas || data.atlas;
+    if (atlas && typeof atlas === "object") {
+        const lista = atlas.SPRITES || atlas.Sprites || atlas.sprites;
+        if (Array.isArray(lista)) return lista;
+    }
+    const root = data.SPRITES || data.Sprites || data.sprites;
+    return Array.isArray(root) ? root : null;
+}
 function atlasEsSpritemapJson(data) {
-    const atlas = data && typeof data === "object" ? data.ATLAS : null;
-    return !!(atlas && Array.isArray(atlas.SPRITES));
+    const lista = atlasListaSprites(data);
+    return !!(lista && lista.length);
 }
 
 // Spritemap: { imagen: "spritemap1.png", sprites: [{ name, x, y, w, h, rot }] }
+// Acepta ATLAS.SPRITES, SPRITES en la raíz, claves en minúscula y con/sin envoltura SPRITE.
 function atlasLeerSpritemap(data) {
-    if (!atlasEsSpritemapJson(data)) throw new Error("El JSON no es un spritemap de Animate (falta ATLAS.SPRITES).");
+    const lista = atlasListaSprites(data);
+    if (!lista) throw new Error("El JSON no es un spritemap de Animate (falta ATLAS.SPRITES / SPRITES).");
     const sprites = [];
-    data.ATLAS.SPRITES.forEach((s) => {
-        const sp = s && (s.SPRITE || s);
-        if (!sp || sp.name === undefined) return;
-        const w = atlasNum(sp.w, 0);
-        const h = atlasNum(sp.h, 0);
+    lista.forEach((s) => {
+        const sp = s && (s.SPRITE || s.Sprite || s.sprite || s);
+        if (!sp || typeof sp !== "object") return;
+        const nombre = sp.name ?? sp.N ?? sp.n;
+        if (nombre === undefined || nombre === null) return;
+        const w = atlasNum(sp.w ?? sp.width ?? sp.W, 0);
+        const h = atlasNum(sp.h ?? sp.height ?? sp.H, 0);
         if (w <= 0 || h <= 0) return;
-        sprites.push({ name: String(sp.name), x: atlasNum(sp.x, 0), y: atlasNum(sp.y, 0), w, h, rot: sp.rotated === true || sp.rotated === "true" });
+        const rot = sp.rotated === true || sp.rotated === "true" || sp.rotated === 1 || sp.rot === true;
+        sprites.push({ name: String(nombre), x: atlasNum(sp.x ?? sp.X, 0), y: atlasNum(sp.y ?? sp.Y, 0), w, h, rot });
     });
-    const meta = data.meta && typeof data.meta === "object" ? data.meta : {};
-    return { imagen: String(meta.image || ""), sprites };
+    if (!sprites.length) throw new Error("El spritemap no tiene sprites válidos (name/x/y/w/h).");
+    const meta = (data.meta && typeof data.meta === "object") ? data.meta
+        : (data.META && typeof data.META === "object") ? data.META
+        : (data.metadata && typeof data.metadata === "object") ? data.metadata : {};
+    const imagen = String(meta.image || meta.Image || meta.IMAGE || "");
+    return { imagen, sprites };
 }
 
 // ---------------------------------------------------------------------
@@ -386,7 +414,7 @@ function atlasDibujar(ctx, modelo, timeline, frame, base) {
 
 try {
     if (typeof module !== "undefined" && module.exports) {
-        module.exports = { atlasEsAnimationJson, atlasEsSpritemapJson, atlasLeerSpritemap, atlasParsearAnimacion, atlasAgregarSpritemap,
+        module.exports = { atlasEsAnimationJson, atlasEsSpritemapJson, atlasLeerSpritemap, atlasListaSprites, atlasParseJson, atlasParsearAnimacion, atlasAgregarSpritemap,
             atlasSpritesFaltantes, atlasBuscarAnimacion, atlasIndiceSimbolo, atlasBounds, atlasDibujar, atlasMatrizDe, atlasMultiplicar, atlasEtiquetas, atlasRecorrer };
     }
 } catch (e) { }

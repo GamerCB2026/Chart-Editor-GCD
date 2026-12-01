@@ -8,13 +8,24 @@ const AUDIO_DRIFT_MAX_SEC = 0.020; // legacy; HTML fallback uses 80ms
 const AUDIO_HTML_SYNC_MS = 300;
 const AUDIO_HTML_DRIFT_SEC = 0.080;
 const WAVE_PEAKS_PPS = 500; // resolucion objetivo; la real se guarda por pista
-const WAVE_PLAY_MIN_MS = 0; // redibujar cada frame para que la onda no se quede atras
+const WAVE_PLAY_MIN_MS = 20; // no redibujar la vista visible a más de ~60 Hz
 
 let wavePeaks = { inst: null, v1: null, v2: null };
 let _lastWaveDrawMs = 0;
+let _waveBgCss = "";
+let _waveBgTheme = "";
 let _waveCanvasW = 0;
 let _waveCanvasH = 0;
 let _lastHtmlVoiceSyncMs = 0;
+
+function mostrarInstWaveGCD() {
+    return document.documentElement.classList.contains("gcd-show-wave-inst");
+}
+
+/** Compat: ya no hay strip de la canción entera; el canvas es solo el área visible. */
+function invalidarWaveStrip() {
+    _lastWaveDrawMs = 0;
+}
 
 /** Blob URLs creados por crearElementoAudio — revoke en limpiarAudiosExistentes */
 let _audioBlobUrls = [];
@@ -413,6 +424,7 @@ function reconstruirCacheWaveforms() {
     rebuildWavePeaksForKey('v1', buffers.v1);
     rebuildWavePeaksForKey('v2', buffers.v2);
     _lastWaveDrawMs = 0;
+    invalidarWaveStrip();
 }
 
 function limpiarAudiosExistentes() {
@@ -441,6 +453,7 @@ function limpiarAudiosExistentes() {
         canvas.height = 0;
         _waveCanvasW = 0;
         _waveCanvasH = 0;
+        invalidarWaveStrip();
     }
 
     const lblP = document.getElementById("track-player-label");
@@ -464,11 +477,39 @@ function stepDurationChart() {
     return (60 / currentChartData.bpm) / 4;
 }
 
+function tiempoAStepGCD(tSec) {
+    const t = Math.max(0, Number(tSec) || 0);
+    if (typeof currentChartData !== "undefined" && currentChartData &&
+        Array.isArray(currentChartData.timeChanges) && currentChartData.timeChanges.length &&
+        typeof msABeatTimingGCD === "function") {
+        const beats = msABeatTimingGCD(t * 1000);
+        if (Number.isFinite(beats)) return Math.max(0, beats * 4);
+    }
+    const bpm = (typeof currentChartData !== "undefined" && currentChartData && currentChartData.bpm > 0)
+        ? currentChartData.bpm : 100;
+    return t / ((60 / bpm) / 4);
+}
+
+function stepATiempoGCD(step) {
+    const s = Number(step) || 0;
+    if (typeof currentChartData !== "undefined" && currentChartData &&
+        Array.isArray(currentChartData.timeChanges) && currentChartData.timeChanges.length &&
+        typeof beatAMsTimingGCD === "function") {
+        const ms = beatAMsTimingGCD(s / 4);
+        if (Number.isFinite(ms)) return Math.max(0, ms / 1000);
+    }
+    const bpm = (typeof currentChartData !== "undefined" && currentChartData && currentChartData.bpm > 0)
+        ? currentChartData.bpm : 100;
+    return s * ((60 / bpm) / 4);
+}
+
 function tiempoCancionDesdeScrollTop(scrollTop) {
-    const stepDuration = stepDurationChart();
     const z = (typeof globalZoomFactor === 'number' && globalZoomFactor > 0) ? globalZoomFactor : 1;
     const cell = (typeof alturaCelda === 'number' && alturaCelda > 0) ? alturaCelda : 40;
-    return ((Number(scrollTop) || 0) / z / cell) * stepDuration;
+    const step = (Number(scrollTop) || 0) / z / cell;
+    if (typeof stepATiempoGCD === "function") return stepATiempoGCD(step);
+    const stepDuration = stepDurationChart();
+    return step * stepDuration;
 }
 
 /**
@@ -487,62 +528,98 @@ function centerTimeParaVisualizer(workspace, exactTime) {
 }
 
 /**
- * Redibuja waveforms. Y↔time = mismo reloj que las flechas en #playback-line.
- * Playback/seek NO se modifican aqui.
+ * Voces por lado, como antes de pg18. Inst solo si Vista > Instrumental está activo.
+ * El canvas cubre únicamente el área visible (no toda la canción).
  */
 function actualizarWaveforms(exactTime = null, force = false) {
-    const canvas = document.getElementById('wave-canvas');
-    const workspace = document.getElementById('scroll-workspace');
+    const canvas = document.getElementById("wave-canvas");
+    const workspace = document.getElementById("scroll-workspace");
     if (!canvas || !currentChartData || !workspace) return;
     if (workspace.clientHeight === 0) return;
 
-    const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    if (!force && typeof isPlaying !== 'undefined' && isPlaying && (now - _lastWaveDrawMs) < WAVE_PLAY_MIN_MS) {
+    if (typeof pinCapasViewportGCD === "function") pinCapasViewportGCD(workspace);
+    else canvas.style.top = (workspace.scrollTop || 0) + "px";
+
+    if (document.documentElement.classList.contains("gcd-hide-waveforms")) {
+        if (canvas.width || canvas.height) {
+            canvas.width = 0;
+            canvas.height = 0;
+            _waveCanvasW = 0;
+            _waveCanvasH = 0;
+        }
+        return;
+    }
+
+    const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    if (!force && typeof isPlaying !== "undefined" && isPlaying && (now - _lastWaveDrawMs) < WAVE_PLAY_MIN_MS) {
         return;
     }
     _lastWaveDrawMs = now;
 
-    const targetW = Math.max(1, Math.round(360 * globalZoomFactor));
-    const targetH = workspace.clientHeight;
+    const targetW = Math.max(1, Math.round(8 * alturaCelda * globalZoomFactor));
+    const targetH = Math.max(1, workspace.clientHeight);
     if (canvas.width !== targetW || canvas.height !== targetH || _waveCanvasW !== targetW || _waveCanvasH !== targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
         canvas.style.width = targetW + "px";
+        canvas.style.height = targetH + "px";
         _waveCanvasW = targetW;
         _waveCanvasH = targetH;
     }
-
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d", { alpha: false });
     const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const light = document.documentElement.getAttribute("data-theme") === "light";
+    const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
+    const scrollY = (typeof scrollLogicoGCD === "function") ? scrollLogicoGCD() : (workspace.scrollTop || 0);
+    const scaledGridHeight = (currentChartData.totalRows + filasGuia) * alturaCelda * globalZoomFactor;
+    const gridYTop = (H / 2 - filasGuia * alturaCelda * globalZoomFactor) - scrollY;
+    const gridYBottom = gridYTop + scaledGridHeight;
+    const themeKey = light ? "light" : "dark";
+    if (_waveBgTheme !== themeKey) {
+        _waveBgTheme = themeKey;
+        _waveBgCss = (workspace && getComputedStyle(workspace).backgroundColor) || (light ? "#d9d4e8" : "#4a287a");
+    }
+    ctx.fillStyle = _waveBgCss;
+    ctx.fillRect(0, 0, W, H);
+    const laneY = Math.max(0, gridYTop);
+    const laneH = Math.min(H, gridYBottom) - laneY;
+    if (laneH > 0) {
+        ctx.fillStyle = light ? "#e6e4ee" : "#1e1c28";
+        ctx.fillRect(0, laneY, W, laneH);
+    }
 
-    const selEnemy = document.getElementById('wave-select-enemy');
-    const selPlayer = document.getElementById('wave-select-player');
+    const selEnemy = document.getElementById("wave-select-enemy");
+    const selPlayer = document.getElementById("wave-select-player");
     if (!selEnemy || !selPlayer) return;
 
     const valEnemy = selEnemy.value;
     const valPlayer = selPlayer.value;
-    const peaksEnemy = valEnemy !== 'none' ? wavePeaks[valEnemy] : null;
-    const peaksPlayer = valPlayer !== 'none' ? wavePeaks[valPlayer] : null;
+    const showInst = mostrarInstWaveGCD();
 
-    if ((valEnemy !== 'none' && buffers[valEnemy] && !peaksEnemy) ||
-        (valPlayer !== 'none' && buffers[valPlayer] && !peaksPlayer)) {
+    if ((valEnemy !== "none" && valEnemy !== "inst" && buffers[valEnemy] && !wavePeaks[valEnemy]) ||
+        (valPlayer !== "none" && valPlayer !== "inst" && buffers[valPlayer] && !wavePeaks[valPlayer]) ||
+        (showInst && buffers.inst && !wavePeaks.inst) ||
+        (showInst && (valEnemy === "inst" || valPlayer === "inst") && buffers.inst && !wavePeaks.inst)) {
         reconstruirCacheWaveforms();
     }
-    const pEnemy = valEnemy !== 'none' ? wavePeaks[valEnemy] : null;
-    const pPlayer = valPlayer !== 'none' ? wavePeaks[valPlayer] : null;
-    if (!pEnemy && !pPlayer) return;
+
+    function picosDe(val) {
+        if (!val || val === "none") return null;
+        if (val === "inst" && !showInst) return null;
+        return wavePeaks[val] || null;
+    }
+    const pEnemy = picosDe(valEnemy);
+    const pPlayer = picosDe(valPlayer);
+    const pInst = (showInst && wavePeaks.inst) ? wavePeaks.inst : null;
+    if (!pEnemy && !pPlayer && !pInst) return;
 
     const stepDuration = stepDurationChart();
-    const totalHeightPx = currentChartData.totalRows * alturaCelda;
-    const scaledGridHeight = totalHeightPx * globalZoomFactor;
-
-    // Mismo tiempo que flechas / hitsounds (exactTime o scrollTop / reloj master)
     const centerTime = centerTimeParaVisualizer(workspace, exactTime);
     const pxPerSec = (alturaCelda * globalZoomFactor) / stepDuration;
 
-    const playing = (typeof isPlaying !== 'undefined' && isPlaying);
-    let resolution = playing ? 2 : 1;
+    const playing = (typeof isPlaying !== "undefined" && isPlaying);
+    let resolution = playing ? 3 : 2;
     if (currentChartData.bpm >= 200 || globalZoomFactor >= 0.9) {
         resolution = Math.max(resolution, playing ? 3 : 2);
     }
@@ -550,8 +627,6 @@ function actualizarWaveforms(exactTime = null, force = false) {
         resolution = Math.max(resolution, playing ? 4 : 2);
     }
 
-    const gridYTop = (H / 2) - workspace.scrollTop;
-    const gridYBottom = gridYTop + scaledGridHeight;
     const halfW = W / 2;
 
     for (let y = 0; y < H; y += resolution) {
@@ -559,19 +634,28 @@ function actualizarWaveforms(exactTime = null, force = false) {
         const timeAtY = centerTime + ((y - H / 2) / pxPerSec);
         if (timeAtY < 0) continue;
 
-        if (pEnemy) {
+        if (pInst) {
+            const amp = peakAmpAt(pInst, timeAtY);
+            if (amp > 0.001) {
+                const barWidth = amp * halfW * 0.95;
+                ctx.fillStyle = "rgba(200, 200, 220, 0.45)";
+                ctx.fillRect((halfW - barWidth) / 2, y, barWidth, resolution);
+                ctx.fillRect(halfW + (halfW - barWidth) / 2, y, barWidth, resolution);
+            }
+        }
+        if (pEnemy && pEnemy !== pInst) {
             const amp = peakAmpAt(pEnemy, timeAtY);
             if (amp > 0.001) {
                 const barWidth = amp * halfW * 0.95;
-                ctx.fillStyle = 'rgba(255, 91, 132, 0.7)';
+                ctx.fillStyle = "rgba(255, 91, 132, 0.7)";
                 ctx.fillRect((halfW - barWidth) / 2, y, barWidth, resolution);
             }
         }
-        if (pPlayer) {
+        if (pPlayer && pPlayer !== pInst) {
             const amp = peakAmpAt(pPlayer, timeAtY);
             if (amp > 0.001) {
                 const barWidth = amp * halfW * 0.95;
-                ctx.fillStyle = 'rgba(91, 132, 255, 0.7)';
+                ctx.fillStyle = "rgba(91, 132, 255, 0.7)";
                 ctx.fillRect(halfW + (halfW - barWidth) / 2, y, barWidth, resolution);
             }
         }
@@ -811,6 +895,7 @@ function hayAudioCargado() {
 /** Tras cargar Inst/voces: picos + selectores + redibujo (NO toca playback). */
 function refrescarWaveformsTrasCarga() {
     try {
+        if (typeof recalcularLargoChartDesdeAudioGCD === "function") recalcularLargoChartDesdeAudioGCD();
         if (typeof reconstruirCacheWaveforms === 'function') reconstruirCacheWaveforms();
         if (typeof autoAjustarSelectoresDeWaveform === 'function') {
             const hayVoces = !!(buffers && (buffers.v1 || buffers.v2)) || !!(typeof audioVoice1 !== 'undefined' && audioVoice1) || !!(typeof audioVoice2 !== 'undefined' && audioVoice2);
@@ -864,3 +949,13 @@ try {
 } catch (e) { }
 
 try { restaurarVolumenesGuardados(); } catch (e) { }
+
+(function gcdWavePrefPreview4() {
+    if (window.__gcdWavePref) return; window.__gcdWavePref = true;
+    document.addEventListener("change", (e) => {
+        if (!e.target || (e.target.id !== "wave-select-enemy" && e.target.id !== "wave-select-player")) return;
+        try { gcdGuardarWavePref(); } catch (err) {}
+    });
+    document.addEventListener("DOMContentLoaded", () => { try { gcdRestaurarWavePref(); } catch (err) {} });
+    if (document.readyState !== "loading") try { gcdRestaurarWavePref(); } catch (err) {}
+})();

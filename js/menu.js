@@ -202,8 +202,10 @@ async function crearProyectoFinalFiel() {
             || (audioInst && audioInst.duration)
             || 0;
         if (!duracionSegundos) { alert("No se pudo obtener la duración del instrumental."); return; }
-        const totalSteps = Math.ceil((bpmInput / 60) * duracionSegundos * 4);
-        const filasFinales = Math.ceil(totalSteps / 16) * 16;
+        const totalSteps = (typeof calcularFilasDesdeDuracion === "function")
+            ? calcularFilasDesdeDuracion(duracionSegundos, bpmInput)
+            : Math.ceil((bpmInput / 60) * duracionSegundos * 4);
+        const filasFinales = Math.max(1, totalSteps);
         
         currentChartData = {
             id: "chart_" + Date.now(), songName: nameInput, bpm: bpmInput,
@@ -398,7 +400,12 @@ function actualizarMetadataDesdeInterfaz() {
     currentChartData.author = leerTexto("metadata-composer");
     currentChartData.charter = leerTexto("metadata-charter");
     const bpmAnterior = currentChartData.bpm;
-    if (Number.isFinite(bpm) && bpm >= 20 && bpm <= 400) currentChartData.bpm = bpm;
+    if (Number.isFinite(bpm) && bpm >= 20 && bpm <= 400) {
+        currentChartData.bpm = bpm;
+        if (!Array.isArray(currentChartData.timeChanges) || !currentChartData.timeChanges.length)
+            currentChartData.timeChanges = [{ t: 0, b: 0, bpm: bpm, n: 4, d: 4 }];
+        else { currentChartData.timeChanges[0].bpm = bpm; currentChartData.timeChanges[0].t = 0; }
+    }
     currentChartData.album = leerTexto("metadata-album");
     if (Number.isInteger(dificultad)) {
         const nombreDif = (typeof dificultadActiva === "string" && dificultadActiva) || "normal";
@@ -417,9 +424,11 @@ function actualizarMetadataDesdeInterfaz() {
     document.getElementById("song-charter").value = currentChartData.charter;
     document.getElementById("display-song-name").innerText = currentChartData.songName;
     document.getElementById("display-song-bpm").innerText = "BPM: " + currentChartData.bpm;
-    // BPM/grilla: re-mapear scroll desde tiempo del Inst (evita desync)
-    if (Number.isFinite(bpm) && bpm !== bpmAnterior && typeof resyncTrasCambioGrilla === 'function') {
-        resyncTrasCambioGrilla();
+    // BPM/grilla: el largo sale de la duración real del Inst, no de un recuento fijo de steps.
+    if (Number.isFinite(bpm) && bpm !== bpmAnterior) {
+        if (typeof programarRecalcLargoChartGCD === "function") programarRecalcLargoChartGCD();
+        else if (typeof recalcularLargoChartDesdeAudioGCD === "function") recalcularLargoChartDesdeAudioGCD();
+        else if (typeof resyncTrasCambioGrilla === "function") resyncTrasCambioGrilla();
     }
     guardarProyectoActualLocalmente();
 }
@@ -474,116 +483,69 @@ function alternarMinimizarEvents() {
     if (boton) boton.className = ventana.classList.contains("minimized") ? "fa-solid fa-square-plus" : "fa-solid fa-minus";
 }
 
-function hacerVentanaEventsMovible() {
-    const ventana = document.getElementById("events-window");
-    const cabecera = document.getElementById("events-window-header");
-    if (!ventana || !cabecera) return;
 
+// Arrastre unificado (ratón + táctil / APK) para cualquier ventana flotante.
+function hacerVentanaFlotanteMovible(ventana, cabecera) {
+    if (!ventana) return;
+    cabecera = cabecera || ventana.querySelector(".floating-window-header, [data-drag-handle]");
+    if (!cabecera || cabecera.dataset.gcdDragBound === "1") return;
+    cabecera.dataset.gcdDragBound = "1";
     let arrastrando = false;
     let offsetX = 0;
     let offsetY = 0;
 
     cabecera.addEventListener("pointerdown", (event) => {
-        if (event.target.closest("button")) return;
-        if (typeof esPortraitPermitidoActivo === "function" && esPortraitPermitidoActivo()) return;
+        if (event.target.closest("button, input, select, textarea, a")) return;
         const rect = ventana.getBoundingClientRect();
+        ventana.style.left = rect.left + "px";
+        ventana.style.top = rect.top + "px";
+        ventana.style.right = "auto";
+        ventana.style.bottom = "auto";
+        ventana.style.transform = "none";
         arrastrando = true;
         offsetX = event.clientX - rect.left;
         offsetY = event.clientY - rect.top;
-        cabecera.setPointerCapture(event.pointerId);
+        try { cabecera.setPointerCapture(event.pointerId); } catch (e) {}
+        event.preventDefault();
     });
 
     cabecera.addEventListener("pointermove", (event) => {
         if (!arrastrando) return;
-        const maxX = Math.max(0, window.innerWidth - ventana.offsetWidth);
-        const maxY = Math.max(32, window.innerHeight - ventana.offsetHeight);
-        ventana.style.left = `${Math.min(maxX, Math.max(0, event.clientX - offsetX))}px`;
-        ventana.style.top = `${Math.min(maxY, Math.max(32, event.clientY - offsetY))}px`;
+        // Se puede mover por casi toda la interfaz; se deja un margen mínimo.
+        const min = -ventana.offsetWidth + 48;
+        const maxX = window.innerWidth - 48;
+        const maxY = window.innerHeight - 32;
+        ventana.style.left = Math.min(maxX, Math.max(min, event.clientX - offsetX)) + "px";
+        ventana.style.top = Math.min(maxY, Math.max(0, event.clientY - offsetY)) + "px";
     });
 
-    cabecera.addEventListener("pointerup", () => { arrastrando = false; });
-    cabecera.addEventListener("pointercancel", () => { arrastrando = false; });
+    const soltar = () => { arrastrando = false; };
+    cabecera.addEventListener("pointerup", soltar);
+    cabecera.addEventListener("pointercancel", soltar);
+}
+window.hacerVentanaFlotanteMovible = hacerVentanaFlotanteMovible;
+window.makeDraggable = function (w) { hacerVentanaFlotanteMovible(w, w && (w.querySelector(".floating-window-header") || w.querySelector("[data-drag-handle]"))); };
+
+function enlazarVentanasFlotantesGCD() {
+    document.querySelectorAll(".floating-editor-window").forEach((w) => {
+        hacerVentanaFlotanteMovible(w, w.querySelector(".floating-window-header, [data-drag-handle]"));
+    });
+}
+
+function hacerVentanaEventsMovible() {
+    hacerVentanaFlotanteMovible(document.getElementById("events-window"), document.getElementById("events-window-header"));
 }
 
 function hacerVentanaMetadataMovible() {
-    const ventana = document.getElementById("metadata-window");
-    const cabecera = document.getElementById("metadata-window-header");
-    if (!ventana || !cabecera) return;
-    let arrastrando = false;
-    let offsetX = 0;
-    let offsetY = 0;
-    cabecera.addEventListener("pointerdown", (event) => {
-        if (event.target.closest("button")) return;
-        if (typeof esPortraitPermitidoActivo === "function" && esPortraitPermitidoActivo()) return;
-        const rect = ventana.getBoundingClientRect();
-        arrastrando = true;
-        offsetX = event.clientX - rect.left;
-        offsetY = event.clientY - rect.top;
-        cabecera.setPointerCapture(event.pointerId);
-    });
-    cabecera.addEventListener("pointermove", (event) => {
-        if (!arrastrando) return;
-        const maxX = Math.max(0, window.innerWidth - ventana.offsetWidth);
-        const maxY = Math.max(32, window.innerHeight - ventana.offsetHeight);
-        ventana.style.left = `${Math.min(maxX, Math.max(0, event.clientX - offsetX))}px`;
-        ventana.style.top = `${Math.min(maxY, Math.max(32, event.clientY - offsetY))}px`;
-    });
-    cabecera.addEventListener("pointerup", () => { arrastrando = false; });
-    cabecera.addEventListener("pointercancel", () => { arrastrando = false; });
+    hacerVentanaFlotanteMovible(document.getElementById("metadata-window"), document.getElementById("metadata-window-header"));
 }
 
 function hacerVentanaHelpMovible() {
-    const ventana = document.getElementById("help-window");
-    const cabecera = document.getElementById("help-window-header");
-    if (!ventana || !cabecera) return;
-    let arrastrando = false;
-    let offsetX = 0;
-    let offsetY = 0;
-    cabecera.addEventListener("pointerdown", (event) => {
-        if (event.target.closest("button")) return;
-        if (typeof esPortraitPermitidoActivo === "function" && esPortraitPermitidoActivo()) return;
-        const rect = ventana.getBoundingClientRect();
-        arrastrando = true;
-        offsetX = event.clientX - rect.left;
-        offsetY = event.clientY - rect.top;
-        cabecera.setPointerCapture(event.pointerId);
-    });
-    cabecera.addEventListener("pointermove", (event) => {
-        if (!arrastrando) return;
-        const maxX = Math.max(0, window.innerWidth - ventana.offsetWidth);
-        const maxY = Math.max(32, window.innerHeight - ventana.offsetHeight);
-        ventana.style.left = `${Math.min(maxX, Math.max(0, event.clientX - offsetX))}px`;
-        ventana.style.top = `${Math.min(maxY, Math.max(32, event.clientY - offsetY))}px`;
-    });
-    cabecera.addEventListener("pointerup", () => { arrastrando = false; });
-    cabecera.addEventListener("pointercancel", () => { arrastrando = false; });
+    hacerVentanaFlotanteMovible(document.getElementById("help-window"), document.getElementById("help-window-header"));
 }
 
 function hacerVentanaDificultadMovible() {
-    const ventana = document.getElementById("difficulty-window");
-    const cabecera = document.getElementById("difficulty-window-header");
-    if (!ventana || !cabecera) return;
-    let arrastrando = false;
-    let offsetX = 0;
-    let offsetY = 0;
-    cabecera.addEventListener("pointerdown", (event) => {
-        if (event.target.closest("button")) return;
-        if (typeof esPortraitPermitidoActivo === "function" && esPortraitPermitidoActivo()) return;
-        const rect = ventana.getBoundingClientRect();
-        arrastrando = true;
-        offsetX = event.clientX - rect.left;
-        offsetY = event.clientY - rect.top;
-        cabecera.setPointerCapture(event.pointerId);
-    });
-    cabecera.addEventListener("pointermove", (event) => {
-        if (!arrastrando) return;
-        const maxX = Math.max(0, window.innerWidth - ventana.offsetWidth);
-        const maxY = Math.max(32, window.innerHeight - ventana.offsetHeight);
-        ventana.style.left = `${Math.min(maxX, Math.max(0, event.clientX - offsetX))}px`;
-        ventana.style.top = `${Math.min(maxY, Math.max(32, event.clientY - offsetY))}px`;
-    });
-    cabecera.addEventListener("pointerup", () => { arrastrando = false; });
-    cabecera.addEventListener("pointercancel", () => { arrastrando = false; });
+    hacerVentanaFlotanteMovible(document.getElementById("difficulty-window"), document.getElementById("difficulty-window-header"));
 }
 
 window.addEventListener("load", () => {
@@ -591,6 +553,7 @@ window.addEventListener("load", () => {
     hacerVentanaMetadataMovible();
     hacerVentanaHelpMovible();
     hacerVentanaDificultadMovible();
+    enlazarVentanasFlotantesGCD();
 });
 
 function menuNuevoChart() { 
@@ -769,16 +732,27 @@ function construirJsonVSliceGCD(datos, opciones = {}) {
             },
             "stage": inputStage,
             "album": inputAlbum,
-            "noteStyle": "funkin",
+            "noteStyle": (datos && datos.noteStyle) || (typeof currentChartData !== "undefined" && currentChartData && currentChartData.noteStyle) || "funkin",
             "ratings": ratingsEntries,
             "previewStart": 0,
             "previewEnd": 0
         },
         "generatedBy": "Chart Editor GCD",
         "timeFormat": "ms",
-        "timeChanges": [
-            { "t": 0, "b": 0, "bpm": inputBPM, "n": 4, "d": 4 }
-        ]
+        // Preview #4 Timing: exporta toda la lista timeChanges si el chart la tiene
+        "timeChanges": (function () {
+            const src = (datos && Array.isArray(datos.timeChanges) && datos.timeChanges.length) ? datos.timeChanges
+                : (typeof currentChartData !== "undefined" && currentChartData && Array.isArray(currentChartData.timeChanges) && currentChartData.timeChanges.length) ? currentChartData.timeChanges
+                : null;
+            if (!src) return [{ "t": 0, "b": 0, "bpm": inputBPM, "n": 4, "d": 4 }];
+            return src.map((tc, i) => ({
+                "t": i === 0 ? 0 : Math.max(0, Number(tc.t) || 0),
+                "b": Number(tc.b) || Number(tc.bt) || 0,
+                "bpm": Number(tc.bpm) || inputBPM,
+                "n": Number(tc.n) || 4,
+                "d": Number(tc.d) || 4
+            }));
+        })()
     };
     // stickerPack es opcional en V-Slice: vacío = stickers del personaje.
     if (inputStickers) {
@@ -1029,7 +1003,9 @@ async function procesarReVinculacionAudios() {
 // se deja en IndexedDB "gcd-handoff". En file:// u otro origen se envía por
 // postMessage cuando la pestaña nueva avisa "gcd-handoff-ready".
 // ==========================================
-const URL_FNF_GCD = "https://gamercb2026.github.io/TestSong-ChartEditorGCD/";
+const URL_FNF_GCD = (window.GCDAndroid || document.documentElement.classList.contains("gcd-apk"))
+    ? (location.origin + "/testsong/index.html")
+    : "https://gamercb2026.github.io/TestSong-ChartEditorGCD/";
 
 function guardarHandoffFNFGCD(paquete) {
     return new Promise((ok) => {
@@ -1067,7 +1043,8 @@ async function abrirFNFGCD() {
         alert("No se pudo preparar el chart para FNF GCD.");
         return;
     }
-    const mismoOrigen = location.origin === new URL(URL_FNF_GCD).origin;
+    let mismoOrigen = false;
+    try { mismoOrigen = location.origin === new URL(URL_FNF_GCD, location.href).origin; } catch (e) { mismoOrigen = true; }
     if (mismoOrigen) await guardarHandoffFNFGCD(paquete);
     const destino = URL_FNF_GCD + "?gcd=" + paquete.ts;
     const onMsg = (e) => {
@@ -1114,4 +1091,27 @@ function paqueteFNFGCD() {
         };
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+})();
+
+function abrirTestSongAPK() {
+    const base = (location.origin || "") + "/testsong/index.html";
+    try {
+        if (window.GCDAndroid && typeof window.GCDAndroid.openExternalUrl === "function") {
+            // Dentro del APK: abrir en la misma WebView / popup interno (no navegador externo)
+        }
+    } catch (e) {}
+    const w = window.open(base, "_blank");
+    if (!w) {
+        // fallback: navegar in-place
+        location.href = base;
+    }
+}
+(function mostrarTestSongAjustes() {
+    const go = () => {
+        const el = document.getElementById("gcd-apk-testsong");
+        if (!el) return;
+        const apk = !!(window.GCDAndroid || document.documentElement.classList.contains("gcd-apk"));
+        el.hidden = !apk;
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
