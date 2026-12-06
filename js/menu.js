@@ -79,14 +79,8 @@ function autoAjustarSelectoresDeWaveform(_tieneVoces) {
     if (!selE || !selP) return;
     const hayV1 = !!(typeof buffers !== 'undefined' && buffers && buffers.v1) || !!audioVoice1;
     const hayV2 = !!(typeof buffers !== 'undefined' && buffers && buffers.v2) || !!audioVoice2;
-    if (hayV1 && hayV2) {
-        selE.value = 'v2';
-        selP.value = 'v1';
-        return;
-    }
-    const hayInst = !!(typeof buffers !== 'undefined' && buffers && buffers.inst) || !!audioInst;
-    selE.value = hayInst ? 'inst' : (hayV2 ? 'v2' : 'inst');
-    selP.value = hayInst ? 'inst' : (hayV1 ? 'v1' : 'inst');
+    selE.value = hayV2 ? 'v2' : 'none';
+    selP.value = hayV1 ? 'v1' : 'none';
 }
 try { window.autoAjustarSelectoresDeWaveform = autoAjustarSelectoresDeWaveform; } catch (e) {}
 

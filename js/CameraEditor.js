@@ -115,7 +115,7 @@ async function ceRenderProyectos() {
         const nCam = (p.eventos || []).filter((e) => e.e === "FocusCamera").length;
         d.innerHTML = `<button class="ce-del" title="Borrar archivado"><i class="fa-solid fa-trash"></i></button><i class="folder-icon fa-solid fa-video"></i><h3>${ceEsc(p.nombre)}</h3><small>${nCam} cámaras · ${new Date(p.fecha).toLocaleString()}</small>`;
         d.onclick = (e) => { if (e.target.closest(".ce-del")) return; ceAbrirArchivado(p.id); };
-        d.querySelector(".ce-del").onclick = async () => { if (!confirm(`¿Borrar el proyecto archivado "${p.nombre}"?`)) return; await ceDBop("readwrite", (s) => s.delete(p.id)); ceRenderProyectos(); };
+        d.querySelector(".ce-del").onclick = async () => { const ok = typeof gcdConfirmar === "function" ? await gcdConfirmar(`¿Borrar el proyecto archivado "${p.nombre}"?`) : confirm(`¿Borrar el proyecto archivado "${p.nombre}"?`); if (!ok) return; await ceDBop("readwrite", (s) => s.delete(p.id)); ceRenderProyectos(); };
         g.appendChild(d);
     });
 }
@@ -583,7 +583,7 @@ function ceAbrirEditor() {
     if (!ce.tema) ce.tema = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
     ed.classList.toggle("ce-claro", ce.tema === "light");
     document.getElementById("ce-title").textContent = `${ce.nombre} · ${ce.bpm} BPM · ${ce.dif || ""}`;
-    ceAjustar(); if (!document.getElementById("ce-win-cam")) ceVentana("cam");
+    ceAjustar(); // pg31: el panel de datos ya no se abre solo (doble clic / doble toque en una cámara o menú Ventanas).
     ce.dirty = true; cancelAnimationFrame(ce.raf); ce.raf = 0; cePedirFrame();
     if (!ce._visHook) {
         ce._visHook = true;
@@ -614,7 +614,7 @@ function ceCmd(c) {
     else if (c === "archivar") ceArchivar();
     else if (c === "descargar") ceDescargarComo();
     else if (c === "vista-reset") ceVistaReset();
-    else if (c === "salir") { if (confirm("¿Salir del Camera Editor? Lo que no archives se pierde.")) ceSalir(); }
+    else if (c === "salir") { const go = () => ceSalir(); if (typeof gcdConfirmar === "function") gcdConfirmar("¿Salir del Camera Editor? Lo que no archives se pierde.").then((ok) => { if (ok) go(); }); else if (confirm("¿Salir del Camera Editor? Lo que no archives se pierde.")) go(); }
     else if (c === "tema") { ce.tema = ce.tema === "light" ? "dark" : "light"; document.getElementById("cam-editor").classList.toggle("ce-claro", ce.tema === "light"); ce._bg2 = null; ce._accent = null; ce._tlCss = null; ceVentanasRefrescar(); ceMarcarSucio(); cePedirFrame(); }
     else if (c === "guias") { ce.verGuias = !ce.verGuias; ceMarcarSucio(); cePedirFrame(); }
     else if (c === "movil") { ce.movilModo = ce.movilModo === undefined || ce.movilModo === null ? !ceEsMovil() : (ce.movilModo ? false : null); ceMovilAplicar(); }
@@ -639,7 +639,7 @@ function ceTeclas(e) {
 function ceReproducir() { if (!ce.bufs || !ce.bufs.length) return ceToast("No hay audio cargado."); if (ce.t >= ce.dur - 50) ce.t = 0;
     const ac = ceActx(); const go = () => { ce.play = true; ceFuentesIniciar(); cePlayBtn(); ceMarcarSucio(); cePedirFrame(); }; ac.state === "suspended" ? ac.resume().then(go, go) : go(); }
 function ceParar() { if (ce.play && ce.actx) ce.t = Math.min(ce.dur, ceReloj()); ce.play = false; ceFuentesParar(); cePlayBtn(); ceMarcarSucio(); cePedirFrame(); }
-function cePlayBtn() { const b = document.getElementById("ce-play"); if (b) b.innerHTML = ce.play ? '<i class="fa-solid fa-pause"></i> Pausar song' : '<i class="fa-solid fa-play"></i> Reproducir song'; }
+function cePlayBtn() { try { if (window.gcdMusicaFondoAlReproducir) window.gcdMusicaFondoAlReproducir(); } catch (e) { } const b = document.getElementById("ce-play"); if (b) b.innerHTML = ce.play ? '<i class="fa-solid fa-pause"></i> Pausar song' : '<i class="fa-solid fa-play"></i> Reproducir song'; }
 function ceIr(t) { ce.t = Math.max(0, Math.min(ce.dur, t)); if (ce.play) ceFuentesIniciar();  ceMarcarSucio(); cePedirFrame(); }
 const ceSnap = (t, libre) => libre ? Math.max(0, t) : Math.max(0, Math.round(t / ceStepMs()) * ceStepMs());
 function ceAgregar(tipo, t) {
@@ -899,7 +899,11 @@ function ceTimelineEventos(cv) {
         const tactil = ev.pointerType === "touch", tol = tactil ? 16 : 7;
         if (y < CE_TL.regla || Math.abs(x - ceTlX(ce.t)) <= tol) return scrub(x);
         const e = hit(x, y, tactil ? 6 : 0);
-        if (e) { ce.sel = e._id; ceVentanasRefrescar(); if (e.e === "FocusCamera") ceVentana("cam"); else if (e.e === "ZoomCamera") ceVentana("zoom"); else if (e.e === "SetCameraBop") ceVentana("bop");
+        if (e) { ce.sel = e._id; ceVentanasRefrescar();
+            // pg31: seleccionar NO abre el panel de datos; solo doble clic / doble toque sobre el mismo evento.
+            const ahoraT = performance.now(), dobleT = ce._ultToque && ce._ultToque.id === e._id && (ahoraT - ce._ultToque.t) < 380;
+            ce._ultToque = dobleT ? null : { id: e._id, t: ahoraT };
+            if (dobleT) { if (e.e === "FocusCamera") ceVentana("cam"); else if (e.e === "ZoomCamera") ceVentana("zoom"); else if (e.e === "SetCameraBop") ceVentana("bop"); }
             const dx = ceTlT(x) - e.t, t0 = e.t, x0 = x; let movio = false, suelto = !tactil; // en el cel hay que mover un poco para que no se arrastre sin querer
             const mv = (m) => { if (pinch) return; const [mx] = pos(m); if (!suelto) { if (Math.abs(mx - x0) < 8) return; suelto = true; } const nt = ceSnap(ceTlT(mx) - dx, m.altKey); if (nt !== e.t) { e.t = nt; movio = true; ceRecalc(); } };
             const up = (m, cancelado) => { cv.removeEventListener("pointermove", mv); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up); if (cancelado === true && movio) { e.t = t0; ceRecalc(); } if (movio) ceVentanasRefrescar(); gesto = null; };
@@ -973,7 +977,7 @@ async function ceDescargarComo() {
     const eventos = otros.concat(camaras).sort((a, b) => a.t - b.t);
     const out = orig && typeof orig === "object" ? { ...orig } : { version: "2.0.0", scrollSpeed: { [ce.dif || "normal"]: ce.speed || 1 }, notes: { [ce.dif || "normal"]: ce.notas.map((n) => ({ t: n.t, d: n.d, ...(n.l ? { l: n.l } : {}) })) } };
     out.events = eventos;
-    out.generatedBy = "Chart Editor GCD · Camera Editor (V0.8.3)";
+    out.generatedBy = "Chart Editor GCD · Camera Editor (V0.8.4)";
     out.gcdCamera = { song: ce.nombre || "", songId: ce.songId || "", bpm: ce.bpm, difficulty: ce.dif || "", focusCamera: camaras.filter((e) => e.e === "FocusCamera").length, zoomCamera: camaras.filter((e) => e.e === "ZoomCamera").length, cameraBop: camaras.filter((e) => e.e === "SetCameraBop").length };
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), archivo = nom + ".json";
     if (typeof descargarBlobGCD === "function") descargarBlobGCD(blob, archivo);

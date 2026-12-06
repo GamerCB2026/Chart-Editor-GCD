@@ -127,3 +127,17 @@ html.gcd-apk #dl-card-ipa, html.gcd-apk #dl-btn-ipa { display: none !important; 
 .dl-tag .fa-apple { color: #d9d9e3; }
 .dl-tag-demo { color: #ffb347; background: rgba(255, 179, 71, .14); border-color: rgba(255, 179, 71, .4); }
 .dl-card-nota-demo i { color: #ffb347; }
+
+/* Windows Setup (.exe) — solo web; oculto dentro del APK y del exe Electron */
+html.gcd-apk #dl-card-exe, html.gcd-apk #dl-btn-exe { display: none !important; }
+.dl-tag .fa-windows { color: #00a4ef; }
+.dl-btn-exe { font-size: 16px; }
+.dl-btn-logo-win {
+    display: flex; align-items: center; justify-content: center;
+    color: #0078d4; font-size: 28px; line-height: 1;
+}
+.dl-card-nota-exe i { color: var(--dl-c); }
+@media (max-width: 700px), (orientation: portrait) {
+    .dl-btn-exe { font-size: 14px; }
+    .dl-btn-logo-win { font-size: 24px; }
+}

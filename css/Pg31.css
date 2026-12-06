@@ -1,0 +1,48 @@
+/* V0.8.4 BugFix pg31 — modo vertical, Charteo Rápido (mantener = sustain), playlist responsive + mini control. */
+
+/* ---------- Modo vertical: sin Extender / Recortar y un solo Reproducir (el flotante de abajo) ---------- */
+body.portrait-allowed:not(.mover-notas-on) .mobile-sustain-bar,
+body.portrait-allowed:not(.mover-notas-on) #mobile-sustain-bar { display: none !important; }
+@media (orientation: portrait) {
+  body.portrait-allowed:not(.cr-touch) #btn-play-pause-mobile { display: none !important; }
+  body.portrait-allowed:not(.cr-touch) .mobile-editor-toolbar .mobile-tool-btn { flex: 1 1 auto; }
+}
+
+/* ---------- Charteo Rápido: flecha mantenida ---------- */
+.cr-arrow { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.cr-arrow.cr-holding { transform: scale(.86); filter: brightness(1.35); }
+
+/* ---------- Playlist: modal responsive en vertical ---------- */
+@media (max-width: 640px), (orientation: portrait) and (max-width: 900px) {
+  .gcd-pl-modal { align-items: stretch; padding: max(8px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  .gcd-pl-caja { width: 100%; max-height: none; height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 10px; gap: 8px; border-radius: 12px; }
+  .gcd-pl-head { position: sticky; top: -10px; z-index: 1; background: #16151d; padding: 4px 0; margin-top: -4px; font-size: 15px; }
+  .gcd-pl-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gcd-pl-x { flex: none; }
+  .gcd-pl-cuerpo { display: flex; flex-direction: column; flex: none; }
+  .gcd-pl-col { flex: none; }
+  .gcd-pl-ls { max-height: 26vh; min-height: 60px; overflow-y: auto; }
+  .gcd-pl-cs { max-height: 38vh; min-height: 80px; overflow-y: auto; }
+  .gcd-pl-acc button { flex: 1 1 calc(50% - 6px); min-width: 0; padding: 8px 6px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gcd-pl-barra { position: sticky; bottom: -10px; background: #16151d; padding-bottom: 6px; justify-content: center; }
+  .gcd-pl-barra .gcd-pl-ahora { order: -1; flex: 1 1 100%; min-width: 0; text-align: center; }
+  .gcd-pl-barra button { padding: 8px 10px; }
+  .gcd-pl-modo { font-size: 12px !important; }
+}
+
+/* ---------- Playlist: mini control en todos los paneles ---------- */
+.gcd-pl-mini { position: fixed; left: calc(8px + env(safe-area-inset-left)); bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 9500;
+  display: flex; align-items: flex-end; gap: 6px; font-family: 'GCD Outfit', 'Segoe UI', system-ui, sans-serif; color: #f2f2f6; pointer-events: none; }
+.gcd-pl-mini[hidden], html.gcd-pl-abierto .gcd-pl-mini { display: none !important; }
+.gcd-pl-mini > * { pointer-events: auto; }
+.gcd-plm-burbuja { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22); background: rgba(22, 21, 29, .92);
+  color: #ff8fb0; font-size: 16px; cursor: pointer; touch-action: none; box-shadow: 0 3px 10px rgba(0, 0, 0, .45); opacity: .82; }
+.gcd-pl-mini.sonando .gcd-plm-burbuja { background: #ff5b84; color: #fff; border-color: #ff5b84; opacity: 1; }
+.gcd-plm-panel { display: none; flex-direction: column; gap: 6px; width: min(260px, calc(100vw - 70px)); padding: 8px; border-radius: 12px;
+  background: rgba(22, 21, 29, .96); border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+.gcd-pl-mini.abierto .gcd-plm-panel { display: flex; }
+.gcd-plm-fila { display: flex; gap: 4px; }
+.gcd-plm-fila button { flex: 1; min-width: 0; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .07); color: inherit; font-size: 13px; cursor: pointer; }
+.gcd-plm-fila .gcd-plm-play { background: #ff5b84; border-color: #ff5b84; color: #fff; }
+.gcd-plm-fila button:active { transform: scale(.95); }
+.gcd-plm-panel select { width: 100%; min-width: 0; height: 30px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); background: #201f29; color: inherit; font: inherit; font-size: 12px; padding: 0 6px; }

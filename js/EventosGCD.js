@@ -436,13 +436,36 @@ function pintarFilaEventosGCD(fila, clavesDadas) {
     cell.classList.toggle("event-stack-multi", claves.length > 1);
     cell.title = claves.length === 1 ? cell.firstElementChild.title : `${claves.length} eventos en esta casilla`;
     cell.classList.toggle("event-selected", algunoSel);
-    // Cola de duración: la más larga de la pila
-    let maxEv = null, maxD = 0;
-    claves.forEach((k) => {
-        const d = duracionEventoStepsGCD(ev[k]);
-        if (d > maxD) { maxD = d; maxEv = ev[k]; }
+    // Cola de duración: una sola si hay un evento; con 2 o 3 apilados cada duración
+    // se ve por separado (carril propio y tono distinto).
+    if (claves.length === 1) {
+        pintarColaDuracionEventoGCD(cell, ev[claves[0]]);
+    } else {
+        pintarColasDuracionPilaGCD(cell, claves, ev);
+    }
+}
+
+const TONOS_COLA_EVENTO_GCD = ["#ffdf00", "#ff9f1a", "#fff4a3", "#ffc933"];
+
+function pintarColasDuracionPilaGCD(cell, claves, ev) {
+    if (!cell) return;
+    cell.querySelectorAll(".event-duration-tail").forEach((el) => el.remove());
+    const n = claves.length;
+    const hCell = (typeof alturaCelda === "number" && alturaCelda > 0) ? alturaCelda : (cell.offsetHeight || 45);
+    claves.forEach((k, i) => {
+        const steps = duracionEventoStepsGCD(ev[k]);
+        if (!(steps > 0)) return;
+        const w = Math.max(3, Math.min(6, Math.floor(36 / n)));
+        const tail = document.createElement("div");
+        tail.className = "event-duration-tail event-duration-tail-pila";
+        tail.style.height = Math.max(4, steps * hCell) + "px";
+        tail.style.width = w + "px";
+        tail.style.left = ((i + 0.5) * 100 / n) + "%";
+        tail.style.marginLeft = (-w / 2) + "px";
+        tail.style.background = TONOS_COLA_EVENTO_GCD[i % TONOS_COLA_EVENTO_GCD.length];
+        tail.title = `Duración: ${steps} steps`;
+        cell.appendChild(tail);
     });
-    if (maxEv) pintarColaDuracionEventoGCD(cell, maxEv);
 }
 
 // Resalta (sin repintar íconos) la selección de eventos de una fila.

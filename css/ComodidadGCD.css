@@ -195,7 +195,7 @@ html.gcd-apk .pg-card { will-change: transform; }
   .beta-badge { top: 4px; right: 8px; font-size: 11px; padding: 3px 6px; z-index: 10050; }
   #editor-workspace .top-menu-bar { height: auto; min-height: 30px; flex-wrap: wrap; gap: 2px; padding: 2px 6px; }
   #editor-workspace .top-menu-btn { padding: 5px 8px; font-size: 11px; min-height: 28px; }
-  #editor-workspace .workspace-body { grid-template-columns: minmax(150px, 22vw) 1fr minmax(110px, 16vw); height: calc(100dvh - 58px); gap: 0; }
+  #editor-workspace .workspace-body { grid-template-columns: minmax(150px, 22vw) minmax(0, 1fr); height: calc(100dvh - 58px); gap: 0; }
   #editor-workspace .control-panel-left, #editor-workspace .control-panel-right { overflow-y: auto; overscroll-behavior: contain; padding: 6px; gap: 6px; }
   #editor-workspace .control-panel-left .panel-section, #editor-workspace .control-panel-right .panel-section { margin: 0; }
   #editor-workspace .left-play-btn, #editor-workspace .sustain-btn { padding: 8px 6px; font-size: 11px; min-height: 36px; }
@@ -206,7 +206,7 @@ html.gcd-apk .pg-card { will-change: transform; }
   .stg-area, .ae-area, .ce-preview { max-height: calc(100dvh - 72px); }
 }
 @media (orientation: landscape) and (max-height: 420px) {
-  #editor-workspace .workspace-body { grid-template-columns: minmax(130px, 20vw) 1fr minmax(96px, 14vw); }
+  #editor-workspace .workspace-body { grid-template-columns: minmax(130px, 20vw) minmax(0, 1fr); }
   #editor-workspace .control-panel-right .character-card small { display: none; }
 }
 /* Solo APK: el botón Test Song de Ajustes; en web permanece oculto */

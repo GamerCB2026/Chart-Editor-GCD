@@ -1,0 +1,31 @@
+/* V0.8.4 BugFix (pg27) — botón flotante, flechas largas por gesto, eventos apilados, fondo del Chart Editor. */
+
+/* Botón reproducir / pausar flotante (abajo al centro, como el del formato vertical). */
+.gcd-play-float {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 125;
+  width: 52px; height: 40px; border-radius: 20px; border: 2px solid #ff5b84; background: #d6244e; color: #fff;
+  font-size: 16px; cursor: pointer; touch-action: manipulation; opacity: .94;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.gcd-play-float:hover { opacity: 1; filter: brightness(1.08); }
+.gcd-play-float:active { transform: translateX(-50%) scale(.95); }
+.gcd-play-float.playing { background: #435b80; border-color: #637da3; }
+body.cr-touch .gcd-play-float { display: none; }
+body.ce-abierto .gcd-play-float, body.stage-editor-mode .gcd-play-float { display: none; }
+
+/* Flechas largas: animación suave de alargar / encoger y feedback del gesto. */
+.sustain-line.gcd-sus-live { transition: height .09s ease-out; }
+body.gcd-sus-editando, body.gcd-sus-editando #scroll-workspace, body.gcd-sus-editando #scroll-workspace * { cursor: ns-resize !important; }
+body.gcd-sus-editando { user-select: none; -webkit-user-select: none; }
+body.gcd-sus-editando .grid-cell.selected-note::after { box-shadow: 0 0 0 2px rgba(93, 231, 255, .65); }
+#scroll-workspace { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* Eventos apilados: cada duración se ve por separado (carril propio y tono distinto). */
+.event-duration-tail.event-duration-tail-pila { border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+
+/* Fondo propio del Chart Editor (imagen / GIF) en una capa CSS fija bajo la grilla. */
+#gcd-chart-bg { display: none; position: absolute; inset: 0; z-index: 0; pointer-events: none; contain: strict;
+  background-position: center; background-size: cover; background-repeat: no-repeat; will-change: transform; transform: translateZ(0); }
+html.gcd-chart-bg-on #gcd-chart-bg { display: block; }
+html.gcd-chart-bg-on .editor-center-column { background-color: transparent !important; }
+html.gcd-chart-bg-on #scroll-workspace { background-color: transparent !important; }

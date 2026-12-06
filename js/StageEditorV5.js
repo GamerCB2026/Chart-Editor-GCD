@@ -334,9 +334,11 @@ function stgFrame(now) {
     if (stg.probando) stgCamaraTest(t);
     const claro = stg.tema === "light", z = stg.cam.zoom, d = stg.dpr || 1;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = stg.probando ? "#000" : claro ? "#dbe8fb" : "#050b1a";
+    const tmG = window.GCDTemasEd ? GCDTemasEd.canvas("stage") : null; // pg30: tema / grilla personalizados
+    ctx.fillStyle = stg.probando ? "#000" : tmG ? tmG.bg : claro ? "#dbe8fb" : "#050b1a";
     ctx.fillRect(0, 0, c.width, c.height);
-    if (!stg.probando) {
+    if (!stg.probando && tmG) GCDTemasEd.gridStage(ctx, c, tmG, stgPantallaAMundo, stgMundoAPantalla);
+    else if (!stg.probando) {
         ctx.strokeStyle = claro ? "rgba(31,116,224,0.12)" : "rgba(77,163,255,0.08)"; ctx.lineWidth = 1;
         const paso = 100, [wx0, wy0] = stgPantallaAMundo(0, 0), [wx1, wy1] = stgPantallaAMundo(c.width, c.height);
         ctx.beginPath();
@@ -529,7 +531,7 @@ function stgDlgBuscar() {
     inp.oninput = pintar; pintar();
 }
 function stgDlgAbout() {
-    stgDialogo("Acerca de", `<p><b>Stage Editor</b> · FNF Chart Editor GCD V0.8.3</p><p>Basado en el Stage Editor de Friday Night Funkin' V-Slice (StageEditorState). Formato .fnfs compatible.</p>`);
+    stgDialogo("Acerca de", `<p><b>Stage Editor</b> · FNF Chart Editor GCD V0.8.4</p><p>Basado en el Stage Editor de Friday Night Funkin' V-Slice (StageEditorState). Formato .fnfs compatible.</p>`);
 }
 function stgDlgGuia() {
     stgDialogo("Guía de uso", `<div class="stg-guia">

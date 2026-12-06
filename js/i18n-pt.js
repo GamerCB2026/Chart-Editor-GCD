@@ -1310,6 +1310,18 @@ Object.assign(window.I18N_PT, {
 "Leyendo carpeta": "Lendo pasta",
 "La carpeta está vacía.": "A pasta está vazia.",
 "archivos no se pudieron leer": "arquivos não puderam ser lidos",
+"Música en Chart Editor": "Música no Chart Editor",
+"La música de la interfaz sigue sonando al editar; se pausa sola al reproducir el chart y vuelve al pausar.": "A música da interface continua tocando ao editar; pausa sozinha ao reproduzir o chart e volta ao pausar.",
+"Música en Camera Editor": "Música no Camera Editor",
+"Igual que en el Chart Editor: se pausa al reproducir la canción y vuelve al pausar.": "Igual ao Chart Editor: pausa ao reproduzir a música e volta ao pausar.",
+"Fondo del Chart Editor": "Fundo do Chart Editor",
+"Imagen o GIF animado fijo detrás de la grilla (sin afectar el rendimiento). Por defecto se mantiene el color actual.": "Imagem ou GIF animado fixo atrás da grade (sem afetar o desempenho). Por padrão mantém a cor atual.",
+"Subir imagen / GIF": "Enviar imagem / GIF",
+"color predeterminado": "cor padrão",
+"Seleccionar todos los eventos": "Selecionar todos os eventos",
+"Música de fondo del menú y de los editores.": "Música de fundo do menu e dos editores.",
+"Fondo del Chart Editor actualizado.": "Fundo do Chart Editor atualizado.",
+"Fondo del Chart Editor restaurado (color predeterminado).": "Fundo do Chart Editor restaurado (cor padrão).",
 "Editor GCD Update": "Editor GCD Update"
 });
 /* V0.8.3 t33: audio (Ajustes) */
@@ -1390,4 +1402,11 @@ Object.assign(window.I18N_PT, {
 "Primero importa el metadata.": "Primeiro importe o metadata.",
 "Importa el .json e imágenes (o carpeta) del stage directamente.": "Importe o .json e as imagens (ou pasta) do stage diretamente."
 
+});
+
+/* pg36: descarga Setup Windows (.exe) */
+Object.assign(window.I18N_PT, {
+"Chart Editor GCD Setup (.exe) Windows": "Chart Editor GCD Setup (.exe) Windows",
+"Si SmartScreen avisa: Más información > Ejecutar de todas formas": "Se o SmartScreen avisar: Mais informações > Executar mesmo assim",
+"El instalador todavía no está publicado. ¡Vuelve pronto!": "O instalador ainda não está publicado. Volte em breve!"
 });

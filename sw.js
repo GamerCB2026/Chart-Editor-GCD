@@ -1,26 +1,30 @@
-const CACHE_NAME = 'gcd-chart-editor-v083-b1-ui-20261129-pg26';
+const CACHE_NAME = 'gcd-chart-editor-v084-bugfix-pg39';
 const CORE_ASSETS = [
-  './css/InterfaceGCD.css?v=083pg24', './css/MovilGCD.css?v=083t32', './css/ProyectosGCD.css?v=083pg11', './css/ComodidadGCD.css?v=083pg11', './js/ProyectosGCD.js?v=083pg11', './js/ComodidadGCD.js?v=083pg11', './js/SoporteGCD.js?v=083pg11', './Interfaz/Iconos/Proyecto/Tag.png', './Interfaz/Iconos/Proyecto/Disco.png', './js/InterfaceGCD.js?v=083pg24', './js/AudioGCD.js?v=083pg24', './js/PersonalizacionGCD.js?v=083pg24', './js/AudioGCD.js', './sounds/ClickGCD.mp3', './sounds/EnterGCD.mp3', './Interfaz/Musica/GCDMenu.mp3', './js/ImportarJsonGCD.js?v=083t32', './Interfaz/Iconos/GCD.png?v=083t32', './Interfaz/Iconos/CED.png?v=083t32', './Interfaz/Iconos/GCD.png', './Interfaz/Iconos/CED.png', './fonts/Outfit.ttf?v=083game1', './fonts/Rowdies-Bold.ttf?v=083game1', './Interfaz/Fondos/Menu.png', './Interfaz/Iconos/ProjectsChartEditor.png', './Interfaz/Iconos/Config.png', './Interfaz/Iconos/Credits.png', './Interfaz/Iconos/Descargar.png', './Interfaz/Iconos/Idioma.png', './sounds/Pump.mp3',
+  './css/InterfaceGCD.css?v=084pg35', './css/MovilGCD.css?v=083t32', './css/ProyectosGCD.css?v=083pg11', './css/ComodidadGCD.css?v=084pg35', './js/ProyectosGCD.js?v=083pg11', './js/ComodidadGCD.js?v=083pg11', './js/SoporteGCD.js?v=083pg11', './Interfaz/Iconos/Proyecto/Tag.png', './Interfaz/Iconos/Proyecto/Disco.png', './js/InterfaceGCD.js?v=083pg24', './js/AudioGCD.js?v=084pg35', './js/PersonalizacionGCD.js?v=084pg35', './js/AudioGCD.js', './sounds/ClickGCD.mp3', './sounds/EnterGCD.mp3', './Interfaz/Musica/GCDMenu.mp3', './js/ImportarJsonGCD.js?v=083t32', './Interfaz/Iconos/GCD.png?v=083t32', './Interfaz/Iconos/CED.png?v=083t32', './Interfaz/Iconos/GCD.png', './Interfaz/Iconos/CED.png', './fonts/Outfit.ttf?v=083game1', './fonts/Rowdies-Bold.ttf?v=083game1', './Interfaz/Fondos/Menu.png', './Interfaz/Iconos/ProjectsChartEditor.png', './Interfaz/Iconos/Config.png', './Interfaz/Iconos/Credits.png', './Interfaz/Iconos/Descargar.png', './Interfaz/Iconos/Idioma.png', './sounds/Pump.mp3',
   './',
+  './css/Pg27.css', './css/Pg27.css?v=084pg35',
+  './css/Pg31.css', './css/Pg31.css?v=084pg35', './js/CharteoRapido.js?v=084pg35', './js/PantallaCompleta.js?v=084pg35',
+  './css/Pg30.css', './css/Pg30.css?v=084pg35', './js/AlmacenGCD.js?v=084pg35', './js/ZipGCD.js?v=084pg35', './js/PlaylistGCD.js?v=084pg37', './js/WallpaperGCD.js?v=084pg37', './js/TemasEditoresGCD.js?v=084pg35',
+  './js/GestoSustainGCD.js', './js/GestoSustainGCD.js?v=084pg35',
   './index.html',
   './manifest.json',
   './css/base.css?v=083game1',
   './css/menu.css',
-  './css/charter.css', './css/charter.css?v=083pg24',
+  './css/charter.css', './css/charter.css?v=084pg35',
   './css/ImportChartMenu.css',
-  './css/mobile.css',
+  './css/mobile.css', './css/mobile.css?v=084pg35',
   './css/StageEditor.css',
   './css/ModalesGCD.css',
   './css/EventUpdate.css',
   './css/NoteEvents.css', './css/NoteEvents.css?v=083pg20',
   './js/variables.js',
-  './js/audio.js', './js/audio.js?v=083pg26',
-  './js/charter.js', './js/charter.js?v=083pg26',
-  './js/EditorAcciones.js',
+  './js/audio.js', './js/audio.js?v=084pg35',
+  './js/charter.js', './js/charter.js?v=084pg35',
+  './js/EditorAcciones.js', './js/EditorAcciones.js?v=084pg35',
   './js/EasingGCD.js',
-  './js/EventosGCD.js', './js/EventosGCD.js?v=083pg20',
+  './js/EventosGCD.js', './js/EventosGCD.js?v=084pg35',
   './js/AnimateAtlas.js', './js/AnimateAtlas.js?v=083pg13',
-  './js/VisualizarPersonajes.js', './js/VisualizarPersonajes.js?v=083pg20',
+  './js/VisualizarPersonajes.js', './js/VisualizarPersonajes.js?v=084pg35',
   './js/Variaciones.js',
   './js/NoteEvents.js', './js/NoteEvents.js?v=083pg20',
   './js/ImportarEventos.js',
@@ -34,11 +38,11 @@ const CORE_ASSETS = [
   './js/PilaNotas.js', './js/PilaNotas.js?v=083pg22',
   './js/ImportChart.js', './js/ImportChart.js?v=083pg26',
   './js/archivador.js',
-  './js/menu.js', './js/menu.js?v=083pg26',
+  './js/menu.js', './js/menu.js?v=084pg35',
   './js/StageEditor.js', './js/StageEditor.js?v=083pg13',
   './js/StageDefaults.js',
-  './js/StageEditorV5.js', './js/StageEditorV5.js?v=083pg13',
-  './js/StageImportar.js',
+  './js/StageEditorV5.js', './js/StageEditorV5.js?v=084pg35',
+  './js/StageImportar.js', './js/StageImportar.js?v=084pg35',
   './js/StagePersonajes.js', './js/StagePersonajes.js?v=083pg13',
   './js/StageArchivar.js?v=083t42', './js/StageArchivar.js', './Icons/Stage Editor/IconArchivar.png',
   './js/StageVertical.js',
@@ -47,7 +51,7 @@ const CORE_ASSETS = [
   './js/AnimationR3.js',
   './js/AnimationR4.js', './js/AnimationR5.js', './js/AnimationR6.js', './js/IconosGCD.js?v=083t42', './js/IconosGCD.js', './js/PantallaCarga.js', './js/AnimationVertical.js',
   './css/AnimationEditor.css',
-  './js/CameraEditor.js', './js/CameraEditor.js?v=083pg25', './js/CameraHScript.js', './js/CameraScripts.js', './css/CameraEditor.css?v=083pg25', './css/ShaderEditor.css', './js/ShaderEditor.js', './js/i18n.js', './js/i18n-en.js?v=083pg12', './js/i18n-en.js', './js/i18n-en.js?v=083pg25', './js/i18n-pt.js?v=083pg12', './js/i18n-pt.js', './js/i18n-pt.js?v=083pg25', './css/Idiomas.css', './css/Descargas.css', './js/Descargas.js', './js/TimingGCD.js?v=083pg26', './js/Preview4UI.js?v=083pg20', './css/Preview4.css?v=083pg24', './css/Descargas.css?v=083pg12', './js/Descargas.js?v=083pg12',
+  './js/CameraEditor.js', './js/CameraEditor.js?v=084pg37', './js/CameraHScript.js', './js/CameraScripts.js', './js/CameraScripts.js?v=084pg35', './css/CameraEditor.css?v=083pg25', './css/ShaderEditor.css', './js/ShaderEditor.js', './js/i18n.js', './js/i18n-en.js?v=084pg36', './js/i18n-en.js', './js/i18n-en.js?v=084pg36', './js/i18n-pt.js?v=084pg36', './js/i18n-pt.js', './js/i18n-pt.js?v=084pg36', './css/Idiomas.css', './css/Descargas.css', './js/Descargas.js', './js/TimingGCD.js?v=083pg26', './js/Preview4UI.js?v=084pg35', './css/Preview4.css?v=084pg35', './css/Descargas.css?v=084pg38', './js/Descargas.js?v=084pg38',
   './js/ModalesGCD.js',
   './Icons/GiraTuCel.png',
   './Icons/Credits.png',
@@ -68,10 +72,10 @@ const CORE_ASSETS = [
 const OPTIONAL_ASSETS = [
   './Icons/Chart Editor/AudioGuard.PNG',
   './PRM/ImagenPRM1.png',
-  './css/GCDUpdate.css',
+  './css/GCDUpdate.css', './css/GCDUpdate.css?v=084pg35',
   './css/SquareUI.css',
   './css/membresia.css',
-  './js/GCDUpdate.js',
+  './js/GCDUpdate.js', './js/GCDUpdate.js?v=084pg35',
   './js/ImagenesASTC.js',
   './js/astc.js',
   './noteassets/blue hold end0000.png',
@@ -130,10 +134,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const u = new URL(event.request.url);
-  // Descargas GCD: los archivos de /descargas/ (APK) siempre van directo a la red, sin caché.
-  if (u.pathname.indexOf('/descargas/') !== -1) return;
+  // Descargas GCD: APK / EXE / IPA de /descargas/ (u otros .apk/.exe/.ipa) van directo a la red, sin caché ni precache.
+  if (u.pathname.indexOf('/descargas/') !== -1 || /\.(apk|exe|ipa)$/i.test(u.pathname)) return;
   // Carpetas leídas por el APK: nunca pasan por la caché.
   if (u.pathname.indexOf('/__gcd_saf/') !== -1) return;
+  // pg30: el Test Song embebido (APK) y los wallpapers/playlist (blob:) nunca pasan por la caché.
+  if (u.pathname.indexOf('/testsong/') !== -1) return;
   if (/\/(favicon\.ico|icon-\d+\.png|apple-touch-icon\.png|manifest\.json)$/.test(u.pathname)) {
     event.respondWith(fetch(event.request).catch(() => caches.match(event.request, { ignoreSearch: true })));
     return;

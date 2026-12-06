@@ -8,7 +8,7 @@ const AUDIO_DRIFT_MAX_SEC = 0.020; // legacy; HTML fallback uses 80ms
 const AUDIO_HTML_SYNC_MS = 300;
 const AUDIO_HTML_DRIFT_SEC = 0.080;
 const WAVE_PEAKS_PPS = 500; // resolucion objetivo; la real se guarda por pista
-const WAVE_PLAY_MIN_MS = 20; // no redibujar la vista visible a más de ~60 Hz
+const WAVE_PLAY_MIN_MS = 16; // ~60 Hz en play; en pausa se redibuja completo
 
 let wavePeaks = { inst: null, v1: null, v2: null };
 let _lastWaveDrawMs = 0;
@@ -566,28 +566,17 @@ function actualizarWaveforms(exactTime = null, force = false) {
         _waveCanvasW = targetW;
         _waveCanvasH = targetH;
     }
-    const ctx = canvas.getContext("2d", { alpha: false });
+    // pg29: onda antigua (GCD-082 / Antiguo Chart Editor): barras horizontales
+    // pixeladas/escalonadas, centradas y simétricas en cada mitad, SIN tapar la grilla.
+    const ctx = canvas.getContext("2d", { alpha: true });
     const W = canvas.width, H = canvas.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const light = document.documentElement.getAttribute("data-theme") === "light";
+    ctx.clearRect(0, 0, W, H);
     const filasGuia = (typeof FILAS_GUIA_INICIO_GCD === "number") ? FILAS_GUIA_INICIO_GCD : 2;
     const scrollY = (typeof scrollLogicoGCD === "function") ? scrollLogicoGCD() : (workspace.scrollTop || 0);
     const scaledGridHeight = (currentChartData.totalRows + filasGuia) * alturaCelda * globalZoomFactor;
     const gridYTop = (H / 2 - filasGuia * alturaCelda * globalZoomFactor) - scrollY;
     const gridYBottom = gridYTop + scaledGridHeight;
-    const themeKey = light ? "light" : "dark";
-    if (_waveBgTheme !== themeKey) {
-        _waveBgTheme = themeKey;
-        _waveBgCss = (workspace && getComputedStyle(workspace).backgroundColor) || (light ? "#d9d4e8" : "#4a287a");
-    }
-    ctx.fillStyle = _waveBgCss;
-    ctx.fillRect(0, 0, W, H);
-    const laneY = Math.max(0, gridYTop);
-    const laneH = Math.min(H, gridYBottom) - laneY;
-    if (laneH > 0) {
-        ctx.fillStyle = light ? "#e6e4ee" : "#1e1c28";
-        ctx.fillRect(0, laneY, W, laneH);
-    }
 
     const selEnemy = document.getElementById("wave-select-enemy");
     const selPlayer = document.getElementById("wave-select-player");
@@ -618,15 +607,15 @@ function actualizarWaveforms(exactTime = null, force = false) {
     const centerTime = centerTimeParaVisualizer(workspace, exactTime);
     const pxPerSec = (alturaCelda * globalZoomFactor) / stepDuration;
 
+    // Estilo antiguo: resolución 1–2 px (bloques escalonados / pixelados).
     const playing = (typeof isPlaying !== "undefined" && isPlaying);
-    let resolution = playing ? 3 : 2;
+    let resolution = playing ? 2 : 1;
     if (currentChartData.bpm >= 200 || globalZoomFactor >= 0.9) {
         resolution = Math.max(resolution, playing ? 3 : 2);
     }
     if (currentChartData.bpm >= 280) {
         resolution = Math.max(resolution, playing ? 4 : 2);
     }
-
     const halfW = W / 2;
 
     for (let y = 0; y < H; y += resolution) {
@@ -915,16 +904,27 @@ function refrescarWaveformsTrasCarga() {
     }
 }
 
+// pg27: al activar / quitar el fondo propio se recrea el canvas (el contexto cambia de alpha).
+window.gcdReiniciarCanvasWave = function () {
+    const viejo = document.getElementById("wave-canvas");
+    if (!viejo || !viejo.parentNode) return;
+    const nuevo = viejo.cloneNode(false);
+    nuevo.removeAttribute("width");
+    nuevo.removeAttribute("height");
+    viejo.parentNode.replaceChild(nuevo, viejo);
+    try { _waveCanvasW = 0; _waveCanvasH = 0; } catch (e) { }
+    if (typeof actualizarWaveforms === "function") actualizarWaveforms(null, true);
+};
+
 function autoAjustarSelectoresDeWaveform(_tieneVoces) {
     const selE = document.getElementById('wave-select-enemy');
     const selP = document.getElementById('wave-select-player');
     if (!selE || !selP) return;
     const hayV1 = !!(buffers && buffers.v1) || !!audioVoice1;
     const hayV2 = !!(buffers && buffers.v2) || !!audioVoice2;
-    const hayInst = !!(buffers && buffers.inst) || !!audioInst;
-    // Cada lado refleja el audio que haya: voz correspondiente, si no Inst
-    selE.value = hayV2 ? 'v2' : (hayInst ? 'inst' : (hayV1 ? 'v1' : 'none'));
-    selP.value = hayV1 ? 'v1' : (hayInst ? 'inst' : (hayV2 ? 'v2' : 'none'));
+    // pg27: el Instrumental ya no está en estos selectores (se activa desde Vista).
+    selE.value = hayV2 ? 'v2' : 'none';
+    selP.value = hayV1 ? 'v1' : 'none';
     try {
         selE.dispatchEvent(new Event('change', { bubbles: true }));
         selP.dispatchEvent(new Event('change', { bubbles: true }));

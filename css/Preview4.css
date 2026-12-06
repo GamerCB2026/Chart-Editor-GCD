@@ -136,6 +136,18 @@ html.gcd-classic-grid[data-theme="light"] .events-side .grid-cell:nth-child(odd)
 .char-preview-window.char-no-fondo .char-import-steps { display: none !important; }
 .char-preview-window.char-no-fondo .char-preview-body { background: transparent !important; }
 .char-preview-window.char-no-fondo .char-restore-fondo { display: inline-flex; }
+/* pg28: el sprite se dibuja siempre, con o sin fondo de la ventana */
+.char-preview-window.char-no-fondo .char-preview-body {
+  background: transparent !important;
+  isolation: isolate;
+}
+.char-preview-window.char-no-fondo .char-canvas {
+  position: absolute; inset: 0; z-index: 2;
+  pointer-events: none; opacity: 1 !important; visibility: visible !important;
+  display: block !important;
+}
+.char-preview-window.char-no-fondo .char-restore-fondo { z-index: 9; }
+
 
 .difficulty-footer-p4 {
   margin-top: 10px; padding-top: 10px; border-top: 1px solid #332f42;

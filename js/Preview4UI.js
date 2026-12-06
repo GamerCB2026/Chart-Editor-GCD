@@ -71,6 +71,15 @@
         const w = document.getElementById(`char-window-${lado}`);
         if (!w) return;
         w.classList.toggle("char-no-fondo");
+        // pg28: al quitar/poner el fondo hay que forzar resize + redibujo (si no, el sprite puede desaparecer).
+        try {
+            const e = (typeof personajesGCD !== "undefined") ? personajesGCD[lado] : null;
+            if (e) e.dibujoClave = null;
+            if (typeof ajustarCanvasPersonaje === "function") ajustarCanvasPersonaje(lado);
+            if (typeof calcularVistaPersonaje === "function") calcularVistaPersonaje(lado);
+            if (typeof dibujarPersonaje === "function") dibujarPersonaje(lado);
+            if (typeof iniciarBuclePersonajes === "function") iniciarBuclePersonajes();
+        } catch (err) { console.warn("[char-fondo]", err); }
     };
 
     // ---- Difficulty footer ----

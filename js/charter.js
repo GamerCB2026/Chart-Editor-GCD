@@ -893,6 +893,7 @@ function manejarClickCeldaEvento(e, f, cell) {
     }
     if (claves.length) {
         if (aditivo) alternarSeleccionEvento(claves[0]);
+        else if (claves.length === 1 && eventoEsUnicaSeleccionGCD(claves[0])) eliminarEventoClaveGCD(claves[0]);
         else seleccionarEvento(claves[0]);
         return;
     }
@@ -921,7 +922,49 @@ function manejarClickEventoApilado(e, clave) {
     }
     const aditivo = (typeof modoMultiSeleccion !== "undefined" && modoMultiSeleccion) || e.shiftKey || e.ctrlKey || e.metaKey;
     if (aditivo) alternarSeleccionEvento(clave);
+    else if (eventoEsUnicaSeleccionGCD(clave)) eliminarEventoClaveGCD(clave);
     else seleccionarEvento(clave);
+}
+
+// pg27: los eventos se quitan igual que las flechas (segundo toque sobre el único seleccionado
+// o clic derecho), sin ventanas de confirmación y con undo/redo.
+function eventoEsUnicaSeleccionGCD(clave) {
+    const k = String(clave);
+    const sel = obtenerClavesEventosSeleccionados();
+    return sel.length === 1 && sel[0] === k;
+}
+
+function eliminarEventoClaveGCD(clave) {
+    const k = String(clave);
+    if (!currentChartData || !currentChartData.events || !currentChartData.events[k]) return false;
+    eventosSeleccionados.delete(k);
+    if (eventoSeleccionado !== null && String(eventoSeleccionado) === k) eventoSeleccionado = null;
+    if (typeof ejecutarEdicionChart === "function") {
+        ejecutarEdicionChart("Eliminar evento", () => escribirEventoChart(k, null));
+    } else {
+        delete currentChartData.events[k];
+        if (typeof pintarFilaEventosGCD === "function") pintarFilaEventosGCD(k);
+    }
+    refrescarMarcasEventos([k]);
+    actualizarVentanaEvento();
+    if (typeof actualizarEstadoMenuEditor === "function") actualizarEstadoMenuEditor();
+    return true;
+}
+
+function seleccionarTodosLosEventosGCD() {
+    if (!currentChartData) return;
+    const ev = currentChartData.events || {};
+    const claves = Object.keys(ev).filter((k) => ev[k]);
+    if (typeof deseleccionarNotaActual === "function") deseleccionarNotaActual();
+    const antes = Array.from(eventosSeleccionados);
+    eventosSeleccionados.clear();
+    eventoSeleccionado = null;
+    claves.forEach((k) => eventosSeleccionados.add(String(k)));
+    if (claves.length) eventoSeleccionado = String(claves[claves.length - 1]);
+    refrescarMarcasEventos(antes.concat(claves));
+    actualizarVentanaEvento();
+    if (typeof actualizarEstadoMenuEditor === "function") actualizarEstadoMenuEditor();
+    if (typeof mostrarToastGCD === "function") mostrarToastGCD(claves.length ? `${claves.length} evento${claves.length === 1 ? "" : "s"} seleccionado${claves.length === 1 ? "" : "s"}` : "No hay eventos en este chart");
 }
 
 function refrescarMarcasEventos(claves) {
@@ -1157,26 +1200,20 @@ function ajustarLongitudNota(dir) {
 // Reloj maestro HTMLAudio: audioInst.currentTime + hard-sync voces (js/audio.js v097)
 
 function syncPlayPauseButtons(playing) {
-    const btn = document.getElementById("btn-play-pause");
     const btnMobile = document.getElementById("btn-play-pause-mobile");
-    if (playing) {
-        if (btn) {
-            btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pausar';
-            btn.classList.add("playing");
-        }
-        if (btnMobile) {
-            btnMobile.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
-            btnMobile.classList.add("playing");
-        }
-    } else {
-        if (btn) {
-            btn.innerHTML = '<i class="fa-solid fa-play"></i> Reproducir';
-            btn.classList.remove("playing");
-        }
-        if (btnMobile) {
-            btnMobile.innerHTML = '<i class="fa-solid fa-play"></i> Play';
-            btnMobile.classList.remove("playing");
-        }
+    const flotante = document.getElementById("btn-play-float");
+    if (flotante) {
+        flotante.innerHTML = playing ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+        flotante.classList.toggle("playing", !!playing);
+        flotante.setAttribute("aria-label", playing ? "Pausar" : "Reproducir");
+    }
+    if (btnMobile) {
+        btnMobile.innerHTML = playing ? '<i class="fa-solid fa-pause"></i> Pause' : '<i class="fa-solid fa-play"></i> Play';
+        btnMobile.classList.toggle("playing", !!playing);
+    }
+    // pg27: la música de la interfaz se pausa al reproducir el chart y vuelve al pausar.
+    if (typeof window.gcdMusicaFondoAlReproducir === "function") {
+        try { window.gcdMusicaFondoAlReproducir(!!playing); } catch (e) { }
     }
 }
 
@@ -1195,11 +1232,11 @@ function togglePlayPause() {
         const inner = document.getElementById("scroll-inner");
         if (inner) inner.style.transform = "";
         if (currentChartData) {
-            const stepDuration = (60 / currentChartData.bpm) / 4;
             const ws = document.getElementById("scroll-workspace");
             if (ws) {
                 ignorarSiguienteScroll = true;
-                ws.scrollTop = (t / stepDuration) * alturaCelda * globalZoomFactor;
+                const pasoPausa = (typeof tiempoAStepGCD === "function") ? tiempoAStepGCD(t) : (t / ((60 / currentChartData.bpm) / 4));
+                ws.scrollTop = pasoPausa * alturaCelda * globalZoomFactor;
                 if (typeof programarVentanaGrillaGCD === "function") programarVentanaGrillaGCD();
                 else if (typeof pinCapasViewportGCD === "function") pinCapasViewportGCD(ws);
             }

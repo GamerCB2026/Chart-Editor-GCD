@@ -1384,6 +1384,18 @@ Object.assign(window.I18N_EN, {
 "Leyendo carpeta": "Reading folder",
 "La carpeta está vacía.": "The folder is empty.",
 "archivos no se pudieron leer": "files couldn't be read",
+"Música en Chart Editor": "Music in Chart Editor",
+"La música de la interfaz sigue sonando al editar; se pausa sola al reproducir el chart y vuelve al pausar.": "The interface music keeps playing while you edit; it pauses by itself when you play the chart and comes back when you pause.",
+"Música en Camera Editor": "Music in Camera Editor",
+"Igual que en el Chart Editor: se pausa al reproducir la canción y vuelve al pausar.": "Same as in the Chart Editor: it pauses when the song plays and comes back on pause.",
+"Fondo del Chart Editor": "Chart Editor background",
+"Imagen o GIF animado fijo detrás de la grilla (sin afectar el rendimiento). Por defecto se mantiene el color actual.": "Image or animated GIF fixed behind the grid (no performance hit). By default the current color is kept.",
+"Subir imagen / GIF": "Upload image / GIF",
+"color predeterminado": "default color",
+"Seleccionar todos los eventos": "Select all events",
+"Música de fondo del menú y de los editores.": "Background music of the menu and the editors.",
+"Fondo del Chart Editor actualizado.": "Chart Editor background updated.",
+"Fondo del Chart Editor restaurado (color predeterminado).": "Chart Editor background restored (default color).",
 "Editor GCD Update": "Editor GCD Update"
 });
 /* V0.8.3 t33: audio (Ajustes) */
@@ -1464,4 +1476,11 @@ Object.assign(window.I18N_EN, {
 "Primero importa el metadata.": "Import the metadata first.",
 "Importa el .json e imágenes (o carpeta) del stage directamente.": "Import the stage .json and images (or folder) directly."
 
+});
+
+/* pg36: descarga Setup Windows (.exe) */
+Object.assign(window.I18N_EN, {
+"Chart Editor GCD Setup (.exe) Windows": "Chart Editor GCD Setup (.exe) Windows",
+"Si SmartScreen avisa: Más información > Ejecutar de todas formas": "If SmartScreen warns you: More info > Run anyway",
+"El instalador todavía no está publicado. ¡Vuelve pronto!": "The installer is not published yet. Come back soon!"
 });

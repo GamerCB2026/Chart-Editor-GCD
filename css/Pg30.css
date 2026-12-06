@@ -1,0 +1,83 @@
+/* V0.8.4 BugFix pg30 — Playlist, Wallpapers, Anular color y personalización de Stage / Animation Editor. */
+
+/* ---------- Modales (playlist / wallpapers / temas) ---------- */
+.gcd-pl-modal { position: fixed; inset: 0; z-index: 12000; display: flex; align-items: center; justify-content: center; padding: max(10px, env(safe-area-inset-top)) 10px 10px;
+  background: rgba(0, 0, 0, .55); font-family: 'GCD Outfit', 'Segoe UI', system-ui, sans-serif; color: #f2f2f6; }
+.gcd-pl-modal[hidden] { display: none !important; }
+.gcd-pl-caja { width: min(860px, 100%); max-height: min(92vh, 100%); display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px;
+  background: #16151d; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 18px 50px rgba(0, 0, 0, .6); overflow: hidden; contain: layout paint; }
+.gcd-pl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; }
+.gcd-pl-head i { color: #ff5b84; margin-right: 4px; }
+.gcd-pl-x { width: 34px; height: 34px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .08); color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.gcd-pl-cuerpo { display: grid; grid-template-columns: minmax(180px, 34%) 1fr; gap: 10px; min-height: 0; flex: 1; }
+.gcd-pl-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); border-radius: 10px; padding: 8px; }
+.gcd-pl-tit { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #b9b6c9; }
+.gcd-pl-ls, .gcd-pl-cs { flex: 1; min-height: 120px; max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; overscroll-behavior: contain; }
+.gcd-pl-item, .gcd-pl-cn { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 8px 9px; border-radius: 8px; border: 1px solid transparent;
+  background: rgba(255, 255, 255, .05); color: inherit; font: inherit; font-size: 13px; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gcd-pl-item small, .gcd-pl-cn small { margin-left: auto; opacity: .6; font-size: 11px; }
+.gcd-pl-item.on, .gcd-pl-c.on .gcd-pl-cn { border-color: #ff5b84; background: rgba(255, 91, 132, .16); }
+.gcd-pl-c { display: flex; gap: 4px; align-items: stretch; }
+.gcd-pl-c .gcd-pl-cn { flex: 1; min-width: 0; }
+.gcd-pl-c > button:not(.gcd-pl-cn) { flex: none; width: 32px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .07); color: inherit; cursor: pointer; }
+.gcd-pl-cn span { opacity: .55; font-size: 11px; }
+.gcd-pl-acc { display: flex; flex-wrap: wrap; gap: 6px; }
+.gcd-pl-acc button, .gcd-pl-barra button, .gcd-wp-slot button, .gcd-et-fila button { padding: 8px 11px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .07); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.gcd-pl-acc button:active, .gcd-pl-barra button:active { transform: scale(.97); }
+.gcd-pl-peligro { color: #ff8a8a !important; }
+.gcd-pl-vacio { padding: 12px; font-size: 13px; opacity: .7; }
+.gcd-pl-prog { font-size: 12px; color: #ffd36b; }
+.gcd-pl-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.gcd-pl-play { background: #ff5b84 !important; border-color: #ff5b84 !important; color: #fff !important; min-width: 46px; }
+.gcd-pl-ahora { flex: 1; min-width: 140px; font-size: 12px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcd-pl-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+@media (max-width: 640px) { .gcd-pl-cuerpo { grid-template-columns: 1fr; } .gcd-pl-ls { max-height: 22vh; min-height: 70px; } .gcd-pl-cs { max-height: 30vh; } }
+
+/* ---------- Wallpapers ---------- */
+.gcd-wp-asig { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.gcd-wp-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 9px; background: rgba(255, 255, 255, .05); }
+.gcd-wp-slot span { opacity: .85; }
+.gcd-wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; overflow-y: auto; max-height: 52vh; min-height: 90px; overscroll-behavior: contain; }
+.gcd-wp-card { display: flex; flex-direction: column; gap: 5px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); }
+.gcd-wp-mini { position: relative; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden; background: #0c0c10; }
+.gcd-wp-mini img, .gcd-wp-mini video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.gcd-wp-tag { position: absolute; top: 4px; left: 4px; z-index: 1; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(0, 0, 0, .65); }
+.gcd-wp-nom { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcd-wp-btns { display: flex; gap: 4px; }
+.gcd-wp-btns button { flex: 1; padding: 6px 4px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .07); color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.gcd-wp-btns button.on { background: #ff5b84; border-color: #ff5b84; color: #fff; }
+.gcd-wp-btns .gcd-pl-peligro { flex: none; width: 30px; }
+
+/* Capas de wallpaper: bajo todo el contenido (menú) y bajo la grilla (Chart Editor). */
+#main-menu > .gcd-wp-capa { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none;
+  mix-blend-mode: multiply; opacity: .85; transform: translateZ(0); }
+html.gcd-wp-menu #main-menu::before { background: none !important; opacity: 0 !important; }
+html.gcd-wp-menu #main-menu > .gcd-menu-bg-img { display: none !important; }
+#gcd-chart-bg > .gcd-wp-capa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; transform: translateZ(0); }
+html.gcd-wp-chart #gcd-chart-bg { background-image: none !important; }
+
+/* ---------- Anular color del fondo de interfaz ---------- */
+/* pg31: Anular color SOLO quita el tinte/overlay sobre el fondo (wallpaper); los paneles conservan sus colores. */
+html.gcd-sin-tinte #main-menu::before, html.gcd-sin-tinte #main-menu .gcd-menu-bg-img, html.gcd-sin-tinte #main-menu > .gcd-wp-capa, html.gcd-sin-tinte #gcd-chart-bg > .gcd-wp-capa { mix-blend-mode: normal !important; opacity: 1 !important; filter: none !important; }
+html.gcd-sin-tinte.gcd-wp-menu #main-menu::after { background: none !important; }
+html.gcd-sin-tinte.gcd-wp-menu #main-menu { background-color: #000 !important; }
+.theme-select-card.gcd-bloqueado { opacity: .4; cursor: not-allowed; }
+
+/* ---------- Stage / Animation Editor: temas ---------- */
+.gcd-et-caja { width: min(520px, 100%); max-height: 92vh; overflow-y: auto; }
+.gcd-et-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gcd-et-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.gcd-et-chip.on { border-color: #ff5b84; box-shadow: 0 0 0 2px rgba(255, 91, 132, .35); }
+.gcd-et-sw { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(135deg, #0c1d3d 0 50%, #4da3ff 50% 100%); border: 1px solid rgba(255, 255, 255, .3); }
+.gcd-et-fila { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.gcd-et-fila label { flex: 1; min-width: 120px; }
+.gcd-et-fila input[type="range"] { flex: 1.3; }
+.gcd-et-fila input[type="color"] { width: 46px; height: 32px; padding: 0; border: 1px solid rgba(255, 255, 255, .2); border-radius: 8px; background: none; }
+.gcd-et-fila select { flex: 1.3; padding: 7px; border-radius: 8px; background: #0f0f14; color: inherit; border: 1px solid rgba(255, 255, 255, .16); font: inherit; }
+.gcd-et-fila span { min-width: 42px; text-align: right; font-family: monospace; }
+.stage-editor.gcd-et-neon .stg-menubar, .anim-editor.gcd-et-neon .ae-menubar { box-shadow: 0 1px 0 var(--stg-accent, var(--ae-accent)); }
+.stage-editor.gcd-et-neon .stg-menu-btn, .anim-editor.gcd-et-neon .ae-menu-btn { color: var(--stg-accent2, var(--ae-accent2)); } /* pg31: sin text-shadow (lag) */
+.stage-editor.gcd-et-on .stg-win-head { color: var(--stg-accent2); }
+.anim-editor.gcd-et-on .ae-menubar { border-bottom-color: var(--ae-accent); }
+.anim-editor.gcd-et-on .ae-mini { background: var(--ae-panel); border-color: var(--ae-border); }

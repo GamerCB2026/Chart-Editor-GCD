@@ -66,15 +66,73 @@ function colocarNotaCharteoRapido(c, tiempo) {
     return key;
 }
 
-// Alarga el sustain de una flecha recién puesta según cuánto se mantuvo.
-function crAplicarSustain(key, segundos) {
-    if (!key || !crEditorListo() || !currentChartData.notes[key]) return;
-    const paso = (60 / currentChartData.bpm) / 4;
-    const len = Math.floor(segundos / paso);
-    if (len < 2) return; // toques cortos = flecha normal
-    const nota = currentChartData.notes[key];
-    ejecutarEdicionChart("Charteo rápido: sustain", () => escribirNotaChart(key, Object.assign({}, nota, { len })));
+// pg31: mantener presionado (tecla, mouse o dedo) alarga la flecha EN VIVO, con la misma animación
+// que el modo normal. Sonando: el largo sigue a la canción. En pausa: crece con el tiempo real
+// (como si sonara). Al soltar queda un paso de Atrasar "Charteo rápido: sustain".
+const CR_HOLD_MIN_S = 0.16;
+const crHolds = new Map(); // id → sesión
+let crHoldRaf = 0;
+function crLineaDeNota(key) {
+    const f = parseInt(key, 10), c = parseInt(String(key).split("-")[1], 10);
+    const cell = document.getElementById(`cell-${f}-${c}`);
+    if (!cell) return null;
+    const extra = cell.querySelector(`.nota-extra[data-nota-key="${key}"]`);
+    return extra ? extra.querySelector(".sustain-line") : cell.querySelector(":scope > .sustain-line");
 }
+function crLargoVivo(s, len) {
+    if (len === s.len || !currentChartData.notes[s.key]) return;
+    const vieja = crLineaDeNota(s.key);
+    const hPrev = vieja ? (parseFloat(vieja.style.height) || vieja.offsetHeight || 0) : s.len * alturaCelda;
+    escribirNotaChart(s.key, Object.assign({}, currentChartData.notes[s.key], { len }));
+    s.len = len;
+    const nueva = crLineaDeNota(s.key);
+    if (nueva) {
+        nueva.style.height = hPrev + "px";
+        nueva.classList.add("gcd-sus-live");
+        void nueva.offsetHeight;
+        nueva.style.height = (len * alturaCelda) + "px";
+    } else if (typeof pintarSustainsHuerfanosGCD === "function") pintarSustainsHuerfanosGCD();
+}
+function crLenDe(s) {
+    const paso = (60 / currentChartData.bpm) / 4;
+    const sonando = typeof isPlaying !== "undefined" && isPlaying;
+    const seg = sonando ? (crTiempoActual() - s.t0) : ((performance.now() - s.r0) / 1000 * (typeof playbackRate === "number" && playbackRate > 0 ? playbackRate : 1));
+    if (seg < CR_HOLD_MIN_S) return 0;
+    const f = parseInt(s.key, 10);
+    const maxLen = Math.max(0, (parseInt(currentChartData.totalRows, 10) || 1) - 1 - f);
+    return Math.max(1, Math.min(maxLen, Math.round(seg / paso)));
+}
+function crBucleHold() {
+    crHoldRaf = 0;
+    if (!crHolds.size || !crEditorListo()) return;
+    crHolds.forEach((s) => crLargoVivo(s, crLenDe(s)));
+    crHoldRaf = requestAnimationFrame(crBucleHold);
+}
+function crEmpezarHold(id, c, tiempo) {
+    if (crHolds.has(id)) return;
+    const t0 = Number.isFinite(tiempo) ? tiempo : crTiempoActual();
+    const key = colocarNotaCharteoRapido(c, t0);
+    if (!key) return;
+    crHolds.set(id, { key, t0, r0: performance.now(), len: 0 });
+    if (!crHoldRaf) crHoldRaf = requestAnimationFrame(crBucleHold);
+}
+function crTerminarHold(id) {
+    const s = crHolds.get(id);
+    if (!s) return;
+    crHolds.delete(id);
+    if (!crHolds.size && crHoldRaf) { cancelAnimationFrame(crHoldRaf); crHoldRaf = 0; }
+    if (!crEditorListo() || !currentChartData.notes[s.key]) return;
+    const final = Math.max(s.len, crLenDe(s));
+    const linea = crLineaDeNota(s.key);
+    if (linea) { linea.classList.remove("gcd-sus-live"); }
+    // Vuelve al estado previo (sin historial) y escribe el final como un paso de Atrasar.
+    const nota = currentChartData.notes[s.key];
+    escribirNotaChart(s.key, Object.assign({}, nota, { len: 0 }));
+    if (final >= 1) ejecutarEdicionChart("Charteo rápido: sustain", () => escribirNotaChart(s.key, Object.assign({}, nota, { len: final })));
+    if (typeof marcarIndiceNotasSucioGCD === "function") marcarIndiceNotasSucioGCD();
+    if (typeof pintarSustainsHuerfanosGCD === "function") pintarSustainsHuerfanosGCD();
+}
+function crTerminarTodo() { Array.from(crHolds.keys()).forEach(crTerminarHold); }
 
 function crDestello(c) {
     document.querySelectorAll(`.cr-arrow[data-carril="${c}"], .cr-arrow[data-dir="${c % 4}"]`).forEach((b) => {
@@ -95,9 +153,8 @@ window.addEventListener("keydown", function (e) {
     e.preventDefault();
     e.stopImmediatePropagation();
     if (e.repeat || crTeclasActivas.has(e.code)) return;
-    const t0 = crTiempoActual();
-    const key = colocarNotaCharteoRapido(c, t0);
-    crTeclasActivas.set(e.code, { key, t0 });
+    crTeclasActivas.set(e.code, true);
+    crEmpezarHold("k:" + e.code, c);
 }, true);
 
 window.addEventListener("keyup", function (e) {
@@ -107,10 +164,10 @@ window.addEventListener("keyup", function (e) {
     if (!charteoRapidoActivo) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (typeof isPlaying !== "undefined" && isPlaying) crAplicarSustain(info.key, crTiempoActual() - info.t0);
+    crTerminarHold("k:" + e.code);
 }, true);
 
-window.addEventListener("blur", () => crTeclasActivas.clear());
+window.addEventListener("blur", () => { crTeclasActivas.clear(); crTerminarTodo(); });
 
 // ---------- botones en pantalla ----------
 function crCrearFlecha(dir, carril) {
@@ -122,9 +179,17 @@ function crCrearFlecha(dir, carril) {
     b.setAttribute("aria-label", ["Izquierda", "Abajo", "Arriba", "Derecha"][dir]);
     b.addEventListener("pointerdown", (e) => {
         e.preventDefault();
+        if (e.button > 0) return;
         const c = carril !== null ? carril : (crLadoVertical === "oponente" ? 4 + dir : dir);
-        colocarNotaCharteoRapido(c);
+        try { b.setPointerCapture(e.pointerId); } catch (er) {}
+        b.classList.add("cr-holding");
+        crEmpezarHold("p:" + e.pointerId, c);
     });
+    const soltar = (e) => { b.classList.remove("cr-holding"); crTerminarHold("p:" + e.pointerId); };
+    b.addEventListener("pointerup", soltar);
+    b.addEventListener("pointercancel", soltar);
+    b.addEventListener("lostpointercapture", soltar);
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
     return b;
 }
 
@@ -229,6 +294,7 @@ function activarCharteoRapido(activo) {
     const nuevo = !!activo;
     if (nuevo === charteoRapidoActivo) return;
     charteoRapidoActivo = nuevo;
+    crTerminarTodo();
     crTeclasActivas.clear();
     crConstruirUI();
     if (nuevo) {

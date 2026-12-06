@@ -103,14 +103,14 @@ const ceScr = (() => {
         const dt = Math.max(0, t - S.t) / 1000; S.t = t; const bm = ceBeatMs(), b = Math.floor(t / bm), s = Math.floor(t / (bm / 4));
         for (const o of S.props.values()) { if (o.angularVelocity) o.angle += o.angularVelocity * dt; if (o.velocity && (o.velocity.x || o.velocity.y)) { o.x += o.velocity.x * dt; o.y += o.velocity.y * dt; } }
         // eventos de chart (PlayAnimation base + SongEvent de scripts no se re-ejecutan: solo PlayAnimation)
-        const evs = ce.eventos || []; while (S.evIdx < evs.length && evs[S.evIdx].t <= t) { const e = evs[S.evIdx++]; if (e.e === "PlayAnimation") playAnimEv(e.v || {}); }
+        const evs = ce.eventos || []; while (S.evIdx < evs.length && evs[S.evIdx].t <= t) { const e = evs[S.evIdx++]; if (e.e === "PlayAnimation" || e.e === "Play Animation") playAnimEv(e.v || e); }
         while (S.step < s) { S.step++; if (S.ok) llamar("onStepHit", evento({ step: S.step, beat: Math.floor(S.step / 4) })); }
         while (S.beat < b) { S.beat++; bopBeat(S.beat); if (S.ok) llamar("onBeatHit", evento({ beat: S.beat, step: S.beat * 4 })); }
         if (S.ok) llamar("update", dt);
         finAnims();
     }
     function bopBeat(beat) { (ce.st ? ce.st.props : []).forEach((p) => { const de = +p.pr.danceEvery || 0; if (de > 0 && p.rt && beat % de === 0) p.rt.dance(true); }); }
-    function playAnimEv(v) { const tg = String(v.target || "bf"), n = String(v.anim || "idle"); if (PJ[tg]) { S.anim[PJ[tg]] = { n, t0: S.t }; return; } const o = S.props.get(tg); if (o) o.playAnimation(n, !!(v.force ?? true)); }
+    function playAnimEv(v) { const tg = String(v.target || "bf").trim().toLowerCase(), n = String(v.anim || "idle"); if (PJ[tg]) { S.anim[PJ[tg]] = { n, t0: S.t, force: !!(v.force ?? true) }; return; } const o = S.props.get(tg) || S.props.get(String(v.target || "")); if (o) o.playAnimation(n, !!(v.force ?? true)); }
     return {
         cargar(textos) { S.textos = textos || []; S.notas = new Set(); S.t = -1; ceScr.ir(0, true); return { ok: S.ok, clases: S.insts.map((r) => `${r.cls.name} (${r.base})`) }; },
         ir(t, forzar) { if (forzar || t < S.t - 1 || S.t < 0) reiniciar(); if (t - S.t > 50) { for (let x = S.t + 50; x < t; x += 50) paso(x); } paso(t); },

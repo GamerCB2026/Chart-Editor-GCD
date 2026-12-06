@@ -1553,7 +1553,7 @@ function tickPersonajes(ahora) {
     if (!visualizarPersonajesActivo || !hayPersonajesCargados()) return;
     const sonandoPre = cancionSonando();
     const hayPreview = LADOS_PERSONAJE.some((lado) => (personajesGCD[lado].previewHasta || 0) > ahora);
-    if (sonandoPre && !hayPreview && (ahora - _pjLastDrawMs) < PJ_FRAME_MS) {
+    if (!hayPreview && (ahora - _pjLastDrawMs) < PJ_FRAME_MS) {
         buclePersonajesId = requestAnimationFrame(tickPersonajes);
         return;
     }
@@ -1568,13 +1568,20 @@ function tickPersonajes(ahora) {
         if (sonando) {
             t = getMasterSongTime();
         } else {
-            relojLibrePersonajes = 0;
-            t = 0;
+            // pg28: en pausa el idle sigue con un reloj libre (no se congela el sprite).
+            relojLibrePersonajes += dt;
+            t = relojLibrePersonajes;
         }
-        // Al pausar / reproducir / saltar en la canción: volver al idle.
+        // Al pausar / reproducir / saltar: volver al idle (sin detener el bucle).
         const salto = sonando && Math.abs(t - ultimoTiempoCancionPersonajes) > 0.75;
         if (sonando !== personajesEstabanReproduciendo || salto) {
-            if (!sonando) { relojLibrePersonajes = 0; t = 0; }
+            if (!sonando && !personajesEstabanReproduciendo) {
+                /* ya estaba en pausa */
+            } else if (!sonando) {
+                // Acaba de pausar: mantiene el reloj libre desde 0 relativo al beat.
+                relojLibrePersonajes = 0;
+                t = 0;
+            }
             LADOS_PERSONAJE.forEach((lado) => {
                 const e = personajesGCD[lado];
                 if (!e.personaje) return;
@@ -1644,8 +1651,10 @@ function tickPersonajes(ahora) {
     } catch (err) {
         console.warn("[Visualizar personajes]", err);
     }
-    const seguir = cancionSonando() || LADOS_PERSONAJE.some((lado) => (personajesGCD[lado].previewHasta || 0) > performance.now());
-    if (seguir) buclePersonajesId = requestAnimationFrame(tickPersonajes);
+    // pg28: el bucle sigue siempre con personajes cargados (idle en pausa / sin canción).
+    if (visualizarPersonajesActivo && hayPersonajesCargados()) {
+        buclePersonajesId = requestAnimationFrame(tickPersonajes);
+    }
 }
 
 // Llamado desde actualizarPlaybackFiel (charter.js), en el mismo punto donde

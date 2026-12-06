@@ -11,13 +11,13 @@
 // ---------------------------------------------------------------------
 // Paneles
 // ---------------------------------------------------------------------
-const PANELES_GCD_LS = "fnf_gcd_paneles";
+// pg27: el apartado AUDIO arranca cerrado por defecto (clave nueva; recuerda lo que elija el usuario).
+const PANELES_GCD_LS = "fnf_gcd_paneles_pg28";
 
 function guardarEstadoPanelesGCD() {
     try {
         localStorage.setItem(PANELES_GCD_LS, JSON.stringify({
-            izq: document.body.classList.contains("gcd-left-hidden"),
-            der: document.body.classList.contains("gcd-right-hidden")
+            izq: document.body.classList.contains("gcd-left-hidden")
         }));
     } catch (e) { }
 }
@@ -33,22 +33,21 @@ function refrescarTrasCambioPanelGCD() {
 }
 
 function alternarPanelAudioGCD(mostrar) {
-    const oculto = document.body.classList.contains("gcd-left-hidden");
-    const verlo = typeof mostrar === "boolean" ? mostrar : oculto;
-    document.body.classList.toggle("gcd-left-hidden", !verlo);
+    const visibleAhora = !document.body.classList.contains("gcd-left-hidden") || document.body.classList.contains("left-panel-open");
+    const mostrarFinal = typeof mostrar === "boolean" ? mostrar : !visibleAhora;
+    const enPortrait = document.body.classList.contains("portrait-allowed") && window.matchMedia("(orientation: portrait)").matches;
+    if (enPortrait) {
+        document.body.classList.toggle("left-panel-open", !!mostrarFinal);
+        document.body.classList.toggle("gcd-left-hidden", !mostrarFinal);
+    } else {
+        document.body.classList.remove("left-panel-open");
+        document.body.classList.toggle("gcd-left-hidden", !mostrarFinal);
+    }
     const tab = document.getElementById("audio-tab-btn");
     if (tab) {
-        tab.classList.toggle("active-tab", verlo);
-        tab.setAttribute("aria-pressed", verlo ? "true" : "false");
+        tab.classList.toggle("active-tab", !!mostrarFinal);
+        tab.setAttribute("aria-pressed", mostrarFinal ? "true" : "false");
     }
-    guardarEstadoPanelesGCD();
-    refrescarTrasCambioPanelGCD();
-}
-
-function alternarPanelDerechoGCD(mostrar) {
-    const oculto = document.body.classList.contains("gcd-right-hidden");
-    const verlo = typeof mostrar === "boolean" ? mostrar : oculto;
-    document.body.classList.toggle("gcd-right-hidden", !verlo);
     guardarEstadoPanelesGCD();
     refrescarTrasCambioPanelGCD();
 }
@@ -90,7 +89,7 @@ function leerAjustesPersonajes() {
     let d = {};
     try { d = JSON.parse(localStorage.getItem(AJUSTES_PJ_LS) || "{}") || {}; } catch (e) { d = {}; }
     ["opponent", "player"].forEach((l) => {
-        d[l] = Object.assign({ cumplirAnimacion: false, mantenerAnimacion: false }, d[l] || {});
+        d[l] = Object.assign({ cumplirAnimacion: true, mantenerAnimacion: false }, d[l] || {});
     });
     return d;
 }
@@ -352,12 +351,12 @@ function construirAjustesPersonaje(lado) {
 function ladoDeObjetivoAnimacion(target) {
     const t = String(target || "").trim().toLowerCase();
     if (!t) return null;
-    if (["bf", "boyfriend", "player"].includes(t)) return "player";
-    if (["dad", "opponent", "enemy"].includes(t)) return "opponent";
+    if (["bf", "boyfriend", "player", "0"].includes(t)) return "player";
+    if (["dad", "opponent", "enemy", "1"].includes(t)) return "opponent";
+    // girlfriend no tiene ventana propia: se ignora aquí
     const c = (typeof currentChartData !== "undefined" && currentChartData) || {};
     if (String(c.player || "").toLowerCase() === t) return "player";
     if (String(c.opponent || "").toLowerCase() === t) return "opponent";
-    ["player", "opponent"].forEach(() => { });
     for (const lado of ["player", "opponent"]) {
         const p = personajesGCD[lado] && personajesGCD[lado].personaje;
         if (p && String(p.nombre || "").toLowerCase() === t) return lado;
@@ -379,8 +378,9 @@ function eventosPlayAnimationEnRango(desde, hasta) {
         if (!Number.isFinite(fila)) continue;
         const t = (fila + (Number(ev.off) || 0)) * duracionStep;
         if (t <= desde || t > hasta) continue;
-        const v = ev.v || {};
-        salida.push({ t, target: v.target, anim: v.anim, force: !!v.force });
+        // pg28: lee v.* o campos sueltos (según cómo se guardó / importó).
+        const v = (ev.v && typeof ev.v === "object") ? ev.v : ev;
+        salida.push({ t, target: v.target || "boyfriend", anim: v.anim || "idle", force: !!(v.force) });
     }
     return salida.sort((a, b) => a.t - b.t);
 }
@@ -388,13 +388,20 @@ function eventosPlayAnimationEnRango(desde, hasta) {
 function cumplirAnimacionPersonaje(lado, anim, force) {
     const e = personajesGCD[lado];
     if (!e || !e.personaje || !anim || e.mantenerAnim) return false;
-    if (!reproducirAnimPersonaje(e, String(anim), true)) return false;
+    // Busca anim sin distinguir mayúsculas si no existe exactamente.
+    let nombre = String(anim);
+    if (!e.personaje.animaciones.has(nombre)) {
+        const low = nombre.toLowerCase();
+        for (const k of e.personaje.animaciones.keys()) { if (String(k).toLowerCase() === low) { nombre = k; break; } }
+    }
+    if (!reproducirAnimPersonaje(e, nombre, true)) return false;
     const a = animacionActual(e);
-    const duracion = a ? (a.loop ? 2 : a.frames.length / a.fps) : 1;
+    const fps = (a && a.fps > 0) ? a.fps : 24;
+    const duracion = a ? (a.loop ? Math.max(0.8, (a.frames.length || 1) / fps) : (a.frames.length || 1) / fps) : 1;
     e.cantando = false;
     e.terminando = false;
     e.holdTimer = 0;
-    e.previewHasta = performance.now() + Math.max(0.3, duracion) * 1000;
+    e.previewHasta = performance.now() + Math.max(0.35, duracion) * 1000;
     e.animEvento = { anim: e.anim, force: !!force };
     return true;
 }
@@ -406,10 +413,15 @@ function cumplirAnimacionPersonaje(lado, anim, force) {
         const r = original.apply(this, arguments);
         try {
             if (!visualizarPersonajesActivo || !hayPersonajesCargados() || !(hasta > desde)) return r;
-            if (!ajustesPersonajesGCD.player.cumplirAnimacion && !ajustesPersonajesGCD.opponent.cumplirAnimacion) return r;
+            // pg28: por defecto cumple animación; si el usuario lo apaga en ambos lados, no aplica.
+            const ap = !ajustesPersonajesGCD.player || ajustesPersonajesGCD.player.cumplirAnimacion !== false;
+            const ao = !ajustesPersonajesGCD.opponent || ajustesPersonajesGCD.opponent.cumplirAnimacion !== false;
+            if (!ap && !ao) return r;
             eventosPlayAnimationEnRango(desde, hasta).forEach((ev) => {
                 const lado = ladoDeObjetivoAnimacion(ev.target);
-                if (lado && ajustesPersonajesGCD[lado].cumplirAnimacion) cumplirAnimacionPersonaje(lado, ev.anim, ev.force);
+                if (!lado) return;
+                const ok = !ajustesPersonajesGCD[lado] || ajustesPersonajesGCD[lado].cumplirAnimacion !== false;
+                if (ok) cumplirAnimacionPersonaje(lado, ev.anim, ev.force);
             });
         } catch (err) { console.warn("[Cumplir animación]", err); }
         return r;
@@ -430,8 +442,10 @@ function cumplirAnimacionPersonaje(lado, anim, force) {
 window.addEventListener("load", () => {
     ["opponent", "player"].forEach(construirAjustesPersonaje);
     try {
-        const p = JSON.parse(localStorage.getItem(PANELES_GCD_LS) || "{}") || {};
-        if (p.izq) alternarPanelAudioGCD(false);
-        if (p.der) alternarPanelDerechoGCD(false);
+        const crudo = localStorage.getItem(PANELES_GCD_LS);
+        const p = crudo ? (JSON.parse(crudo) || {}) : { izq: true };
+        // pg28: por defecto el apartado AUDIO arranca cerrado en todas las interfaces.
+        if (p.izq !== false) alternarPanelAudioGCD(false);
+        else alternarPanelAudioGCD(true);
     } catch (e) { }
 });

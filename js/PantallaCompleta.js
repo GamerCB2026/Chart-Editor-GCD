@@ -39,3 +39,14 @@ async function alternarPantallaCompletaGCD() {
 document.addEventListener("fullscreenchange", actualizarBotonPantallaCompletaGCD);
 document.addEventListener("webkitfullscreenchange", actualizarBotonPantallaCompletaGCD);
 actualizarBotonPantallaCompletaGCD();
+
+// pg31: en el APK la app ya va a pantalla completa (inmersiva): se quita la opción.
+(function () {
+    const go = () => {
+        if (!(window.GCDAndroid || document.documentElement.classList.contains("gcd-apk"))) return;
+        const b = document.getElementById("fullscreen-btn");
+        const it = b && b.closest(".setting-item");
+        if (it) it.remove();
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();

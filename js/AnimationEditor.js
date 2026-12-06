@@ -143,9 +143,14 @@ function aeBucle(t) {
     const c = document.getElementById("ae-canvas"), ctx = c.getContext("2d"), a = aeAnimActual();
     if (a && ae.play) { ae.frame = Math.floor((t - ae.t0) / 1000 * (a.fps || 24)) % a.frames.length; }
     const claro = ae.tema === "light";
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = claro ? "#e9ebee" : "#1b1d21"; ctx.fillRect(0, 0, c.width, c.height);
-    const g = 32 * (ae.dpr || 1); ctx.fillStyle = claro ? "#dcdfe3" : "#22252a";
-    for (let y = 0; y < c.height; y += g) for (let x = (y / g) % 2 ? g : 0; x < c.width; x += g * 2) ctx.fillRect(x, y, g, g);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const tmA = window.GCDTemasEd ? GCDTemasEd.canvas("anim") : null; // pg30: tema / checkerboard personalizados
+    if (tmA) GCDTemasEd.fondoAnim(ctx, c, tmA, 32 * (ae.dpr || 1), 0, 0);
+    else {
+        ctx.fillStyle = claro ? "#e9ebee" : "#1b1d21"; ctx.fillRect(0, 0, c.width, c.height);
+        const g = 32 * (ae.dpr || 1); ctx.fillStyle = claro ? "#dcdfe3" : "#22252a";
+        for (let y = 0; y < c.height; y += g) for (let x = (y / g) % 2 ? g : 0; x < c.width; x += g * 2) ctx.fillRect(x, y, g, g);
+    }
     if (a && ae.pj) {
         const b = atlasBounds(ae.pj.modelo, a.timeline, a.frames[0]) || ae.pj.bounds, e = ae.zoom * (ae.dpr || 1) * (ae.pj.escala || 1);
         const w = (b.maxX - b.minX) * e, h = (b.maxY - b.minY) * e, sx = (c.width - w) / 2, sy = (c.height - h) / 2;

@@ -2,28 +2,36 @@
 // Para cambiar la ruta del APK, edita solo esta constante (ruta relativa a index.html).
 const GCD_DESCARGA_APK = "descargas/ChartEditorGCD.apk";
 const GCD_DESCARGA_IPA = "descargas/ChartEditorGCD.ipa"; // demo iOS (solo web)
-
+const GCD_DESCARGA_EXE_NOMBRE = "ChartEditorGCD-V0.8.4-Setup.exe";
+const GCD_DESCARGA_EXE = "https://github.com/GamerCB2026/Chart-Editor-GCD/releases/latest/download/ChartEditorGCD-V0.8.4-Setup.exe";
 (function () {
+    function esAppNativa() {
+        return !!(window.GCDAndroid || window.GCDDesktop || document.documentElement.classList.contains("gcd-apk"));
+    }
     function init() {
         // Dentro del APK / app iOS no se muestra la descarga del .ipa
         const ipaCard = document.getElementById("dl-card-ipa");
         if (ipaCard && (window.GCDAndroid || document.documentElement.classList.contains("gcd-apk"))) ipaCard.remove();
         else conectar("dl-btn-ipa", GCD_DESCARGA_IPA, "El .ipa todavía no está disponible. ¡Vuelve pronto!");
+        // Dentro del APK y del exe Electron no se muestra el instalador de Windows
+        const exeCard = document.getElementById("dl-card-exe");
+        if (exeCard && esAppNativa()) exeCard.remove();
+        else conectar("dl-btn-exe", GCD_DESCARGA_EXE, "No se pudo descargar el instalador.");
         conectar("dl-btn-apk", GCD_DESCARGA_APK, "El APK todavía no está disponible. ¡Vuelve pronto!");
     }
-    function conectar(id, ruta, msg) {
+    function conectar(id, ruta, msg, externo) {
         const btn = document.getElementById(id);
         if (!btn) return;
-        const GCD_DESCARGA_APK = ruta;
         const aviso = function () { avisoMsg(msg); };
-        btn.setAttribute("href", GCD_DESCARGA_APK);
-        btn.setAttribute("download", GCD_DESCARGA_APK.split("/").pop());
-        // En http(s) se comprueba que el APK exista antes de descargar; en file:// se descarga directo.
+        btn.setAttribute("href", ruta);
+        if (externo) btn.removeAttribute("download");
+        else btn.setAttribute("download", (typeof GCD_DESCARGA_EXE_NOMBRE === "string" && id === "dl-btn-exe") ? GCD_DESCARGA_EXE_NOMBRE : decodeURIComponent((ruta.split("/").pop() || "")));
+        // En http(s) se comprueba que el archivo exista antes de descargar; en file:// se descarga directo.
         btn.addEventListener("click", function (e) {
             if (!/^https?:$/.test(location.protocol) || btn.dataset.ok === "1") return;
             e.preventDefault();
             btn.classList.add("dl-cargando");
-            fetch(GCD_DESCARGA_APK, { method: "HEAD", cache: "no-store" })
+            fetch(ruta, { method: "HEAD", cache: "no-store" })
                 .then(function (r) {
                     if (r.ok) { btn.dataset.ok = "1"; btn.click(); }
                     else aviso();
@@ -39,5 +47,6 @@ const GCD_DESCARGA_IPA = "descargas/ChartEditorGCD.ipa"; // demo iOS (solo web)
     }
     window.GCD_DESCARGA_APK = GCD_DESCARGA_APK;
     window.GCD_DESCARGA_IPA = GCD_DESCARGA_IPA;
+    window.GCD_DESCARGA_EXE = GCD_DESCARGA_EXE;
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

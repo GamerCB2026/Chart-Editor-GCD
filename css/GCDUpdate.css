@@ -27,33 +27,22 @@
 
 /* --- Paneles laterales: ocultar AUDIO (izquierdo) y el derecho --- */
 .top-menu-btn.audio-tab-btn:not(.active-tab) { background: transparent; color: #a4a1b5; font-weight: 500; }
-body.gcd-left-hidden .control-panel-left,
-body.gcd-right-hidden .control-panel-right {
+/* pg28: el panel AUDIO se oculta de verdad también con portrait-allowed en landscape / APK */
+body.gcd-left-hidden .control-panel-left {
     visibility: hidden; overflow: hidden !important; padding: 0 !important; border: 0 !important; min-width: 0; width: 0;
 }
-body.gcd-left-hidden:not(.gcd-right-hidden) .workspace-body { grid-template-columns: 0 1fr 180px; }
-body.gcd-right-hidden:not(.gcd-left-hidden) .workspace-body { grid-template-columns: 260px 1fr 0; }
-body.gcd-left-hidden.gcd-right-hidden .workspace-body { grid-template-columns: 0 1fr 0; }
-@media (orientation: landscape) {
-    body.gcd-left-hidden:not(.gcd-right-hidden) .workspace-body { grid-template-columns: 0 1fr 145px; }
-    body.gcd-right-hidden:not(.gcd-left-hidden) .workspace-body { grid-template-columns: 210px 1fr 0; }
-}
-.control-panel-right { position: relative; }
-.panel-right-close {
-    position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border: 0; border-radius: 4px;
-    background: transparent; color: #aaa3b7; cursor: pointer; z-index: 2; font-size: 12px;
-}
-.panel-right-close:hover { background: #d6244e; color: #fff; }
-.panel-right-tab {
-    display: none; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
-    width: 18px; height: 56px; border: 1px solid var(--border-editor-panel, #332f42); border-right: 0;
-    border-radius: 8px 0 0 8px; background: var(--bg-editor-panel, #191722); color: #ff91f1; cursor: pointer;
-    z-index: 40; padding: 0; font-size: 11px; box-shadow: -4px 0 12px rgba(0, 0, 0, 0.35);
-}
-.panel-right-tab:hover { background: #231f33; color: #fff; }
-body.gcd-right-hidden .panel-right-tab { display: block; }
+body.gcd-left-hidden #editor-workspace .workspace-body,
+body.gcd-left-hidden .workspace-body { grid-template-columns: 0 minmax(0, 1fr) !important; }
 @media (orientation: portrait) {
-    body.portrait-allowed .panel-right-tab, body.portrait-allowed .panel-right-close { display: none !important; }
+    body.portrait-allowed.gcd-left-hidden .control-panel-left {
+        visibility: visible; width: min(86vw, 300px); min-width: 0; padding: inherit; border-right: 2px solid var(--border-editor-panel);
+        /* el drawer de mobile.css lo mantiene fuera de pantalla hasta left-panel-open */
+    }
+    body.portrait-allowed.gcd-left-hidden #editor-workspace .workspace-body,
+    body.portrait-allowed.gcd-left-hidden .workspace-body {
+        grid-template-columns: unset;
+        display: block;
+    }
 }
 
 /* --- Visualizar personajes: Ajustes --- */

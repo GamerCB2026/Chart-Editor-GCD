@@ -246,6 +246,11 @@ function escribirNotaChart(key, valor) {
     } else delete notes[key];
     if (t) t.notas.get(key).despues = clonarDatoEditor(valor || null);
     repintarCeldaNota(key);
+    // pg28: al borrar, limpia índice y colas huérfanas para que no queden notas fantasma.
+    if (!valor) {
+        if (typeof marcarIndiceNotasSucioGCD === "function") marcarIndiceNotasSucioGCD();
+        if (!_transaccionEditor && typeof pintarSustainsHuerfanosGCD === "function") pintarSustainsHuerfanosGCD();
+    }
 }
 
 function escribirEventoChart(fila, valor) {
@@ -296,6 +301,11 @@ function ejecutarEdicionChart(etiqueta, fn, tipo) {
             const entrada = { etiqueta: t.etiqueta, notas, eventos, ts: Date.now() };
             if (t.tipo) entrada.tipo = t.tipo;
             empujarEntradaHistorial(entrada);
+        }
+        const borroNota = notas.some((n) => !n.despues);
+        if (borroNota) {
+            if (typeof marcarIndiceNotasSucioGCD === "function") marcarIndiceNotasSucioGCD();
+            if (typeof pintarSustainsHuerfanosGCD === "function") pintarSustainsHuerfanosGCD();
         }
     }
 }
@@ -355,6 +365,8 @@ function aplicarEntradaHistorial(entrada, lado) {
         if (currentChartData.events[eventoSeleccionado]) actualizarVentanaEvento();
         else deseleccionarEventoActual();
     }
+    if (typeof marcarIndiceNotasSucioGCD === "function") marcarIndiceNotasSucioGCD();
+    if (typeof pintarSustainsHuerfanosGCD === "function") pintarSustainsHuerfanosGCD();
     // V0.8.2k: tras Atrasar/Adelantar un "Mover", los eventos movidos quedan seleccionados.
     if (entrada.tipo === "mover") {
         const claves = entrada.eventos.filter((c) => c[lado]).map((c) => String(c.fila));
@@ -427,6 +439,8 @@ function quitarNotasSeleccionadas() {
         claves.forEach((key) => escribirNotaChart(key, null));
     });
     limpiarSeleccionNotas();
+    if (typeof marcarIndiceNotasSucioGCD === "function") marcarIndiceNotasSucioGCD();
+    if (typeof pintarSustainsHuerfanosGCD === "function") pintarSustainsHuerfanosGCD();
     mostrarToastGCD(`${claves.length} flecha${claves.length === 1 ? "" : "s"} eliminada${claves.length === 1 ? "" : "s"}`);
 }
 
@@ -623,6 +637,7 @@ function accionMenuEditor(accion) {
     cerrarMenuEditor();
     const acciones = {
         seleccionarTodo: seleccionarTodasLasNotas,
+        seleccionarEventos: () => { if (typeof seleccionarTodosLosEventosGCD === "function") seleccionarTodosLosEventosGCD(); },
         multi: () => alternarMultiSeleccion(),
         deseleccionar: deseleccionarTodasLasNotas,
         quitar: quitarNotasSeleccionadas,

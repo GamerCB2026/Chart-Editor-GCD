@@ -484,7 +484,7 @@ function stgCrearHelp() {
         <section><h3>Probar Stage</h3>
             <p><strong>ENTER</strong> o <strong>Probar Stage</strong> inicia/detiene la prueba con los personajes bailando; TAB cambia de personaje.</p></section>
         <section><h3>Acerca de</h3>
-            <p>Stage Editor · FNF Chart Editor GCD V0.8.3. Basado en el Stage Editor de Friday Night Funkin' V-Slice. Formato .fnfs compatible.</p></section>
+            <p>Stage Editor · FNF Chart Editor GCD V0.8.4. Basado en el Stage Editor de Friday Night Funkin' V-Slice. Formato .fnfs compatible.</p></section>
     </div>`;
     document.body.appendChild(w);
     w.addEventListener("click", (e) => {
