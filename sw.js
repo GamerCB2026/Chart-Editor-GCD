@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gcd-chart-editor-v084-bugfix-pg39';
+const CACHE_NAME = 'gcd-chart-editor-v084-bugfix-pg40';
 const CORE_ASSETS = [
   './css/InterfaceGCD.css?v=084pg35', './css/MovilGCD.css?v=083t32', './css/ProyectosGCD.css?v=083pg11', './css/ComodidadGCD.css?v=084pg35', './js/ProyectosGCD.js?v=083pg11', './js/ComodidadGCD.js?v=083pg11', './js/SoporteGCD.js?v=083pg11', './Interfaz/Iconos/Proyecto/Tag.png', './Interfaz/Iconos/Proyecto/Disco.png', './js/InterfaceGCD.js?v=083pg24', './js/AudioGCD.js?v=084pg35', './js/PersonalizacionGCD.js?v=084pg35', './js/AudioGCD.js', './sounds/ClickGCD.mp3', './sounds/EnterGCD.mp3', './Interfaz/Musica/GCDMenu.mp3', './js/ImportarJsonGCD.js?v=083t32', './Interfaz/Iconos/GCD.png?v=083t32', './Interfaz/Iconos/CED.png?v=083t32', './Interfaz/Iconos/GCD.png', './Interfaz/Iconos/CED.png', './fonts/Outfit.ttf?v=083game1', './fonts/Rowdies-Bold.ttf?v=083game1', './Interfaz/Fondos/Menu.png', './Interfaz/Iconos/ProjectsChartEditor.png', './Interfaz/Iconos/Config.png', './Interfaz/Iconos/Credits.png', './Interfaz/Iconos/Descargar.png', './Interfaz/Iconos/Idioma.png', './sounds/Pump.mp3',
   './',
@@ -117,8 +117,8 @@ const OPTIONAL_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS)
-        .then(() => Promise.allSettled(OPTIONAL_ASSETS.map((url) => cache.add(url)))))
+      .then((cache) => cache.addAll(CORE_ASSETS.map((url) => new Request(url, { cache: 'reload' })))
+        .then(() => Promise.allSettled(OPTIONAL_ASSETS.map((url) => cache.add(new Request(url, { cache: 'reload' }))))))
       .then(() => self.skipWaiting())
   );
 });
@@ -142,6 +142,17 @@ self.addEventListener('fetch', (event) => {
   if (u.pathname.indexOf('/testsong/') !== -1) return;
   if (/\/(favicon\.ico|icon-\d+\.png|apple-touch-icon\.png|manifest\.json)$/.test(u.pathname)) {
     event.respondWith(fetch(event.request).catch(() => caches.match(event.request, { ignoreSearch: true })));
+    return;
+  }
+  // pg40: HTML/JS/CSS/JSON con red primero (siempre la versión nueva), caché solo sin conexión.
+  if (event.request.mode === 'navigate' || /\.(html|js|css|json)$/i.test(u.pathname) || u.pathname.endsWith('/')) {
+    event.respondWith(fetch(event.request, { cache: 'no-cache' }).then((response) => {
+      if (response.ok && event.request.url.startsWith(self.location.origin)) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(event.request, { ignoreSearch: true })));
     return;
   }
   event.respondWith(
