@@ -127,6 +127,10 @@ function clonLimpiarChartParaLS(chart) {
 		if (chart.scrollSpeeds && typeof chart.scrollSpeeds === "object") out.scrollSpeeds = JSON.parse(JSON.stringify(chart.scrollSpeeds));
 		if (chart.metaExtra && typeof chart.metaExtra === "object") out.metaExtra = JSON.parse(JSON.stringify(chart.metaExtra));
 		if (Array.isArray(chart.dificultadesOriginales)) out.dificultadesOriginales = chart.dificultadesOriginales.slice();
+		// pg42: sin esto, archivar y reabrir perdía los cambios de BPM / compás.
+		if (Array.isArray(chart.timeChanges) && chart.timeChanges.length) out.timeChanges = JSON.parse(JSON.stringify(chart.timeChanges));
+		if (chart.beatsPerMeasure) out.beatsPerMeasure = chart.beatsPerMeasure;
+		if (chart.beatNote) out.beatNote = chart.beatNote;
 		if (chart.variaciones && typeof chart.variaciones === "object" && Object.keys(chart.variaciones).length) {
 			out.variaciones = JSON.parse(JSON.stringify(chart.variaciones));
 			out.ordenVariaciones = Array.isArray(chart.ordenVariaciones) ? chart.ordenVariaciones.slice() : Object.keys(chart.variaciones);

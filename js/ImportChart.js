@@ -55,6 +55,9 @@ function normalizarChartFNFC(data) {
 		totalRows: parseInt(data.totalRows, 10) || calcularFilasDesdeNotas(notes),
 		notes: notes,
 		events: data.events && typeof data.events === "object" && !Array.isArray(data.events) ? data.events : {},
+		timeChanges: Array.isArray(data.timeChanges) && data.timeChanges.length ? JSON.parse(JSON.stringify(data.timeChanges)) : undefined,
+		beatsPerMeasure: data.beatsPerMeasure,
+		beatNote: data.beatNote,
 	};
 }
 
@@ -244,9 +247,17 @@ function agregarNotaImportada(notes, timeMs, lane, sustainMs, stepMs, extra) {
 	if (Number.isNaN(time) || Number.isNaN(laneValue) || laneValue < 0 || laneValue > 7) return 0;
 	const col = laneValue;
 
-	const exacto = time / stepMs;
+	const tcs = extra && Array.isArray(extra.timeChanges) ? extra.timeChanges : null;
+	const usaTC = tcs && tcs.length > 1 && typeof msAStepListaGCD === "function";
+	const exacto = usaTC ? msAStepListaGCD(time, tcs, extra.bpm) : (time / stepMs);
 	const row = Math.max(0, Math.round(exacto));
-	const len = Math.max(0, Math.round((parseFloat(sustainMs) || 0) / stepMs));
+	let len;
+	if (usaTC) {
+		const fin = msAStepListaGCD(time + (parseFloat(sustainMs) || 0), tcs, extra.bpm);
+		len = Math.max(0, Math.round((fin - exacto) * 1000) / 1000);
+	} else {
+		len = Math.max(0, Math.round((parseFloat(sustainMs) || 0) / stepMs));
+	}
 	const nota = { len: len };
 	// V0.8.2k: una flecha fuera de la casilla (Modo Libre / otro editor) conserva su tiempo exacto.
 	const off = typeof offsetLibreDesdeTiempo === "function" ? offsetLibreDesdeTiempo(exacto, row) : 0;
@@ -276,7 +287,16 @@ function extraKindNotaVSlice(note) {
 	return { kind, params: note.p ?? note.params };
 }
 
-function convertirEventosExternos(events, bpm, dificultad = "normal") {
+function filaDesdeMsTimingGCD(ms, bpm, timeChanges) {
+	if (Array.isArray(timeChanges) && timeChanges.length > 1 && typeof msAStepListaGCD === "function") {
+		const step = msAStepListaGCD(ms, timeChanges, bpm);
+		if (Number.isFinite(step)) return Math.max(0, Math.round(step));
+	}
+	const stepMs = 60000 / bpm / 4;
+	return Math.max(0, Math.round(ms / stepMs));
+}
+
+function convertirEventosExternos(events, bpm, dificultad = "normal", timeChanges) {
 	const resultado = {};
 	if (events && !Array.isArray(events) && typeof events === "object") events = events[dificultad] || events.normal || [];
 	if (!Array.isArray(events) || !Number.isFinite(bpm) || bpm <= 0) return resultado;
@@ -291,7 +311,7 @@ function convertirEventosExternos(events, bpm, dificultad = "normal") {
 			const otro = typeof importarEventoVSliceGCD === "function" ? importarEventoVSliceGCD(evento) : null;
 			const t = parseFloat(evento.t);
 			if (!otro || !Number.isFinite(t)) return;
-			const filaOtro = Math.max(0, Math.round(t / stepMs));
+			const filaOtro = filaDesdeMsTimingGCD(t, bpm, timeChanges);
 			// V0.8.2k: si la casilla ya tiene un evento, el nuevo queda pegado (misma "t").
 			agregarEventoImportadoFila(resultado, filaOtro, otro);
 			return;
@@ -299,7 +319,7 @@ function convertirEventosExternos(events, bpm, dificultad = "normal") {
 		const tiempo = parseFloat(evento.t);
 		if (!Number.isFinite(tiempo)) return;
 		const valores = evento.v && typeof evento.v === "object" && !Array.isArray(evento.v) ? evento.v : {};
-		const fila = Math.max(0, Math.round(tiempo / stepMs));
+		const fila = filaDesdeMsTimingGCD(tiempo, bpm, timeChanges);
 		// V0.8.2m: como el juego (FocusCameraSongEvent): char -1 = Position; sin char usa "v" suelto
 		// (formato viejo) y si no, 0 (Player). Los charts de GCD <= 082l no escribían char en Position.
 		let char = parseInt(valores.char, 10);
@@ -646,7 +666,12 @@ function convertirChartExterno(data) {
 	// En el juego la musica suena en (tiempoNota - offset), asi que se resta para que
 	// cada flecha caiga donde suena en el archivo de audio.
 	const offsetMs = parseFloat(data.importOffsetMs) || 0;
-	const agregar = (n, timeMs, lane, sus, extra) => agregarNotaImportada(n, (parseFloat(timeMs) || 0) - offsetMs, lane, sus, stepMs, extra);
+	const tcsImport = Array.isArray(data.timeChanges) ? data.timeChanges : (Array.isArray(root.timeChanges) ? root.timeChanges : null);
+	const agregar = (n, timeMs, lane, sus, extra) => {
+		const ex = Object.assign({}, extra || {});
+		if (tcsImport) { ex.timeChanges = tcsImport; ex.bpm = bpm; }
+		return agregarNotaImportada(n, (parseFloat(timeMs) || 0) - offsetMs, lane, sus, stepMs, ex);
+	};
 	const notes = {};
 	let maxRow = 0;
 
@@ -702,7 +727,8 @@ function convertirChartExterno(data) {
 		stage: data.stage || "stage",
 		totalRows: Math.max(16, Math.ceil((maxRow + 16) / 16) * 16),
 		notes: notes,
-		events: convertirEventosExternos(data.events, bpm, data.difficultyName),
+		events: convertirEventosExternos(data.events, bpm, data.difficultyName, tcsImport),
+		timeChanges: Array.isArray(tcsImport) && tcsImport.length ? JSON.parse(JSON.stringify(tcsImport)) : undefined,
 	};
 }
 
@@ -842,6 +868,15 @@ function cargarMetadatosImportados(meta, chart) {
 		ratings: copiarRatingsGCD(playData.ratings),
 		stickerPack: typeof playData.stickerPack === "string" ? playData.stickerPack : "",
 		stage: playData.stage || meta.stage || "stage",
+		timeChanges: Array.isArray(meta.timeChanges) && meta.timeChanges.length
+			? meta.timeChanges.map((tc, i) => ({
+				t: i === 0 ? 0 : Math.max(0, Number(tc.t) || 0),
+				b: Number(tc.b) || Number(tc.bt) || 0,
+				bpm: Number(tc.bpm) || bpm,
+				n: Number(tc.n) || 4,
+				d: Number(tc.d) || 4
+			}))
+			: undefined,
 	};
 }
 

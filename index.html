@@ -1429,7 +1429,7 @@
       var gcdRecargado = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (gcdRecargado) return; gcdRecargado = true; location.reload(); });
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-        .then(reg => { try { reg.update(); } catch (e) {} console.log('Service Worker registrado con éxito', reg); })
+        .then(reg => { try { const upd = reg.update(); if (upd && typeof upd.catch === 'function') upd.catch(() => {}); } catch (e) {} console.log('Service Worker registrado con éxito', reg); })
         .catch(err => console.warn('Error al registrar el Service Worker', err));
     });
   }
@@ -1438,12 +1438,12 @@
     <!-- TUS SCRIPTS MODULARES -->
     <script src="js/ModalesGCD.js?v=083g"></script>
     <script src="js/variables.js?v=082m"></script>
-    <script src="js/audio.js?v=084pg35"></script>
-    <script src="js/charter.js?v=084pg35"></script>
+    <script src="js/audio.js?v=084pg42"></script>
+    <script src="js/charter.js?v=084pg42"></script>
     <script src="js/EditorAcciones.js?v=084pg35"></script>
     <script src="js/EasingGCD.js?v=082m"></script>
     <script src="js/EventosGCD.js?v=084pg35"></script>
-    <script src="js/TimingGCD.js?v=083pg26"></script>
+    <script src="js/TimingGCD.js?v=084pg42"></script>
     <script src="js/Preview4UI.js?v=084pg35"></script>
     <script src="js/AnimateAtlas.js?v=083pg13"></script>
     <script src="js/VisualizarPersonajes.js?v=084pg35"></script>
@@ -1456,8 +1456,8 @@
     <script src="js/CharteoRapido.js?v=084pg35"></script>
     <script src="js/SeleccionDistancia.js?v=082r5"></script>
     <script src="js/GestoSustainGCD.js?v=084pg35"></script>
-    <script src="js/ImportChart.js?v=083pg26"></script>
-    <script src="js/archivador.js?v=082n"></script>
+    <script src="js/ImportChart.js?v=084pg42"></script>
+    <script src="js/archivador.js?v=084pg42"></script>
     <script src="js/Variaciones.js?v=083pg20"></script>
     <script src="js/ImportarJsonGCD.js?v=083pg14"></script>
     <script src="js/StageDefaults.js?v=083f"></script>
@@ -1478,7 +1478,7 @@
 <script src="js/CameraScripts.js?v=084pg35"></script>
 <script src="js/CameraEditor.js?v=084pg37"></script>
 <script src="js/ShaderEditor.js?v=083cee"></script>
-    <script src="js/menu.js?v=084pg35"></script>
+    <script src="js/menu.js?v=084pg42"></script>
     <script src="js/GCDUpdate.js?v=084pg35"></script>
 <script src="js/Tema.js?v=082r5b"></script>
 <script src="js/PantallaCompleta.js?v=084pg35"></script>
@@ -1498,6 +1498,6 @@
 <script src="js/InterfaceGCD.js?v=083pg24"></script>
 <script src="js/ProyectosGCD.js?v=083pg11"></script>
 <script src="js/ComodidadGCD.js?v=083pg11"></script>
-<script src="js/SoporteGCD.js?v=083pg11"></script>
+<script src="js/SoporteGCD.js?v=084pg42"></script>
 </body>
 </html>

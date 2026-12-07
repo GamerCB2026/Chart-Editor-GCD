@@ -25,6 +25,77 @@
         return `${m}:${r.toFixed(2).padStart(5, "0")}`;
     }
 
+    /** Lista timeChanges ordenada y saneada (no toca el chart). */
+    window.listaTimeChangesGCD = function (list, bpmFallback) {
+        const fb = (Number(bpmFallback) > 0) ? Number(bpmFallback) : 100;
+        const src = Array.isArray(list) ? list.filter((tc) => tc && typeof tc === "object") : [];
+        const out = src.map((tc) => ({
+            t: Math.max(0, Number(tc.t) || 0),
+            b: Number(tc.b) || Number(tc.bt) || 0,
+            bpm: (Number(tc.bpm) > 0) ? Number(tc.bpm) : fb,
+            n: (Number(tc.n) > 0) ? Number(tc.n) : 4,
+            d: (Number(tc.d) > 0) ? Number(tc.d) : 4
+        }));
+        out.sort((a, b) => a.t - b.t);
+        if (!out.length) out.push({ t: 0, b: 0, bpm: fb, n: 4, d: 4 });
+        out[0].t = 0;
+        out[0].b = 0;
+        // Recalcular b (beat del cambio) acumulando por segmentos.
+        let beat = 0;
+        for (let i = 0; i < out.length; i++) {
+            if (i > 0) {
+                const prev = out[i - 1];
+                beat += ((out[i].t - prev.t) / 1000) * (prev.bpm / 60);
+            }
+            out[i].b = Math.round(beat * 1000) / 1000;
+        }
+        return out;
+    };
+
+    window.msABeatListaGCD = function (ms, list, bpmFallback) {
+        const tcs = window.listaTimeChangesGCD(list, bpmFallback);
+        const t = Math.max(0, Number(ms) || 0);
+        let beat = 0;
+        for (let i = 0; i < tcs.length; i++) {
+            const cur = tcs[i];
+            const t0 = cur.t;
+            const t1 = i + 1 < tcs.length ? tcs[i + 1].t : Infinity;
+            if (t <= t0) break;
+            const span = Math.min(t, t1) - t0;
+            if (span > 0) beat += (span / 1000) * (cur.bpm / 60);
+            if (t < t1) break;
+        }
+        return beat;
+    };
+
+    window.beatAMsListaGCD = function (beat, list, bpmFallback) {
+        const tcs = window.listaTimeChangesGCD(list, bpmFallback);
+        const bTarget = Math.max(0, Number(beat) || 0);
+        let beatAcc = 0;
+        for (let i = 0; i < tcs.length; i++) {
+            const cur = tcs[i];
+            const t0 = cur.t;
+            const bpm = cur.bpm;
+            if (i === tcs.length - 1) {
+                return t0 + ((bTarget - beatAcc) / (bpm / 60)) * 1000;
+            }
+            const t1 = tcs[i + 1].t;
+            const segBeats = ((t1 - t0) / 1000) * (bpm / 60);
+            if (beatAcc + segBeats >= bTarget) {
+                return t0 + ((bTarget - beatAcc) / (bpm / 60)) * 1000;
+            }
+            beatAcc += segBeats;
+        }
+        return 0;
+    };
+
+    window.msAStepListaGCD = function (ms, list, bpmFallback) {
+        return window.msABeatListaGCD(ms, list, bpmFallback) * 4;
+    };
+    window.stepAMsListaGCD = function (step, list, bpmFallback) {
+        return window.beatAMsListaGCD((Number(step) || 0) / 4, list, bpmFallback);
+    };
+
     /** BPM / n / d activos en un tiempo ms (lista timeChanges). */
     window.timingEnMsGCD = function (ms) {
         const list = (chartActualGCD() && currentChartData.timeChanges) || [];
@@ -88,6 +159,140 @@
         return 0;
     };
 
+    function claveNotaTimingGCD(f, c, i) {
+        const base = f + "-" + c;
+        return i ? base + "~" + i : base;
+    }
+
+    function remapearMapaNotasTimingGCD(notes, oldTC, newTC, bpmFb) {
+        if (!notes || typeof notes !== "object") return notes || {};
+        const out = {};
+        const usados = {};
+        Object.keys(notes).forEach((key) => {
+            const nota = notes[key];
+            if (!nota) return;
+            const partes = String(key).split("-");
+            const f = parseInt(partes[0], 10);
+            const c = parseInt(partes[1], 10);
+            if (!Number.isFinite(f) || !Number.isFinite(c)) { out[key] = nota; return; }
+            const off = Number(nota.off) || 0;
+            const len = Math.max(0, Number(nota.len) || 0);
+            const ms0 = window.stepAMsListaGCD(f + off, oldTC, bpmFb);
+            const ms1 = window.stepAMsListaGCD(f + off + len, oldTC, bpmFb);
+            const step0 = window.msAStepListaGCD(ms0, newTC, bpmFb);
+            const step1 = window.msAStepListaGCD(ms1, newTC, bpmFb);
+            const nf = Math.max(0, Math.round(step0));
+            const noff = Math.round((step0 - nf) * 1000) / 1000;
+            const copia = Object.assign({}, nota);
+            const nlen = Math.max(0, step1 - step0);
+            if (len > 0 || Math.abs(nlen - len) > 1e-6) copia.len = Math.round(nlen * 1000) / 1000;
+            if (Math.abs(noff) >= 0.001) copia.off = noff; else delete copia.off;
+            const base = nf + "-" + c;
+            let i = 0;
+            let nk = base;
+            while (out[nk]) { i++; nk = base + "~" + i; }
+            out[nk] = copia;
+            usados[nk] = true;
+        });
+        return out;
+    }
+
+    function remapearMapaEventosTimingGCD(events, oldTC, newTC, bpmFb) {
+        if (!events || typeof events !== "object" || Array.isArray(events)) return events || {};
+        const out = {};
+        Object.keys(events).forEach((key) => {
+            const ev = events[key];
+            if (!ev) return;
+            const f = parseInt(key, 10);
+            if (!Number.isFinite(f)) { out[key] = ev; return; }
+            const pila = (String(key).match(/~(\d+)$/) || [])[1];
+            const ms = window.stepAMsListaGCD(f, oldTC, bpmFb);
+            const step = window.msAStepListaGCD(ms, newTC, bpmFb);
+            const nf = Math.max(0, Math.round(step));
+            let nk = pila ? (nf + "~" + pila) : String(nf);
+            let extra = 1;
+            while (out[nk]) { nk = nf + "~" + extra; extra++; }
+            out[nk] = ev;
+        });
+        return out;
+    }
+
+    function timeChangesDeDatosGCD(datos) {
+        if (datos && Array.isArray(datos.timeChanges) && datos.timeChanges.length) return datos.timeChanges;
+        const bpm = datos && Number(datos.bpm) > 0 ? Number(datos.bpm) : 100;
+        return [{ t: 0, b: 0, bpm: bpm, n: 4, d: 4 }];
+    }
+
+    /** Conserva el tiempo (ms) de notas y eventos al cambiar timeChanges. */
+    window.remapearChartPorTimingGCD = function (oldList, newList) {
+        const chart = chartActualGCD();
+        if (!chart) return;
+        const bpmFb = Number(chart.bpm) > 0 ? Number(chart.bpm) : 100;
+        const oldTC = window.listaTimeChangesGCD(oldList, bpmFb);
+        const newTC = window.listaTimeChangesGCD(newList, bpmFb);
+        if (JSON.stringify(oldTC.map((t) => [t.t, t.bpm])) === JSON.stringify(newTC.map((t) => [t.t, t.bpm]))) return;
+
+        const vistosNotas = new Map();
+        const vistosEv = new Map();
+        const remapNotas = (notes) => {
+            if (!notes) return notes;
+            if (vistosNotas.has(notes)) return vistosNotas.get(notes);
+            const nuevo = remapearMapaNotasTimingGCD(notes, oldTC, newTC, bpmFb);
+            vistosNotas.set(notes, nuevo);
+            return nuevo;
+        };
+        const remapEv = (events) => {
+            if (!events) return events;
+            if (vistosEv.has(events)) return vistosEv.get(events);
+            const nuevo = remapearMapaEventosTimingGCD(events, oldTC, newTC, bpmFb);
+            vistosEv.set(events, nuevo);
+            return nuevo;
+        };
+
+        chart.notes = remapNotas(chart.notes);
+        chart.events = remapEv(chart.events);
+        if (chart.difficulties && typeof chart.difficulties === "object") {
+            Object.keys(chart.difficulties).forEach((n) => {
+                const d = chart.difficulties[n];
+                if (!d) return;
+                d.notes = remapNotas(d.notes);
+                d.events = chart.events;
+            });
+        }
+        if (chart.variaciones && typeof chart.variaciones === "object") {
+            Object.keys(chart.variaciones).forEach((id) => {
+                const v = chart.variaciones[id];
+                if (!v || v === chart) return;
+                const oldV = timeChangesDeDatosGCD(v.timeChanges ? v : { timeChanges: oldTC, bpm: v.bpm });
+                // Las variaciones tienen su propio timing: solo se remapean si comparten la lista anterior.
+                const same = JSON.stringify(window.listaTimeChangesGCD(oldV, v.bpm).map((t) => [t.t, t.bpm]))
+                    === JSON.stringify(oldTC.map((t) => [t.t, t.bpm]));
+                if (!same) return;
+                v.notes = remapNotas(v.notes);
+                v.events = remapEv(v.events);
+                if (v.difficulties) {
+                    Object.keys(v.difficulties).forEach((n) => {
+                        const d = v.difficulties[n];
+                        if (!d) return;
+                        d.notes = remapNotas(d.notes);
+                        d.events = v.events;
+                    });
+                }
+                v.timeChanges = JSON.parse(JSON.stringify(newTC));
+            });
+        }
+        if (typeof marcarIndiceNotasSucioGCD === "function") marcarIndiceNotasSucioGCD();
+        if (typeof recalcularLargoChartDesdeAudioGCD === "function") recalcularLargoChartDesdeAudioGCD({ forzar: true });
+        if (typeof pintarNotasActuales === "function") pintarNotasActuales();
+        if (typeof pintarEventosActuales === "function") pintarEventosActuales();
+        if (typeof aplicarLineasCompasGCD === "function") aplicarLineasCompasGCD();
+    };
+
+    function fotoTimeChangesGCD() {
+        const list = (chartActualGCD() && Array.isArray(currentChartData.timeChanges)) ? currentChartData.timeChanges : [];
+        return JSON.parse(JSON.stringify(list));
+    }
+
     function sincronizarDesdeSongStart() {
         const list = meta(); if (!list) return;
         const tc0 = list[0];
@@ -111,15 +316,37 @@
             currentChartData.notes = notas;
             currentChartData.events = events;
         }
+        if (typeof pintarNotasActuales === "function") pintarNotasActuales();
+        if (typeof pintarEventosActuales === "function") pintarEventosActuales();
         if (typeof programarAutoguardado === "function") programarAutoguardado();
     }
 
+    window.compasEnStepGCD = function (f) {
+        const stepsPerBeat = 4;
+        const list = window.listaTimeChangesGCD(
+            (chartActualGCD() && currentChartData.timeChanges) || [],
+            (currentChartData && currentChartData.bpm) || 100
+        );
+        const beat = (Number(f) || 0) / stepsPerBeat;
+        let seg = list[0];
+        for (let i = 0; i < list.length; i++) {
+            if ((Number(list[i].b) || 0) <= beat + 1e-6) seg = list[i];
+            else break;
+        }
+        const n = Math.max(1, Number(seg.n) || 4);
+        const stepsPerMeasure = Math.max(1, n * stepsPerBeat);
+        const inicio = Math.round((Number(seg.b) || 0) * stepsPerBeat);
+        const rel = (Number(f) || 0) - inicio;
+        return {
+            stepsPerBeat,
+            stepsPerMeasure,
+            beat: ((Number(f) || 0) % stepsPerBeat) === 0,
+            measure: rel >= 0 && (rel % stepsPerMeasure) === 0
+        };
+    };
+
     window.aplicarLineasCompasGCD = function () {
         if (!chartActualGCD()) return;
-        const n = Number((currentChartData.timeChanges && currentChartData.timeChanges[0] && currentChartData.timeChanges[0].n)
-            || currentChartData.beatsPerMeasure || 4) || 4;
-        const stepsPerBeat = 4;
-        const stepsPerMeasure = Math.max(1, n * stepsPerBeat);
         document.querySelectorAll(".grid-cell").forEach((cell) => {
             const id = cell.id || "";
             let f = -1;
@@ -128,8 +355,9 @@
             if (m1) f = +m1[1];
             else if (m2) f = +m2[1];
             if (f < 0) return;
-            cell.classList.toggle("beat-line", f % stepsPerBeat === 0);
-            cell.classList.toggle("measure-line", f % stepsPerMeasure === 0);
+            const c = window.compasEnStepGCD(f);
+            cell.classList.toggle("beat-line", c.beat);
+            cell.classList.toggle("measure-line", c.measure);
         });
     };
 
@@ -196,10 +424,12 @@
         };
         const bindStart = () => {
             const list = meta(); if (!list) return;
+            const antes = fotoTimeChangesGCD();
             const bpm = Math.max(1, +document.getElementById("timing-start-bpm").value || 100);
             const n = Math.max(1, Math.min(32, +document.getElementById("timing-start-n").value || 4));
             const d = Math.max(1, Math.min(32, +document.getElementById("timing-start-d").value || 4));
             list[0].bpm = bpm; list[0].n = n; list[0].d = d; list[0].t = 0; list[0].b = 0;
+            if (typeof remapearChartPorTimingGCD === "function") remapearChartPorTimingGCD(antes, list);
             sincronizarDesdeSongStart();
             pintar();
         };
@@ -245,11 +475,14 @@
             const i = +row.dataset.i;
             const apply = () => {
                 const tc = list[i]; if (!tc) return;
+                const antes = fotoTimeChangesGCD();
                 if (i > 0) tc.t = Math.max(0, +row.querySelector(".tm-t").value || 0);
                 tc.bpm = Math.max(1, +row.querySelector(".tm-bpm").value || 100);
                 tc.n = Math.max(1, Math.min(32, +row.querySelector(".tm-n").value || 4));
                 tc.d = Math.max(1, Math.min(32, +row.querySelector(".tm-d").value || 4));
-                tc.b = typeof msABeatTimingGCD === "function" ? msABeatTimingGCD(tc.t) : (tc.b || 0);
+                list.sort((a, b) => (Number(a.t) || 0) - (Number(b.t) || 0));
+                tc.b = typeof msABeatListaGCD === "function" ? msABeatListaGCD(tc.t, list, tc.bpm) : (tc.b || 0);
+                if (typeof remapearChartPorTimingGCD === "function") remapearChartPorTimingGCD(antes, list);
                 if (i === 0) sincronizarDesdeSongStart();
                 else {
                     if (typeof recalcularLargoChartDesdeAudioGCD === "function") recalcularLargoChartDesdeAudioGCD();
@@ -261,7 +494,9 @@
             const del = row.querySelector(".tm-del");
             if (del) del.onclick = () => {
                 if (i === 0) return;
+                const antes = fotoTimeChangesGCD();
                 list.splice(i, 1);
+                if (typeof remapearChartPorTimingGCD === "function") remapearChartPorTimingGCD(antes, list);
                 if (typeof recalcularLargoChartDesdeAudioGCD === "function") recalcularLargoChartDesdeAudioGCD();
                 pintar();
                 toast("Time change eliminado");

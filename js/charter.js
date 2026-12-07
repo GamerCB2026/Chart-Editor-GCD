@@ -655,8 +655,14 @@ function crearCeldaVirtualGCD(col, f, c, esEvento, stepsPerBeat, stepsPerMeasure
     cell.style.left = "0";
     cell.style.width = "45px";
     cell.style.height = alturaCelda + "px";
-    if (f % stepsPerBeat === 0) cell.classList.add("beat-line");
-    if (f % stepsPerMeasure === 0) cell.classList.add("measure-line");
+    if (typeof window.compasEnStepGCD === "function") {
+        const comp = window.compasEnStepGCD(f);
+        if (comp.beat) cell.classList.add("beat-line");
+        if (comp.measure) cell.classList.add("measure-line");
+    } else {
+        if (f % stepsPerBeat === 0) cell.classList.add("beat-line");
+        if (f % stepsPerMeasure === 0) cell.classList.add("measure-line");
+    }
     if (esEvento) {
         cell.id = "event-cell-" + f;
         cell.onclick = (e) => manejarClickCeldaEvento(e, f, cell);
@@ -1332,7 +1338,11 @@ function actualizarPlaybackFiel() {
                         const f = parseInt(parts[0], 10);
                         const c = parseInt(parts[1], 10);
                         const off = Number(currentChartData.notes[key] && currentChartData.notes[key].off) || 0;
-                        const noteTime = (f + off) * stepDuration;
+                        let noteTime = (f + off) * stepDuration;
+                        if (Array.isArray(currentChartData.timeChanges) && currentChartData.timeChanges.length > 1 && typeof stepAMsListaGCD === "function") {
+                            const ms = stepAMsListaGCD(f + off, currentChartData.timeChanges, currentChartData.bpm);
+                            if (Number.isFinite(ms)) noteTime = ms / 1000;
+                        }
                         if (noteTime > lastHitConLatencia && noteTime <= tiempoConLatencia) {
                             if ((wantP && c < 4) || (wantE && c >= 4)) { sonarHitsoundFrame = true; break; }
                         }
@@ -1519,6 +1529,7 @@ let _gcdNotasIndiceSucio = true;
 let _gcdNotasIndiceRef = null;
 let _gcdNotasIndiceCount = -1;
 let _gcdNotasIndiceBpm = 0;
+let _gcdNotasIndiceTC = "";
 
 function marcarIndiceNotasSucioGCD() {
     _gcdNotasIndiceSucio = true;
@@ -1530,7 +1541,10 @@ function asegurarIndiceNotasTiempoGCD() {
     const bpm = currentChartData.bpm || 0;
     let n = 0;
     for (const k in notes) n++;
-    if (!_gcdNotasIndiceSucio && notes === _gcdNotasIndiceRef && n === _gcdNotasIndiceCount && bpm === _gcdNotasIndiceBpm) return;
+    const tcFirma = (Array.isArray(currentChartData.timeChanges) && currentChartData.timeChanges.length > 1)
+        ? currentChartData.timeChanges.map((tc) => (Number(tc.t) || 0) + ":" + (Number(tc.bpm) || 0)).join("|")
+        : "";
+    if (!_gcdNotasIndiceSucio && notes === _gcdNotasIndiceRef && n === _gcdNotasIndiceCount && bpm === _gcdNotasIndiceBpm && tcFirma === _gcdNotasIndiceTC) return;
     const stepDuration = 60 / (bpm || 100) / 4;
     const arr = [];
     for (const key in notes) {
@@ -1540,7 +1554,12 @@ function asegurarIndiceNotasTiempoGCD() {
         if (!Number.isFinite(f) || !Number.isFinite(c)) continue;
         const off = Number(notes[key] && notes[key].off) || 0;
         const len = Math.max(0, parseFloat(notes[key] && notes[key].len) || 0);
-        arr.push({ t: (f + off) * stepDuration, c, len, key });
+        let tNota = (f + off) * stepDuration;
+        if (Array.isArray(currentChartData.timeChanges) && currentChartData.timeChanges.length > 1 && typeof stepAMsListaGCD === "function") {
+            const ms = stepAMsListaGCD(f + off, currentChartData.timeChanges, bpm);
+            if (Number.isFinite(ms)) tNota = ms / 1000;
+        }
+        arr.push({ t: tNota, c, len, key });
     }
     arr.sort((a, b) => a.t - b.t || a.c - b.c);
     _gcdNotasIndice = arr;
@@ -1548,6 +1567,7 @@ function asegurarIndiceNotasTiempoGCD() {
     _gcdNotasIndiceRef = notes;
     _gcdNotasIndiceCount = n;
     _gcdNotasIndiceBpm = bpm;
+    _gcdNotasIndiceTC = tcFirma;
 }
 
 /** Notas con tiempo en (desde, hasta]. */

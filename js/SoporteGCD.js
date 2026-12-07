@@ -118,6 +118,8 @@
     var s = String(src || "");
     if (!m && !s) return true;
     if (/AbortError|NotAllowedError|ResizeObserver loop|Script error\.?$/i.test(m)) return true;
+    // pg42: fallos de red al registrar/actualizar el service worker no son errores del editor.
+    if (/ServiceWorker/i.test(m) || /service worker/i.test(m)) return true;
     if (/(?:Credits|Icons|Interfaz\/Iconos)\//i.test(s) || /(?:Credits|Icons)\//i.test(m)) return true;
     return false;
   }

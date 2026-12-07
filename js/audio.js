@@ -606,6 +606,10 @@ function actualizarWaveforms(exactTime = null, force = false) {
     const stepDuration = stepDurationChart();
     const centerTime = centerTimeParaVisualizer(workspace, exactTime);
     const pxPerSec = (alturaCelda * globalZoomFactor) / stepDuration;
+    const usaTimingWave = Array.isArray(currentChartData.timeChanges) && currentChartData.timeChanges.length > 1
+        && typeof tiempoAStepGCD === "function" && typeof stepATiempoGCD === "function";
+    const stepCentroWave = usaTimingWave ? tiempoAStepGCD(centerTime) : 0;
+    const pxPorStepWave = alturaCelda * globalZoomFactor;
 
     // Estilo antiguo: resolución 1–2 px (bloques escalonados / pixelados).
     const playing = (typeof isPlaying !== "undefined" && isPlaying);
@@ -620,7 +624,11 @@ function actualizarWaveforms(exactTime = null, force = false) {
 
     for (let y = 0; y < H; y += resolution) {
         if (y < gridYTop || y > gridYBottom) continue;
-        const timeAtY = centerTime + ((y - H / 2) / pxPerSec);
+        let timeAtY = centerTime + ((y - H / 2) / pxPerSec);
+        if (usaTimingWave) {
+            const stepAtY = stepCentroWave + ((y - H / 2) / pxPorStepWave);
+            timeAtY = stepATiempoGCD(stepAtY);
+        }
         if (timeAtY < 0) continue;
 
         if (pInst) {

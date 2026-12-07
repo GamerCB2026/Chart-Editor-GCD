@@ -395,10 +395,12 @@ function actualizarMetadataDesdeInterfaz() {
     currentChartData.charter = leerTexto("metadata-charter");
     const bpmAnterior = currentChartData.bpm;
     if (Number.isFinite(bpm) && bpm >= 20 && bpm <= 400) {
+        const antesTC = Array.isArray(currentChartData.timeChanges) ? JSON.parse(JSON.stringify(currentChartData.timeChanges)) : [{ t: 0, b: 0, bpm: bpmAnterior || bpm, n: 4, d: 4 }];
         currentChartData.bpm = bpm;
         if (!Array.isArray(currentChartData.timeChanges) || !currentChartData.timeChanges.length)
             currentChartData.timeChanges = [{ t: 0, b: 0, bpm: bpm, n: 4, d: 4 }];
         else { currentChartData.timeChanges[0].bpm = bpm; currentChartData.timeChanges[0].t = 0; }
+        if (typeof remapearChartPorTimingGCD === "function") remapearChartPorTimingGCD(antesTC, currentChartData.timeChanges);
     }
     currentChartData.album = leerTexto("metadata-album");
     if (Number.isInteger(dificultad)) {
@@ -561,16 +563,27 @@ function menuNuevoChart() {
 // ==========================================
 // --- EXPORTAR ARCHIVO .FNFC CON AUDIOS ---
 // ==========================================
-function convertirNotasVSlice(notas, stepDuration) {
+function msDeStepExportGCD(step, stepDuration, timeChanges, bpm) {
+    if (Array.isArray(timeChanges) && timeChanges.length > 1 && typeof stepAMsListaGCD === "function") {
+        const ms = stepAMsListaGCD(step, timeChanges, bpm);
+        if (Number.isFinite(ms)) return ms;
+    }
+    return step * stepDuration * 1000;
+}
+
+function convertirNotasVSlice(notas, stepDuration, timeChanges, bpm) {
     return Object.entries(notas || {}).map(([key, nota]) => {
         const [row, col] = key.split("-").map((valor) => parseInt(valor, 10));
         if (!Number.isInteger(row) || !Number.isInteger(col)) return null;
         // V0.8.2k Modo Libre: "off" (fracción de casilla) solo cambia el tiempo; no se exporta.
         const off = Number(nota?.off) || 0;
+        const lenSteps = Math.max(0, Number(nota?.len) || 0);
+        const t0 = msDeStepExportGCD(row + off, stepDuration, timeChanges, bpm);
+        const t1 = msDeStepExportGCD(row + off + lenSteps, stepDuration, timeChanges, bpm);
         const salida = {
-            "t": off ? Math.round((row + off) * stepDuration * 1000 * 1000) / 1000 : row * stepDuration * 1000,
+            "t": Math.round(t0 * 1000) / 1000,
             "d": col,
-            "l": (parseInt(nota?.len, 10) || 0) * stepDuration * 1000
+            "l": Math.max(0, Math.round((t1 - t0) * 1000) / 1000)
         };
         // V0.8.2 Note Events: kind ("k") y params ("p") como en V-Slice.
         const kind = nota && nota.kind !== undefined && nota.kind !== null ? String(nota.kind).trim() : "";
@@ -586,7 +599,7 @@ function convertirNotasVSlice(notas, stepDuration) {
     }).filter(Boolean).sort((a, b) => a.t - b.t);
 }
 
-function convertirEventosVSlice(eventos, stepDuration) {
+function convertirEventosVSlice(eventos, stepDuration, timeChanges, bpm) {
     // V0.8.2k: eventos pegados ("fila~1"...) salen por separado con la misma "t", en su orden.
     const pila = (k) => (typeof indicePilaClaveEvento === "function" ? indicePilaClaveEvento(k) : 0);
     const entradas = Object.entries(eventos || {}).sort((a, b) => (parseInt(a[0], 10) - parseInt(b[0], 10)) || (pila(a[0]) - pila(b[0])));
@@ -595,7 +608,7 @@ function convertirEventosVSlice(eventos, stepDuration) {
         if (!Number.isInteger(fila) || !evento) return null;
         // V0.8.2 Event Update: los demás tipos se exportan con su id V-Slice y su "v".
         if (typeof exportarEventoVSliceGCD === "function") {
-            const otro = exportarEventoVSliceGCD(evento, fila * stepDuration * 1000);
+            const otro = exportarEventoVSliceGCD(evento, msDeStepExportGCD(fila, stepDuration, timeChanges, bpm));
             if (otro) return otro;
         }
         // V-Slice (FocusCameraSongEvent): char -1=Position, 0=player, 1=opponent, 2=gf
@@ -619,7 +632,7 @@ function convertirEventosVSlice(eventos, stepDuration) {
             });
         }
         return {
-            "t": fila * stepDuration * 1000,
+            "t": msDeStepExportGCD(fila, stepDuration, timeChanges, bpm),
             "e": "FocusCamera",
             "v": valores
         };
@@ -759,16 +772,18 @@ function construirJsonVSliceGCD(datos, opciones = {}) {
     // - notes: por dificultad.
     // - events: UN SOLO ARRAY GLOBAL a nivel raíz (eventos compartidos en el editor).
     const stepDuration = (60 / inputBPM) / 4;
+    const tcExport = (datos && Array.isArray(datos.timeChanges) && datos.timeChanges.length) ? datos.timeChanges
+        : (typeof currentChartData !== "undefined" && currentChartData && Array.isArray(currentChartData.timeChanges) ? currentChartData.timeChanges : null);
     const vSliceNotes = {};
     ordenadas.forEach((nombre) => {
         const diff = dificultadesRaw[nombre] || { notes: {}, events: {} };
         const notas = nombre === datos?.activeDifficulty && datos?.notes ? datos.notes : diff.notes;
-        vSliceNotes[nombre] = convertirNotasVSlice(notas, stepDuration);
+        vSliceNotes[nombre] = convertirNotasVSlice(notas, stepDuration, tcExport, inputBPM);
     });
     const eventosCompartidos = datos?.events
         || (ordenadas[0] && dificultadesRaw[ordenadas[0]]?.events)
         || {};
-    const vSliceEvents = convertirEventosVSlice(eventosCompartidos, stepDuration);
+    const vSliceEvents = convertirEventosVSlice(eventosCompartidos, stepDuration, tcExport, inputBPM);
 
     const chartData = {
         "version": "2.0.0",
