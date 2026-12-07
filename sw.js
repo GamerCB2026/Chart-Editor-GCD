@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gcd-chart-editor-v084-bugfix-pg40';
+const CACHE_NAME = 'gcd-chart-editor-v084-bugfix-pg41';
 const CORE_ASSETS = [
   './css/InterfaceGCD.css?v=084pg35', './css/MovilGCD.css?v=083t32', './css/ProyectosGCD.css?v=083pg11', './css/ComodidadGCD.css?v=084pg35', './js/ProyectosGCD.js?v=083pg11', './js/ComodidadGCD.js?v=083pg11', './js/SoporteGCD.js?v=083pg11', './Interfaz/Iconos/Proyecto/Tag.png', './Interfaz/Iconos/Proyecto/Disco.png', './js/InterfaceGCD.js?v=083pg24', './js/AudioGCD.js?v=084pg35', './js/PersonalizacionGCD.js?v=084pg35', './js/AudioGCD.js', './sounds/ClickGCD.mp3', './sounds/EnterGCD.mp3', './Interfaz/Musica/GCDMenu.mp3', './js/ImportarJsonGCD.js?v=083t32', './Interfaz/Iconos/GCD.png?v=083t32', './Interfaz/Iconos/CED.png?v=083t32', './Interfaz/Iconos/GCD.png', './Interfaz/Iconos/CED.png', './fonts/Outfit.ttf?v=083game1', './fonts/Rowdies-Bold.ttf?v=083game1', './Interfaz/Fondos/Menu.png', './Interfaz/Iconos/ProjectsChartEditor.png', './Interfaz/Iconos/Config.png', './Interfaz/Iconos/Credits.png', './Interfaz/Iconos/Descargar.png', './Interfaz/Iconos/Idioma.png', './sounds/Pump.mp3',
   './',
@@ -51,7 +51,7 @@ const CORE_ASSETS = [
   './js/AnimationR3.js',
   './js/AnimationR4.js', './js/AnimationR5.js', './js/AnimationR6.js', './js/IconosGCD.js?v=083t42', './js/IconosGCD.js', './js/PantallaCarga.js', './js/AnimationVertical.js',
   './css/AnimationEditor.css',
-  './js/CameraEditor.js', './js/CameraEditor.js?v=084pg37', './js/CameraHScript.js', './js/CameraScripts.js', './js/CameraScripts.js?v=084pg35', './css/CameraEditor.css?v=083pg25', './css/ShaderEditor.css', './js/ShaderEditor.js', './js/i18n.js', './js/i18n-en.js?v=084pg36', './js/i18n-en.js', './js/i18n-en.js?v=084pg36', './js/i18n-pt.js?v=084pg36', './js/i18n-pt.js', './js/i18n-pt.js?v=084pg36', './css/Idiomas.css', './css/Descargas.css', './js/Descargas.js', './js/TimingGCD.js?v=083pg26', './js/Preview4UI.js?v=084pg35', './css/Preview4.css?v=084pg35', './css/Descargas.css?v=084pg38', './js/Descargas.js?v=084pg38',
+  './js/CameraEditor.js', './js/CameraEditor.js?v=084pg37', './js/CameraHScript.js', './js/CameraScripts.js', './js/CameraScripts.js?v=084pg35', './css/CameraEditor.css?v=083pg25', './css/ShaderEditor.css', './js/ShaderEditor.js', './js/i18n.js', './js/i18n-en.js?v=084pg36', './js/i18n-en.js', './js/i18n-en.js?v=084pg36', './js/i18n-pt.js?v=084pg36', './js/i18n-pt.js', './js/i18n-pt.js?v=084pg36', './css/Idiomas.css', './css/Descargas.css', './js/Descargas.js', './js/TimingGCD.js?v=083pg26', './js/Preview4UI.js?v=084pg35', './css/Preview4.css?v=084pg35', './css/Descargas.css?v=084pg38', './js/Descargas.js?v=084pg41',
   './js/ModalesGCD.js',
   './Icons/GiraTuCel.png',
   './Icons/Credits.png',

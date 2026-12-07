@@ -1,9 +1,9 @@
 // Descargas GCD — apartado exclusivo de descargas (botón "Descargar En Apk" del menú).
 // Para cambiar la ruta del APK, edita solo esta constante (ruta relativa a index.html).
-const GCD_DESCARGA_APK = "descargas/ChartEditorGCD.apk";
-const GCD_DESCARGA_IPA = "descargas/ChartEditorGCD.ipa"; // demo iOS (solo web)
+const GCD_DESCARGA_APK = "https://github.com/GamerCB2026/Chart-Editor-GCD/releases/download/v0.8.4-bugfix/ChartEditorGCD-v0.8.4-bugfix.apk";
+const GCD_DESCARGA_IPA = "https://github.com/GamerCB2026/Chart-Editor-GCD/releases/download/Updates/ChartEditorGCD-V0.8.3-B1.ipa"; // release Updates (V0.8.3), solo web
 const GCD_DESCARGA_EXE_NOMBRE = "ChartEditorGCD-V0.8.4-Setup.exe";
-const GCD_DESCARGA_EXE = "https://github.com/GamerCB2026/Chart-Editor-GCD/releases/latest/download/ChartEditorGCD-V0.8.4-Setup.exe";
+const GCD_DESCARGA_EXE = "https://github.com/GamerCB2026/Chart-Editor-GCD/releases/download/v0.8.4-bugfix/ChartEditorGCD-V0.8.4-Setup.exe";
 (function () {
     function esAppNativa() {
         return !!(window.GCDAndroid || window.GCDDesktop || document.documentElement.classList.contains("gcd-apk"));
