@@ -503,7 +503,7 @@ function ceCharGeo(k) {
     const e = ce.pj[k], d = e && e.d, pj = e && e.pj, pos = (ce.st && ce.st.pos[k]) || CE_STAGE[k];
     const S = (d && d.scale) || 1, b = pj ? pj.bounds : { minX: 0, minY: 0, maxX: 300, maxY: 420 };
     const w = (b.maxX - b.minX) * S, h = (b.maxY - b.minY) * S, go = (d && d.offsets) || [0, 0];
-    const x = pos[0] - w / 2 + go[0] * S, y = pos[1] - h + go[1] * S, co = (d && d.cameraOffsets) || [0, 0], so = (ce.st && ce.st.cam[k]) || CE_STAGE_CAM[k]; // V-Slice: globalOffsets * scale
+    const x = pos[0] - w / 2 + go[0], y = pos[1] - h + go[1], co = (d && d.cameraOffsets) || [0, 0], so = (ce.st && ce.st.cam[k]) || CE_STAGE_CAM[k];
     return { x, y, w, h, S, b, fx: x + w / 2 + co[0] + so[0], fy: y + h / 2 + co[1] + so[1] };
 }
 function ceFoco(v) { const c = +(v.char ?? 0), x = +v.x || 0, y = +v.y || 0;
@@ -977,7 +977,7 @@ async function ceDescargarComo() {
     const eventos = otros.concat(camaras).sort((a, b) => a.t - b.t);
     const out = orig && typeof orig === "object" ? { ...orig } : { version: "2.0.0", scrollSpeed: { [ce.dif || "normal"]: ce.speed || 1 }, notes: { [ce.dif || "normal"]: ce.notas.map((n) => ({ t: n.t, d: n.d, ...(n.l ? { l: n.l } : {}) })) } };
     out.events = eventos;
-    out.generatedBy = "Slice GCD · Camera Editor (V0.9.0 B2)";
+    out.generatedBy = "Chart Editor GCD · Camera Editor (V0.8.4)";
     out.gcdCamera = { song: ce.nombre || "", songId: ce.songId || "", bpm: ce.bpm, difficulty: ce.dif || "", focusCamera: camaras.filter((e) => e.e === "FocusCamera").length, zoomCamera: camaras.filter((e) => e.e === "ZoomCamera").length, cameraBop: camaras.filter((e) => e.e === "SetCameraBop").length };
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), archivo = nom + ".json";
     if (typeof descargarBlobGCD === "function") descargarBlobGCD(blob, archivo);

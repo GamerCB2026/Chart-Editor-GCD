@@ -34,7 +34,7 @@
         const t = T[tipo] || T.chart;
         if (!el) { el = document.createElement("div"); el.id = "gcd-carga"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
         el.style.setProperty("--gc1", t[2]); el.style.setProperty("--gc2", t[3]);
-        el.innerHTML = `<img class="gc-marca" src="Interfaz/Iconos/GCD.png?v=083t32" alt="GCD" draggable="false" onerror="this.remove()"><div class="gc-logo"><div class="gc-ring"></div>${(window.gcdIconos && gcdIconos.ya("load-" + tipo)) ? `<img src="${encodeURI(gcdIconos.ya("load-" + tipo))}" alt="">` : `<i class="fa-solid ${t[1]}"></i>`}</div><div class="gc-tit">${t[0]}</div><div class="gc-sub">${t[4]}</div><div class="gc-bar"><b></b></div><div class="gc-ver">SLICE GCD · V0.9.0 B2</div>`;
+        el.innerHTML = `<img class="gc-marca" src="Interfaz/Iconos/GCD.png?v=083t32" alt="GCD" draggable="false" onerror="this.remove()"><div class="gc-logo"><div class="gc-ring"></div>${(window.gcdIconos && gcdIconos.ya("load-" + tipo)) ? `<img src="${encodeURI(gcdIconos.ya("load-" + tipo))}" alt="">` : `<i class="fa-solid ${t[1]}"></i>`}</div><div class="gc-tit">${t[0]}</div><div class="gc-sub">${t[4]}</div><div class="gc-bar"><b></b></div><div class="gc-ver">CHART EDITOR GCD · V0.8.3</div>`;
         if (!cuenta) desde = performance.now();
         cuenta++; el.offsetWidth; el.classList.add("on");
         clearTimeout(tSeg); tSeg = setTimeout(() => { cuenta = 0; ocultar(true); }, 20000); // seguridad
