@@ -1,0 +1,126 @@
+/* V0.9.0 B2 · Slice GCD · Style Editor — Character Editor (Animation Editor) · neón GRIS
+   Plata / gris neón como protagonista, combinado con negros profundos. Solo CSS liviano (transform / opacity).
+   Respeta el tema claro (.ae-claro) y los temas personalizados (.gcd-et-on). Sin :has().
+   El stage del personaje se dibuja en un <canvas> (JS): la capa de brillo va encima, con pointer-events:none,
+   así que no recibe clics ni estorba el arrastre del offset. */
+
+:root { --sa-ease: cubic-bezier(.2, .85, .3, 1.15); }
+
+/* ---------- Paleta gris neón + negro (solo oscuro y sin tema personalizado) ---------- */
+.anim-editor:not(.ae-claro):not(.gcd-et-on) {
+  --ae-bg1: #060708; --ae-bg2: #0e0f12; --ae-bg3: #1b1d22; --ae-panel: #0b0c0f; --ae-card: rgba(88, 93, 103, .38);
+  --ae-border: rgba(214, 219, 229, .36); --ae-text: #f1f3f6; --ae-sub: #b4b9c3;
+  --ae-accent: #d3d8e1; --ae-accent2: #fafbfd; --ae-glow: rgba(226, 231, 240, .42); --ae-on: #7c828e;
+}
+.anim-editor { --sa-glow2: color-mix(in srgb, var(--ae-accent) 26%, transparent); }
+
+/* ---------- Capa de brillo sobre el área de trabajo ---------- */
+.ae-area { overflow: hidden; }
+.ae-area::before, .ae-area::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.anim-editor:not(.ae-claro) .ae-area::before { box-shadow: inset 0 0 0 1px var(--ae-border), inset 0 0 36px -10px var(--ae-glow); }
+.anim-editor:not(.ae-claro):not(.gcd-et-on) .ae-area::before {
+  background:
+    radial-gradient(70% 55% at 50% -12%, rgba(225, 230, 240, .20), transparent 70%),
+    radial-gradient(55% 45% at 0% 105%, rgba(190, 196, 208, .16), transparent 70%),
+    radial-gradient(55% 45% at 100% 105%, rgba(210, 215, 226, .16), transparent 70%);
+  mix-blend-mode: screen; animation: saRespira 7s ease-in-out infinite;
+}
+.anim-editor:not(.ae-claro):not(.gcd-et-on) .ae-area::after {
+  bottom: auto; height: calc(100% + 360px);
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, .8) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(205, 211, 222, .9) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle, rgba(160, 167, 180, .85) 0 1px, transparent 2px);
+  background-size: 360px 360px, 270px 270px, 450px 450px;
+  background-position: 40px 70px, 190px 200px, 300px 20px;
+  mix-blend-mode: screen; opacity: .4; will-change: transform; animation: saSuben 50s linear infinite;
+}
+@keyframes saRespira { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes saSuben { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -360px, 0); } }
+
+/* ---------- Barra superior e inferior con línea de luz ---------- */
+.anim-editor:not(.ae-claro) .ae-menubar {
+  position: relative; background: linear-gradient(90deg, #050506 0%, #15171b 50%, #050506 100%);
+  box-shadow: 0 2px 18px -4px var(--ae-glow);
+}
+.anim-editor:not(.ae-claro) .ae-menubar::after, .anim-editor:not(.ae-claro) .ae-cuerpo::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 1px; pointer-events: none; opacity: .9;
+  background: linear-gradient(90deg, transparent 0%, var(--ae-accent) 22%, var(--ae-accent2) 50%, var(--ae-accent) 78%, transparent 100%);
+  background-size: 200% 100%; animation: saLinea 8s linear infinite;
+}
+.anim-editor:not(.ae-claro) .ae-menubar::after { bottom: -1px; }
+.anim-editor:not(.ae-claro) .ae-cuerpo::after { bottom: 0; z-index: 3; animation-direction: reverse; box-shadow: 0 0 12px var(--ae-glow); }
+@keyframes saLinea { from { background-position: 0 0; } to { background-position: -200% 0; } }
+.ae-menu-btn { transition: background .15s, box-shadow .18s, text-shadow .18s; }
+.ae-menu-btn:hover, .ae-menu.open .ae-menu-btn { box-shadow: 0 0 14px var(--ae-glow), inset 0 0 8px var(--sa-glow2); text-shadow: 0 0 8px var(--ae-glow); }
+.ae-nombre { text-shadow: 0 0 10px var(--sa-glow2); }
+
+/* ---------- Panel PERSONAJE, lista, botones, inputs ---------- */
+.anim-editor:not(.ae-claro) .ae-mini { background: linear-gradient(180deg, #14161a 0%, #08090b 100%); border-color: var(--ae-border); box-shadow: 0 12px 34px rgba(0, 0, 0, .6), 0 0 22px var(--sa-glow2); }
+.anim-editor:not(.ae-claro) .ae-mini-head { background: linear-gradient(90deg, #26292f, #050506); box-shadow: inset 0 -1px 0 var(--ae-border); text-shadow: 0 0 8px var(--ae-glow); color: var(--ae-accent2); }
+.ae-mini-min { transition: box-shadow .18s, scale .15s; }
+.ae-mini-min:hover { box-shadow: 0 0 12px var(--ae-glow); scale: 1.08; }
+.ae-btn { transition: box-shadow .18s, border-color .15s, background .15s, scale .15s; }
+.ae-btn:hover { box-shadow: 0 0 14px var(--ae-glow), inset 0 0 8px var(--sa-glow2); }
+.ae-btn:active { scale: .97; }
+.ae-btn.on, .ae-btn.ae-main { box-shadow: 0 0 12px var(--sa-glow2); }
+.ae-item { transition: box-shadow .15s, border-color .15s, background .15s, translate .15s; }
+.ae-item:hover { box-shadow: 0 0 10px var(--sa-glow2); translate: 2px 0; }
+.ae-item.on { box-shadow: 0 0 16px var(--ae-glow), inset 0 0 10px var(--sa-glow2); text-shadow: 0 0 8px var(--ae-glow); }
+.anim-editor:not(.ae-claro):not(.gcd-et-on) .ae-item.on, .anim-editor:not(.ae-claro):not(.gcd-et-on) .ae-btn.on { background: linear-gradient(90deg, #6d737f, #3b3f47); color: #fff; }
+.ae-off-pose input, .ae-campo select, .ae-modal input[type=text], .ae-modal input[type=number], .ae-modal select { transition: box-shadow .18s, border-color .15s; }
+.ae-off-pose input:focus, .ae-campo select:focus, .ae-modal input:focus, .ae-modal select:focus { outline: none; border-color: var(--ae-accent2); box-shadow: 0 0 0 1px var(--ae-accent), 0 0 14px var(--ae-glow); }
+.ae-ayuda { text-shadow: 0 0 8px var(--sa-glow2), 0 1px 2px rgba(0, 0, 0, .5); }
+.ae-modal-caja { border-color: var(--ae-border); box-shadow: 0 18px 50px rgba(0, 0, 0, .6), 0 0 26px var(--ae-glow); }
+.ae-drop { border-color: var(--ae-border); box-shadow: 0 12px 30px rgba(0, 0, 0, .55), 0 0 20px var(--ae-glow); }
+.ae-drop button { transition: background .12s, box-shadow .15s, translate .15s; }
+.ae-drop button:hover { box-shadow: inset 0 0 14px var(--sa-glow2), 0 0 10px var(--sa-glow2); translate: 2px 0; }
+
+/* ---------- Animaciones de entrada (150–300 ms) ---------- */
+.anim-editor:not(.hidden) { animation: saFade .28s ease-out; }
+.anim-editor:not(.hidden) .ae-menubar { animation: saBaja .26s ease-out backwards; }
+.anim-editor:not(.hidden) .ae-mini { animation: saPanel .3s var(--sa-ease) .06s backwards; }
+.anim-editor:not(.hidden) .ae-mini-body > .ae-campo { animation: saSube .26s ease-out backwards; }
+.anim-editor:not(.hidden) .ae-mini-body > .ae-campo:nth-child(1) { animation-delay: .12s; }
+.anim-editor:not(.hidden) .ae-mini-body > .ae-campo:nth-child(2) { animation-delay: .17s; }
+.anim-editor:not(.hidden) .ae-mini-body > .ae-campo:nth-child(3) { animation-delay: .22s; }
+.anim-editor:not(.hidden) .ae-mini-body > .ae-campo:nth-child(4) { animation-delay: .27s; }
+.anim-editor:not(.hidden) .ae-mini-body > .ae-campo:nth-child(n+5) { animation-delay: .3s; }
+.ae-lista-mini .ae-item, .ae-lista .ae-item { animation: saItem .2s ease-out backwards; }
+.ae-lista-mini .ae-item:nth-child(2), .ae-lista .ae-item:nth-child(2) { animation-delay: 20ms; }
+.ae-lista-mini .ae-item:nth-child(3), .ae-lista .ae-item:nth-child(3) { animation-delay: 40ms; }
+.ae-lista-mini .ae-item:nth-child(4), .ae-lista .ae-item:nth-child(4) { animation-delay: 60ms; }
+.ae-lista-mini .ae-item:nth-child(5), .ae-lista .ae-item:nth-child(5) { animation-delay: 80ms; }
+.ae-lista-mini .ae-item:nth-child(6), .ae-lista .ae-item:nth-child(6) { animation-delay: 100ms; }
+.ae-lista-mini .ae-item:nth-child(n+7), .ae-lista .ae-item:nth-child(n+7) { animation-delay: 120ms; }
+.ae-menu.open .ae-drop { transform-origin: 0 0; animation: saDesplega .17s ease-out backwards; }
+.ae-menu.open .ae-drop > * { animation: saItem .2s ease-out backwards; }
+.ae-menu.open .ae-drop > :nth-child(2) { animation-delay: 20ms; }
+.ae-menu.open .ae-drop > :nth-child(3) { animation-delay: 40ms; }
+.ae-menu.open .ae-drop > :nth-child(4) { animation-delay: 60ms; }
+.ae-menu.open .ae-drop > :nth-child(n+5) { animation-delay: 80ms; }
+.ae-modal:not([hidden]) { animation: saFade .18s ease-out; }
+.ae-modal:not([hidden]) .ae-modal-caja { animation: saVentana .26s var(--sa-ease) backwards, saDestello .5s ease-out; }
+/* Diálogos y panel de Tema mientras el Animation Editor está abierto */
+body.anim-editor-abierto .gcd-dlg-fondo, body.anim-editor-abierto .gcd-pl-modal:not([hidden]) { animation: saFade .16s ease-out; }
+body.anim-editor-abierto .gcd-dlg-fondo .gcd-dlg, body.anim-editor-abierto .gcd-pl-modal:not([hidden]) .gcd-pl-caja { animation: saVentana .24s var(--sa-ease) backwards; }
+
+@keyframes saFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes saBaja { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes saPanel { from { opacity: 0; translate: 24px 0; scale: .96; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes saSube { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes saItem { from { opacity: .3; translate: -8px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes saVentana { from { opacity: 0; scale: .92; translate: 0 8px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes saDesplega { from { opacity: 0; scale: 1 .9; translate: 0 -6px; } to { opacity: 1; scale: 1 1; translate: 0 0; } }
+@keyframes saDestello { 0% { filter: drop-shadow(0 0 14px var(--ae-accent2)); } 100% { filter: drop-shadow(0 0 0 transparent); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-editor:not(.hidden), .anim-editor:not(.hidden) .ae-menubar, .anim-editor:not(.hidden) .ae-mini, .anim-editor:not(.hidden) .ae-mini-body > .ae-campo,
+  .ae-lista-mini .ae-item, .ae-lista .ae-item, .ae-menu.open .ae-drop, .ae-menu.open .ae-drop > *,
+  .ae-modal:not([hidden]), .ae-modal:not([hidden]) .ae-modal-caja,
+  body.anim-editor-abierto .gcd-dlg-fondo, body.anim-editor-abierto .gcd-dlg-fondo .gcd-dlg,
+  body.anim-editor-abierto .gcd-pl-modal:not([hidden]), body.anim-editor-abierto .gcd-pl-modal:not([hidden]) .gcd-pl-caja,
+  .ae-area::before, .ae-area::after, .ae-menubar::after, .ae-cuerpo::after { animation: none !important; }
+  .ae-area::before { opacity: .8; }
+  .ae-item:hover, .ae-drop button:hover, .ae-mini-min:hover { translate: 0 0; scale: 1; }
+}

@@ -337,7 +337,7 @@ window.I18N_EN = {
 "Desplazamiento X": "X Offset",
 "Desplazamiento Y": "Y Offset",
 "Detener prueba (Esc)": "Stop Test (Esc))",
-"Dibujante de la página Chart Editor GCD con algunos dibujos y cambios de página": "Draw from the Chart Editor GCD with some drawings and page changes",
+"Dibujante de la página Slice GCD con algunos dibujos y cambios de página": "Draw from the Slice GCD with some drawings and page changes",
 "Dificultad": "Difficulty",
 "Dificultad (1-15)": "Difficulty Rating (1-15)",
 "Dificultad y variaciones": "Difficulties and Variations",
@@ -1332,9 +1332,9 @@ window.I18N_EN = {
     "Descargar En Apk": "Downloads",
 "BIENVENIDO A DESCARGAS GCD": "WELCOME TO GCD DOWNLOADS",
 "Descargas oficiales": "Official downloads",
-"Bienvenido, espero esta pagina web te guste. Digamos que tras mucho esfuerzo y hacer que esta pagina web sea un éxito, logramos adaptarlo a un apk para que puedan descargarlo de forma oficial sin que te metas unos 9999 virus. Espero te sirva esta app de un modo en que les sea mas cómodo usarlo sin acceso a internet o cosas mejores, de pronto y alguna actualización exclusiva que puedan usar. Posiblemente se adapte el Test Song Chart Editor GCD para que puedan usarlo desde la misma aplicación; de este modo contendrían un FNF incluido totalmente desde la app (de paso este apartado se usara para mas cosas, no solo para descargar el apk).": "Welcome! I hope you like this website. Let's just say that after a lot of effort and making this website a success, we managed to adapt it into an APK so you can download it officially without getting yourself some 9999 viruses. I hope this app makes it more comfortable for you to use it without internet access, or maybe even better things, like some exclusive update you could use. The Test Song Chart Editor GCD might be adapted so you can use it from the same app; that way it would include a full FNF right inside the app (by the way, this section will be used for more things, not just for downloading the APK).",
-"Descargar Chart Editor GCD": "Download Chart Editor GCD",
-"Descargar Chart Editor GCD para Android": "Download Chart Editor GCD for Android",
+"Bienvenido, espero esta pagina web te guste. Digamos que tras mucho esfuerzo y hacer que esta pagina web sea un éxito, logramos adaptarlo a un apk para que puedan descargarlo de forma oficial sin que te metas unos 9999 virus. Espero te sirva esta app de un modo en que les sea mas cómodo usarlo sin acceso a internet o cosas mejores, de pronto y alguna actualización exclusiva que puedan usar. Posiblemente se adapte el Test Song Slice GCD para que puedan usarlo desde la misma aplicación; de este modo contendrían un FNF incluido totalmente desde la app (de paso este apartado se usara para mas cosas, no solo para descargar el apk).": "Welcome! I hope you like this website. Let's just say that after a lot of effort and making this website a success, we managed to adapt it into an APK so you can download it officially without getting yourself some 9999 viruses. I hope this app makes it more comfortable for you to use it without internet access, or maybe even better things, like some exclusive update you could use. The Test Song Slice GCD might be adapted so you can use it from the same app; that way it would include a full FNF right inside the app (by the way, this section will be used for more things, not just for downloading the APK).",
+"Descargar Slice GCD": "Download Slice GCD",
+"Descargar Slice GCD para Android": "Download Slice GCD for Android",
 "APK oficial": "Official APK",
 "Archivo oficial, sin virus": "Official file, virus-free",
 "Más descargas muy pronto": "More downloads coming soon",
@@ -1418,7 +1418,7 @@ Object.assign(window.I18N_EN, {
 "Creador de sonidos y música de fondo que contiene la página también sabe hacer remakes": "Creator of the sounds and background music on this page; he also makes remakes",
 /* pg12: descarga .ipa demo */
 "Descargar .ipa": "Download .ipa",
-"Descargar Chart Editor GCD para iOS (.ipa)": "Download Chart Editor GCD for iOS (.ipa)",
+"Descargar Slice GCD para iOS (.ipa)": "Download Slice GCD for iOS (.ipa)",
 "Sigue siendo una demo y puede tener demasiados errores. Se instala con Sideloadly.": "It's still a demo and may have lots of bugs. Install it with Sideloadly.",
 "El .ipa todavía no está disponible. ¡Vuelve pronto!": "The .ipa is not available yet. Come back soon!",
 /* pg14: FNF Preview #4 */
@@ -1480,7 +1480,7 @@ Object.assign(window.I18N_EN, {
 
 /* pg36: descarga Setup Windows (.exe) */
 Object.assign(window.I18N_EN, {
-"Chart Editor GCD Setup (.exe) Windows": "Chart Editor GCD Setup (.exe) Windows",
+"Slice GCD Setup (.exe) Windows": "Slice GCD Setup (.exe) Windows",
 "Si SmartScreen avisa: Más información > Ejecutar de todas formas": "If SmartScreen warns you: More info > Run anyway",
 "El instalador todavía no está publicado. ¡Vuelve pronto!": "The installer is not published yet. Come back soon!"
 });

@@ -1,0 +1,133 @@
+/* V0.9.0 B2 · Slice GCD · Style Editor — Stage Editor (solo estilo; sin funciones nuevas)
+   Neón azul por defecto, animaciones de entrada y detalles. Solo CSS liviano (transform / opacity).
+   Si el usuario personaliza el tema del Stage Editor (.gcd-et-on), el fondo/paleta personalizados mandan.
+   Nota: el stage y su cuadrícula se dibujan en un <canvas> (JS); aquí se les superpone una capa de brillo
+   con pointer-events:none, así que no estorba el arrastre ni la edición. */
+
+/* ---------- Paleta neón azul (solo oscuro y sin tema personalizado) ---------- */
+html:not([data-theme="light"]) .stage-editor:not(.gcd-et-on) {
+  --stg-accent: #2ea0ff; --stg-accent2: #62e4ff;
+  --stg-glow: rgba(46, 160, 255, .55); --stg-border: rgba(70, 170, 255, .45);
+  --stg-panel: #061233; --stg-panel2: #0a1d4d; --stg-bg3: #0b2a66;
+  --ss-glow2: rgba(46, 160, 255, .28);
+}
+:root { --ss-ease: cubic-bezier(.2, .85, .3, 1.15); }
+.stage-editor { --ss-glow2: color-mix(in srgb, var(--stg-accent) 30%, transparent); }
+
+/* ---------- Capa de brillo sobre el área del stage ---------- */
+.stg-area::before, .stg-area::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+#stg-ventanas { z-index: 2; }
+/* borde neón sutil del área + (por defecto) resplandor azul que respira; screen = solo ilumina, no tapa */
+html:not([data-theme="light"]) .stg-area::before {
+  box-shadow: inset 0 0 0 1px var(--stg-border), inset 0 0 34px -10px var(--stg-glow);
+}
+html:not([data-theme="light"]) .stage-editor:not(.gcd-et-on):not(.stg-probando) .stg-area::before {
+  background:
+    radial-gradient(70% 55% at 50% -12%, rgba(46, 160, 255, .22), transparent 70%),
+    radial-gradient(55% 45% at 0% 105%, rgba(0, 208, 255, .16), transparent 70%),
+    radial-gradient(55% 45% at 100% 105%, rgba(60, 110, 255, .18), transparent 70%);
+  mix-blend-mode: screen; animation: ssRespira 7s ease-in-out infinite;
+}
+/* partículas suaves que suben despacio (más altas que el área: se desplazan en bucle sin salto) */
+html:not([data-theme="light"]) .stage-editor:not(.gcd-et-on):not(.stg-probando) .stg-area::after {
+  bottom: auto; height: calc(100% + 360px); overflow: hidden;
+  background-image:
+    radial-gradient(circle, rgba(190, 235, 255, .7) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(60, 170, 255, .9) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle, rgba(0, 224, 255, .8) 0 1px, transparent 2px);
+  background-size: 360px 360px, 270px 270px, 450px 450px;
+  background-position: 40px 70px, 190px 200px, 300px 20px;
+  mix-blend-mode: screen; opacity: .4; will-change: transform; animation: ssSuben 48s linear infinite;
+}
+.stg-area { overflow: hidden; }
+@keyframes ssRespira { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes ssSuben { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -360px, 0); } }
+
+/* ---------- Barras superior e inferior con línea de luz ---------- */
+html:not([data-theme="light"]) .stg-menubar { position: relative; box-shadow: 0 2px 18px -4px var(--stg-glow); border-bottom-color: var(--stg-border); }
+html:not([data-theme="light"]) .stg-bottombar { position: relative; box-shadow: 0 -2px 18px -4px var(--stg-glow); border-top-color: var(--stg-border); }
+html:not([data-theme="light"]) .stg-menubar::after, html:not([data-theme="light"]) .stg-bottombar::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 1px; pointer-events: none; opacity: .9;
+  background: linear-gradient(90deg, transparent 0%, var(--stg-accent) 22%, var(--stg-accent2) 50%, var(--stg-accent) 78%, transparent 100%);
+  background-size: 200% 100%; animation: ssLinea 8s linear infinite;
+}
+html:not([data-theme="light"]) .stg-menubar::after { bottom: 0; }
+html:not([data-theme="light"]) .stg-bottombar::before { top: 0; animation-direction: reverse; }
+@keyframes ssLinea { from { background-position: 0 0; } to { background-position: -200% 0; } }
+.stg-menu-btn { transition: background .15s, box-shadow .18s, color .15s; }
+.stg-menu-btn:hover:not(:disabled), .stg-menu.open .stg-menu-btn { box-shadow: 0 0 14px var(--stg-glow), inset 0 0 8px var(--ss-glow2); }
+.stg-nombre { text-shadow: 0 0 10px var(--ss-glow2); }
+.stg-bottombar #stg-zoom, .stg-bottombar .stg-zoom { color: var(--stg-accent2); text-shadow: 0 0 10px var(--stg-glow); font-weight: 700; }
+.stg-bottombar #stg-modo-txt, .stg-bottombar #stg-step-txt, .stg-bottombar #stg-angle-txt { transition: color .15s, text-shadow .15s; }
+.stg-bottombar #stg-modo-txt:hover, .stg-bottombar #stg-step-txt:hover, .stg-bottombar #stg-angle-txt:hover { color: var(--stg-accent2); text-shadow: 0 0 8px var(--stg-glow); }
+.stg-sep { box-shadow: 0 0 6px var(--ss-glow2); }
+
+/* ▶ Probar Stage: brillo que pulsa (opacity) y glow en hover */
+.stg-probar { position: relative; color: var(--stg-accent2); text-shadow: 0 0 8px var(--stg-glow); transition: box-shadow .18s, color .15s, background .15s, scale .15s; }
+.stg-probar::after { content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; box-shadow: 0 0 14px var(--stg-glow), inset 0 0 10px var(--ss-glow2); opacity: .4; animation: ssPulso 2.6s ease-in-out infinite; }
+.stg-probar:hover:not(:disabled) { color: #fff; box-shadow: 0 0 22px var(--stg-glow), inset 0 0 12px var(--stg-glow); scale: 1.04; }
+.stg-probar:active { scale: .97; }
+.stg-probar.on::after { animation: none; opacity: 0; }
+@keyframes ssPulso { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+/* ---------- Menús, ventanas, modales ---------- */
+.stg-drop { border-color: var(--stg-border); box-shadow: 0 12px 30px rgba(0, 20, 60, .5), 0 0 20px var(--stg-glow); }
+.stg-drop button { transition: background .12s, box-shadow .15s, translate .15s; }
+.stg-drop button:hover:not(:disabled) { box-shadow: inset 0 0 14px var(--ss-glow2), 0 0 10px var(--ss-glow2); translate: 2px 0; }
+.stg-win { border-color: var(--stg-border); box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 20px var(--stg-glow); }
+.stg-win-head { box-shadow: inset 0 -1px 0 var(--stg-border); text-shadow: 0 0 8px var(--ss-glow2); }
+.stg-x { transition: color .15s, text-shadow .15s, rotate .2s; }
+.stg-x:hover { color: var(--stg-accent2); text-shadow: 0 0 10px var(--stg-glow); rotate: 90deg; }
+.stg-modal-box { border-color: var(--stg-border); box-shadow: 0 18px 50px rgba(0, 0, 0, .6), 0 0 26px var(--stg-glow); }
+.stg-op, .stg-fila { transition: box-shadow .18s, transform .18s, border-color .18s; }
+.stg-op:hover, .stg-fila:hover { border-color: var(--stg-accent2); }
+
+/* ---------- Animaciones de entrada (150–300 ms) ---------- */
+.stage-editor:not(.hidden) { animation: ssFade .28s ease-out; }
+.stg-menu.open .stg-drop { transform-origin: 0 0; animation: ssDesplega .17s ease-out backwards; }
+.stg-menu.open .stg-drop > * { animation: ssItem .2s ease-out backwards; }
+.stg-menu.open .stg-drop > :nth-child(2) { animation-delay: 20ms; }
+.stg-menu.open .stg-drop > :nth-child(3) { animation-delay: 40ms; }
+.stg-menu.open .stg-drop > :nth-child(4) { animation-delay: 60ms; }
+.stg-menu.open .stg-drop > :nth-child(5) { animation-delay: 80ms; }
+.stg-menu.open .stg-drop > :nth-child(n+6) { animation-delay: 100ms; }
+.stg-win.open { transform-origin: 50% 0; animation: ssVentana .24s var(--ss-ease) backwards, ssDestello .5s ease-out; }
+.stg-win.open .stg-win-head .stg-x { animation: ssFade .3s ease-out .1s backwards; }
+.stg-modal.active { animation: ssFade .18s ease-out; }
+.stg-modal.active .stg-modal-box { animation: ssVentana .26s var(--ss-ease) backwards; }
+.stg-modal.active .stg-op, .stg-modal.active .stg-fila { animation: ssItem .26s ease-out backwards; }
+.stg-modal.active .stg-opciones > :nth-child(2), .stg-modal.active .stg-lista > :nth-child(2) { animation-delay: 50ms; }
+.stg-modal.active .stg-opciones > :nth-child(3), .stg-modal.active .stg-lista > :nth-child(3) { animation-delay: 100ms; }
+.stg-modal.active .stg-lista > :nth-child(n+4) { animation-delay: 140ms; }
+/* Diálogos y panel de tema mientras el Stage Editor está abierto */
+body.stage-editor-abierto .gcd-dlg-fondo, body.stage-editor-abierto .gcd-pl-modal:not([hidden]) { animation: ssFade .16s ease-out; }
+body.stage-editor-abierto .gcd-dlg-fondo .gcd-dlg, body.stage-editor-abierto .gcd-pl-modal:not([hidden]) .gcd-pl-caja { animation: ssVentana .24s var(--ss-ease) backwards; }
+/* Proyectos Stage Editor (pestaña/apartado del menú principal) */
+#panel-stage.active { animation: ssFade .24s ease-out; }
+#panel-stage.active .stage-panel-header { animation: ssSube .26s ease-out backwards; }
+#panel-stage.active .stage-proj { animation: ssPop .26s var(--ss-ease) backwards; }
+#panel-stage.active .stage-proj:nth-child(2) { animation-delay: 40ms; }
+#panel-stage.active .stage-proj:nth-child(3) { animation-delay: 80ms; }
+#panel-stage.active .stage-proj:nth-child(4) { animation-delay: 120ms; }
+#panel-stage.active .stage-proj:nth-child(n+5) { animation-delay: 150ms; }
+body.stage-editor-mode .sidebar-tabs .tab-btn-stage.active { animation: ssPop .24s var(--ss-ease); box-shadow: 0 0 16px rgba(46, 160, 255, .6); }
+
+@keyframes ssFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ssVentana { from { opacity: 0; scale: .92; translate: 0 8px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes ssDestello { 0% { filter: drop-shadow(0 0 14px var(--stg-accent2)); } 100% { filter: drop-shadow(0 0 0 transparent); } }
+@keyframes ssDesplega { from { opacity: 0; scale: 1 .9; translate: 0 -6px; } to { opacity: 1; scale: 1 1; translate: 0 0; } }
+@keyframes ssItem { from { opacity: 0; translate: -8px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes ssSube { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes ssPop { from { opacity: 0; scale: .94; translate: 0 8px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-editor:not(.hidden), .stg-menu.open .stg-drop, .stg-menu.open .stg-drop > *, .stg-win.open, .stg-win.open .stg-win-head .stg-x,
+  .stg-modal.active, .stg-modal.active .stg-modal-box, .stg-modal.active .stg-op, .stg-modal.active .stg-fila,
+  body.stage-editor-abierto .gcd-dlg-fondo, body.stage-editor-abierto .gcd-dlg-fondo .gcd-dlg,
+  body.stage-editor-abierto .gcd-pl-modal:not([hidden]), body.stage-editor-abierto .gcd-pl-modal:not([hidden]) .gcd-pl-caja,
+  #panel-stage.active, #panel-stage.active .stage-panel-header, #panel-stage.active .stage-proj,
+  body.stage-editor-mode .sidebar-tabs .tab-btn-stage.active,
+  .stg-area::before, .stg-area::after, .stg-menubar::after, .stg-bottombar::before, .stg-probar::after { animation: none !important; }
+  .stg-area::before { opacity: .8; }
+  .stg-x:hover, .stg-probar:hover:not(:disabled), .stg-drop button:hover:not(:disabled) { rotate: none; scale: 1; translate: 0 0; }
+}

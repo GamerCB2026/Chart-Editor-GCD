@@ -11,8 +11,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261031">
     <link rel="canonical" href="https://gamercb2026.github.io/Chart-Editor-GCD/">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="FNF Chart Editor GCD">
-    <meta property="og:title" content="FNF Chart Editor GCD - V0.8.4 BugFix">
+    <meta property="og:site_name" content="Slice GCD">
+    <meta property="og:title" content="Slice GCD - V0.9.0 B2">
     <meta property="og:description" content="Herramienta web para crear y editar charts de Friday Night Funkin V-Slice.">
     <meta property="og:url" content="https://gamercb2026.github.io/Chart-Editor-GCD/">
     <meta property="og:image" content="https://gamercb2026.github.io/Chart-Editor-GCD/PRM/ImagenPRM1.png">
@@ -20,15 +20,15 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:type" content="image/png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="FNF Chart Editor GCD - V0.8.4 BugFix">
+    <meta name="twitter:title" content="Slice GCD - V0.9.0 B2">
     <meta name="twitter:description" content="Herramienta web para crear y editar charts de Friday Night Funkin V-Slice.">
     <meta name="twitter:image" content="https://gamercb2026.github.io/Chart-Editor-GCD/PRM/ImagenPRM1.png">
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"FNF Chart Editor GCD","url":"https://gamercb2026.github.io/Chart-Editor-GCD/","image":"https://gamercb2026.github.io/Chart-Editor-GCD/PRM/ImagenPRM1.png","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Slice GCD","url":"https://gamercb2026.github.io/Chart-Editor-GCD/","image":"https://gamercb2026.github.io/Chart-Editor-GCD/PRM/ImagenPRM1.png","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>FNF Chart Editor GCD - V0.8.4 BugFix</title>
-    <meta name="description" content="FNF Chart Editor GCD es una herramienta web para crear y editar charts de Friday Night Funkin V-Slice.">
+    <title>Slice GCD - V0.9.0 B2</title>
+    <meta name="description" content="Slice GCD es una herramienta web para crear y editar charts de Friday Night Funkin V-Slice.">
     <meta name="google-site-verification" content="HoPFeGB2vyj6WGcWtANG3RN5dgnxbF1lW8QlIJo7qxg" />
     
     <!-- LIBRERÍA DE ICONOS: FontAwesome -->
@@ -53,7 +53,7 @@
     <link rel="stylesheet" href="css/ModalesGCD.css?v=083g">
     <link rel="stylesheet" href="css/AnimationEditor.css?v=083v">
     <link rel="stylesheet" href="css/CameraEditor.css?v=083pg25">
-    <link rel="stylesheet" href="css/ShaderEditor.css?v=083cee">
+    <link rel="stylesheet" href="css/ShaderEditor.css?v=090sx15">
     <link rel="stylesheet" href="css/Idiomas.css?v=083cee">
     <link rel="stylesheet" href="css/Descargas.css?v=084pg38">
     <link rel="stylesheet" href="css/InterfaceGCD.css?v=084pg35">
@@ -64,9 +64,14 @@
     <link rel="stylesheet" href="css/Pg27.css?v=084pg35">
     <link rel="stylesheet" href="css/Pg30.css?v=084pg35">
     <link rel="stylesheet" href="css/Pg31.css?v=084pg35">
+    <link rel="stylesheet" href="css/StyleChart.css?v=090sc2">
+    <link rel="stylesheet" href="css/StyleStage.css?v=090ss1">
+    <link rel="stylesheet" href="css/StyleCharacter.css?v=090sa1">
+    <link rel="stylesheet" href="css/StyleCamera.css?v=090sg1">
+    <link rel="stylesheet" href="css/StyleShader.css?v=090sh1">
 </head>
 <body class="portrait-allowed gcd-left-hidden">
-    <div class="beta-badge">V0.8.4 <span class="beta-badge-name">BugFix</span></div>
+    <div class="beta-badge">V0.9.0 B2 <span class="beta-badge-name">Shader Editor X Style Editor</span></div>
 
     <input type="file" id="import-fnfc-input" accept=".fnfc" style="display: none;" onchange="procesarArchivoFNFC(this)">
     <input type="file" id="import-codename-input" accept=".json" style="display: none;" onchange="procesarArchivoCodename(this)">
@@ -163,7 +168,7 @@
                 <i class="fa-solid fa-video menu-icon-fa"></i> Proyectos Camera Editor
             </button>
             <button class="tab-btn tab-btn-shd" id="tab-shd" type="button" onclick="switchTab('shd')">
-                <i class="fa-solid fa-lock menu-icon-fa"></i> Proyectos Shader Editor
+                <i class="fa-solid fa-wand-magic-sparkles menu-icon-fa"></i> Proyectos Shader Editor
             </button>
             <button class="tab-btn" id="tab-ajustes" onclick="switchTab('ajustes')">
                 <img src="Icons/Config.png" class="menu-icon icon-config" alt=""> Ajustes App
@@ -240,18 +245,18 @@
             <div class="shd-fx" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <div class="panel-header shd-panel-header">
                 <div>
-                    <span class="shd-kicker"><i class="fa-solid fa-fire"></i> Exclusivo · V0.9.0 Beta 2</span>
-                    <h1 class="panel-title"><i class="fa-solid fa-lock shd-title-lock" aria-hidden="true"></i> Proyectos Shader Editor</h1>
+                    <span class="shd-kicker"><i class="fa-solid fa-wand-magic-sparkles"></i> Shader Editor X Style Editor · V0.9.0 B2</span>
+                    <h1 class="panel-title">Proyectos Shader Editor</h1>
                     <p class="panel-subtitle">Shaders para tus stages de FNF V-Slice · genera tu .hxc o .frag</p>
                 </div>
             </div>
-            <div class="shd-hero">
-                <div class="shd-ring shd-ring-img"><img src="Icons/Shader Editor/EsperarShader.png" alt="" draggable="false"></div>
-                <h2 class="shd-soon" data-t="PRÓXIMAMENTE">PRÓXIMAMENTE</h2>
-                <p class="shd-desc">Estimado espectador, como a mí cuando ella me dejó, espero que este proyecto les encante a cada uno de ustedes. Por favor, les pido más espera hasta la actualización V0.9.0 Beta 2: esta próxima update les traerá el Shader Editor para sus stages de FNF V-Slice. Intentaré mirar cómo crearlo para que les pueda generar su .hxc o .frag de su shader para sus mods. Así que me voy, así como cuando ella se fue de mi vida, mi estimado espectador.</p>
-                <div class="shd-tags"><span>.frag</span><span>.hxc</span><span>FlxRuntimeShader</span><span>V-Slice</span></div>
-                <button type="button" class="shd-new" aria-disabled="true" onclick="shdProximamente()"><i class="fa-solid fa-lock"></i> Nuevo Shader <small>llega en V0.9.0 Beta 2</small></button>
+            <div class="folder-grid shd-folder-grid" id="lista-shd-grid">
+                <div class="folder-card new-project new-shd" role="button" tabindex="0" onclick="shdNuevo()">
+                    <img class="folder-icon new-project-icon" src="Icons/Chart Editor/Carpeta.png" alt="">
+                    <h3>Nuevo Shader</h3>
+                </div>
             </div>
+            <p class="shd-empty-hint"><i class="fa-regular fa-lightbulb"></i> Pulsa <strong>Nuevo Shader</strong>: agrega el .json de tu stage, sus imágenes y (opcional) los personajes con sus sprites. Lo que archives aparece aquí.</p>
         </div>
 
         <div id="panel-ajustes" class="content-panel">
@@ -303,7 +308,7 @@
                 <div class="setting-item gcd-apk-only" id="gcd-apk-testsong" hidden>
                     <div class="setting-info">
                         <div class="setting-name">Test Song</div>
-                        <div class="setting-desc">FNF Test Song Chart Editor GCD incluido en la app (solo APK).</div>
+                        <div class="setting-desc">FNF Test Song Slice GCD incluido en la app (solo APK).</div>
                     </div>
                     <div class="theme-selector-row">
                         <div class="theme-select-card" role="button" tabindex="0" onclick="abrirTestSongAPK()"><i class="fa-solid fa-gamepad" style="color:#ff91f1"></i> Test Song</div>
@@ -504,7 +509,7 @@
                         <span class="credit-avatar" data-initial="D"><img src="Credits/Deyrox.png" alt="Dreyrox" loading="lazy" onerror="this.remove()"></span>
                         <span class="credit-info">
                             <span class="credit-name">Dreyrox</span>
-                            <span class="credit-role">Dibujante de la página Chart Editor GCD con algunos dibujos y cambios de página</span>
+                            <span class="credit-role">Dibujante de la página Slice GCD con algunos dibujos y cambios de página</span>
                         </span>
                         <i class="fa-solid fa-arrow-up-right-from-square credit-link-icon" aria-hidden="true"></i>
                     </a>
@@ -548,25 +553,25 @@
                 </div>
             </div>
             <div class="dl-intro">
-                <p class="dl-texto">Bienvenido, espero esta pagina web te guste. Digamos que tras mucho esfuerzo y hacer que esta pagina web sea un éxito, logramos adaptarlo a un apk para que puedan descargarlo de forma oficial sin que te metas unos 9999 virus. Espero te sirva esta app de un modo en que les sea mas cómodo usarlo sin acceso a internet o cosas mejores, de pronto y alguna actualización exclusiva que puedan usar. Posiblemente se adapte el Test Song Chart Editor GCD para que puedan usarlo desde la misma aplicación; de este modo contendrían un FNF incluido totalmente desde la app (de paso este apartado se usara para mas cosas, no solo para descargar el apk).</p>
+                <p class="dl-texto">Bienvenido, espero esta pagina web te guste. Digamos que tras mucho esfuerzo y hacer que esta pagina web sea un éxito, logramos adaptarlo a un apk para que puedan descargarlo de forma oficial sin que te metas unos 9999 virus. Espero te sirva esta app de un modo en que les sea mas cómodo usarlo sin acceso a internet o cosas mejores, de pronto y alguna actualización exclusiva que puedan usar. Posiblemente se adapte el Test Song Slice GCD para que puedan usarlo desde la misma aplicación; de este modo contendrían un FNF incluido totalmente desde la app (de paso este apartado se usara para mas cosas, no solo para descargar el apk).</p>
             </div>
             <!-- Para agregar más descargas: copia un bloque .dl-card dentro de .dl-grid -->
             <div class="dl-grid" id="dl-grid">
                 <div class="dl-card dl-card-apk">
                     <div class="dl-card-tags"><span class="dl-tag"><i class="fa-brands fa-android"></i> Android</span><span class="dl-tag">APK oficial</span></div>
-                    <a class="dl-btn" id="dl-btn-apk" href="https://github.com/GamerCB2026/Chart-Editor-GCD/releases/download/v0.8.4-bugfix/ChartEditorGCD-v0.8.4-bugfix.apk" download="ChartEditorGCD-v0.8.4-bugfix.apk" title="Descargar Chart Editor GCD para Android">
+                    <a class="dl-btn" id="dl-btn-apk" href="https://github.com/GamerCB2026/Chart-Editor-GCD/releases/download/v0.8.4-bugfix/ChartEditorGCD-v0.8.4-bugfix.apk" download="ChartEditorGCD-v0.8.4-bugfix.apk" title="Descargar Slice GCD para Android">
                         <span class="dl-btn-shine" aria-hidden="true"></span>
-                        <span class="dl-btn-label">Descargar Chart Editor GCD</span>
-                        <img class="dl-btn-logo" src="icon-192.png" alt="Chart Editor GCD" draggable="false">
+                        <span class="dl-btn-label">Descargar Slice GCD</span>
+                        <img class="dl-btn-logo" src="icon-192.png" alt="Slice GCD" draggable="false">
                     </a>
                     <p class="dl-card-nota"><i class="fa-solid fa-circle-check"></i> Archivo oficial, sin virus</p>
                 </div>
                 <!-- Windows Setup (.exe) — solo en la web; se oculta dentro del APK y del exe Electron -->
                 <div class="dl-card dl-card-exe" id="dl-card-exe">
                     <div class="dl-card-tags"><span class="dl-tag"><i class="fa-brands fa-windows"></i> Windows</span><span class="dl-tag">~176 MB</span></div>
-                    <a class="dl-btn dl-btn-exe" id="dl-btn-exe" href="https://github.com/GamerCB2026/Chart-Editor-GCD/releases/download/v0.8.4-bugfix/ChartEditorGCD-V0.8.4-Setup.exe" download="ChartEditorGCD-V0.8.4-Setup.exe" title="Chart Editor GCD Setup (.exe) Windows">
+                    <a class="dl-btn dl-btn-exe" id="dl-btn-exe" href="https://github.com/GamerCB2026/Chart-Editor-GCD/releases/download/v0.8.4-bugfix/ChartEditorGCD-V0.8.4-Setup.exe" download="ChartEditorGCD-V0.8.4-Setup.exe" title="Slice GCD Setup (.exe) Windows">
                         <span class="dl-btn-shine" aria-hidden="true"></span>
-                        <span class="dl-btn-label">Chart Editor GCD Setup (.exe) Windows</span>
+                        <span class="dl-btn-label">Slice GCD Setup (.exe) Windows</span>
                         <span class="dl-btn-logo dl-btn-logo-win" aria-hidden="true"><i class="fa-brands fa-windows"></i></span>
                     </a>
                     <p class="dl-card-nota dl-card-nota-exe"><i class="fa-solid fa-circle-info"></i> Si SmartScreen avisa: Más información &gt; Ejecutar de todas formas</p>
@@ -574,50 +579,16 @@
                 <!-- iOS (.ipa) — solo en la web; se oculta dentro del APK / app iOS (html.gcd-apk) -->
                 <div class="dl-card dl-card-ipa" id="dl-card-ipa">
                     <div class="dl-card-tags"><span class="dl-tag"><i class="fa-brands fa-apple"></i> iOS</span><span class="dl-tag dl-tag-demo">DEMO</span></div>
-                    <a class="dl-btn dl-btn-ipa" id="dl-btn-ipa" href="https://github.com/GamerCB2026/Chart-Editor-GCD/releases/download/Updates/ChartEditorGCD-V0.8.3-B1.ipa" download="ChartEditorGCD-V0.8.3-B1.ipa" title="Descargar Chart Editor GCD para iOS (.ipa)">
+                    <a class="dl-btn dl-btn-ipa" id="dl-btn-ipa" href="https://github.com/GamerCB2026/Chart-Editor-GCD/releases/download/Updates/ChartEditorGCD-V0.8.3-B1.ipa" download="ChartEditorGCD-V0.8.3-B1.ipa" title="Descargar Slice GCD para iOS (.ipa)">
                         <span class="dl-btn-shine" aria-hidden="true"></span>
                         <span class="dl-btn-label">Descargar .ipa</span>
-                        <img class="dl-btn-logo" src="icon-192.png" alt="Chart Editor GCD" draggable="false">
+                        <img class="dl-btn-logo" src="icon-192.png" alt="Slice GCD" draggable="false">
                     </a>
                     <p class="dl-card-nota dl-card-nota-demo"><i class="fa-solid fa-triangle-exclamation"></i> Sigue siendo una demo y puede tener demasiados errores. Se instala con Sideloadly.</p>
                 </div>
             </div>
             <p class="dl-proximamente"><i class="fa-regular fa-clock"></i> Más descargas muy pronto</p>
         </div>
-        <!-- Cuenta regresiva · nueva update · 24 dic 2026 00:00 hora Colombia -->
-        <div id="gcd-cuenta" role="timer" aria-live="off" style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;padding:10px 18px 9px;border-radius:14px;border:1px solid rgba(255,91,132,.55);background:rgba(14,10,22,.82);box-shadow:0 0 22px rgba(255,91,132,.35),0 8px 24px rgba(0,0,0,.45);color:#fff;font-family:inherit;max-width:calc(100vw - 24px);backdrop-filter:blur(4px)">
-            <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#ff8fb0;margin-bottom:6px">✦ Nueva update · faltan ✦</div>
-            <div style="display:flex;gap:8px;justify-content:center">
-                <div style="min-width:52px;padding:5px 6px;border-radius:9px;background:rgba(255,91,132,.12);border:1px solid rgba(255,91,132,.3)"><b data-cd="d" style="display:block;font-size:22px;line-height:1.1;color:#ffdf00;text-shadow:0 0 10px rgba(255,223,0,.45)">--</b><small style="font-size:10px;color:#cfc9dd">días</small></div>
-                <div style="min-width:52px;padding:5px 6px;border-radius:9px;background:rgba(255,91,132,.12);border:1px solid rgba(255,91,132,.3)"><b data-cd="h" style="display:block;font-size:22px;line-height:1.1;color:#ffdf00;text-shadow:0 0 10px rgba(255,223,0,.45)">--</b><small style="font-size:10px;color:#cfc9dd">horas</small></div>
-                <div style="min-width:52px;padding:5px 6px;border-radius:9px;background:rgba(255,91,132,.12);border:1px solid rgba(255,91,132,.3)"><b data-cd="m" style="display:block;font-size:22px;line-height:1.1;color:#ffdf00;text-shadow:0 0 10px rgba(255,223,0,.45)">--</b><small style="font-size:10px;color:#cfc9dd">min</small></div>
-                <div style="min-width:52px;padding:5px 6px;border-radius:9px;background:rgba(255,91,132,.12);border:1px solid rgba(255,91,132,.3)"><b data-cd="s" style="display:block;font-size:22px;line-height:1.1;color:#ffdf00;text-shadow:0 0 10px rgba(255,223,0,.45)">--</b><small style="font-size:10px;color:#cfc9dd">seg</small></div>
-            </div>
-            <div id="gcd-cuenta-local" style="margin-top:6px;font-size:11.5px;color:#d9d4e6"></div>
-        </div>
-        <script>
-        (function () {
-            var caja = document.getElementById('gcd-cuenta'); if (!caja) return;
-            var menu = document.getElementById('main-menu');
-            if (menu && getComputedStyle(menu).position === 'static') menu.style.position = 'relative';
-            var T = Date.parse('2026-12-24T05:00:00Z');
-            var loc = document.getElementById('gcd-cuenta-local'), tz = '';
-            try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-            try {
-                var f = new Date(T).toLocaleString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
-                loc.textContent = 'Sale el ' + f + (tz ? ' · ' + tz : '');
-            } catch (e) { loc.textContent = 'Sale el 24 de diciembre de 2026, 00:00 (hora Colombia)'; }
-            function p(n) { return (n < 10 ? '0' : '') + n; }
-            function tick() {
-                var r = Math.max(0, T - Date.now()), s = Math.floor(r / 1000);
-                var v = { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
-                for (var k in v) { var el = caja.querySelector('[data-cd="' + k + '"]'); if (el) el.textContent = k === 'd' ? String(v[k]) : p(v[k]); }
-                if (r > 0) setTimeout(tick, 1000 - (Date.now() % 1000));
-                else { var t = caja.querySelector('div'); if (t) t.textContent = '✦ Nueva update disponible ✦'; }
-            }
-            tick();
-        })();
-        </script>
     </div>
 
 
@@ -1484,7 +1455,7 @@
     <script src="js/NoteEvents.js?v=083pg20"></script>
     <script src="js/ImportarEventos.js?v=082n3"></script>
     <script src="js/astc.js?v=082n3"></script>
-    <script src="js/ImagenesASTC.js?v=083t32"></script>
+    <script src="js/ImagenesASTC.js?v=090sx5"></script>
     <script src="js/ModoLibre.js?v=083pg14"></script>
     <script src="js/PilaNotas.js?v=083pg22"></script>
     <script src="js/CharteoRapido.js?v=084pg35"></script>
@@ -1502,7 +1473,7 @@
     <script src="js/StageArchivar.js?v=083t42"></script>
     <script src="js/StageVertical.js?v=083o"></script>
     <script src="js/AnimationEditor.js?v=084pg35"></script>
-    <script src="js/AnimationImportar.js?v=083pg13"></script>
+    <script src="js/AnimationImportar.js?v=090sx5"></script>
     <script src="js/AnimationR3.js?v=084pg35"></script>
     <script src="js/AnimationR4.js?v=083t32"></script>
 <script src="js/AnimationR5.js?v=083z"></script>
@@ -1510,8 +1481,8 @@
 <script src="js/AnimationVertical.js?v=083z2"></script>
 <script src="js/CameraHScript.js?v=083cee"></script>
 <script src="js/CameraScripts.js?v=084pg35"></script>
-<script src="js/CameraEditor.js?v=084pg37"></script>
-<script src="js/ShaderEditor.js?v=083cee"></script>
+<script src="js/CameraEditor.js?v=090sx15"></script>
+<script src="js/ShaderEditor.js?v=090sx15"></script>
     <script src="js/menu.js?v=084pg42"></script>
     <script src="js/GCDUpdate.js?v=084pg35"></script>
 <script src="js/Tema.js?v=082r5b"></script>

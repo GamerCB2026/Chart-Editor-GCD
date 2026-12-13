@@ -744,7 +744,7 @@ function construirJsonVSliceGCD(datos, opciones = {}) {
             "previewStart": 0,
             "previewEnd": 0
         },
-        "generatedBy": "Chart Editor GCD",
+        "generatedBy": "Slice GCD",
         "timeFormat": "ms",
         // Preview #4 Timing: exporta toda la lista timeChanges si el chart la tiene
         "timeChanges": (function () {
@@ -790,7 +790,7 @@ function construirJsonVSliceGCD(datos, opciones = {}) {
         "scrollSpeed": scrollSpeedEntries,
         "events": vSliceEvents,
         "notes": vSliceNotes,
-        "generatedBy": "Chart Editor GCD"
+        "generatedBy": "Slice GCD"
     };
     return { metadataData, chartData, ordenadas };
 }

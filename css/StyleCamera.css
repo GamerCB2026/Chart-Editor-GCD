@@ -1,0 +1,140 @@
+/* V0.9.0 B2 · Slice GCD · Style Editor — Camera Editor · neón VERDE
+   Verde eléctrico con negros y verde profundo. Solo CSS liviano (transform / opacity). Sin :has().
+   Las capas decorativas llevan pointer-events:none: no estorban el arrastre de bloques ni del cabezal.
+   Tema claro (.ce-claro): se conservan sus colores y solo se animan las entradas. */
+
+:root { --sg-ease: cubic-bezier(.2, .85, .3, 1.15); }
+
+/* ---------- Paleta verde eléctrico + negro (solo oscuro) ---------- */
+.cam-editor:not(.ce-claro) {
+  --ce-bg1: #020805; --ce-bg2: #06130a; --ce-bg3: #0d2a18; --ce-panel: #071a0f; --ce-card: rgba(20, 84, 48, .42);
+  --ce-border: rgba(60, 255, 140, .34); --ce-text: #e9fff2; --ce-sub: #93d1ab;
+  --ce-accent: #22ff85; --ce-accent2: #b9ffd9; --ce-glow: rgba(34, 255, 133, .42); --ce-on: #12a057; --ce-tl: #030d07; --ce-row: #0a2014;
+}
+.cam-editor { --sg-glow2: color-mix(in srgb, var(--ce-accent) 26%, transparent); }
+
+/* ---------- Vista previa: borde neón, glow que respira y partículas (encima del canvas, sin clics) ---------- */
+.ce-preview { overflow: hidden; }
+.ce-preview::before, .ce-preview::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.cam-editor:not(.ce-claro) .ce-preview::before {
+  box-shadow: inset 0 0 0 1px var(--ce-border), inset 0 0 38px -10px var(--ce-glow);
+  background:
+    radial-gradient(70% 55% at 50% -12%, rgba(34, 255, 133, .20), transparent 70%),
+    radial-gradient(55% 45% at 0% 105%, rgba(10, 200, 100, .15), transparent 70%),
+    radial-gradient(55% 45% at 100% 105%, rgba(120, 255, 190, .13), transparent 70%);
+  mix-blend-mode: screen; animation: sgRespira 7s ease-in-out infinite;
+}
+.cam-editor:not(.ce-claro) .ce-preview::after {
+  bottom: auto; height: calc(100% + 360px);
+  background-image:
+    radial-gradient(circle, rgba(230, 255, 240, .8) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(34, 255, 133, .9) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle, rgba(120, 255, 190, .85) 0 1px, transparent 2px);
+  background-size: 360px 360px, 270px 270px, 450px 450px;
+  background-position: 40px 70px, 190px 200px, 300px 20px;
+  mix-blend-mode: screen; opacity: .4; will-change: transform; animation: sgSuben 48s linear infinite;
+}
+.cam-editor.ce-claro .ce-preview::before { box-shadow: inset 0 0 0 1px var(--ce-border); }
+@keyframes sgRespira { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes sgSuben { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -360px, 0); } }
+
+/* ---------- Barras con línea de luz ---------- */
+.cam-editor:not(.ce-claro) .ce-menubar { background-image: linear-gradient(90deg, #010503 0%, #0a2314 50%, #010503 100%); box-shadow: 0 2px 18px -4px var(--ce-glow); }
+.cam-editor:not(.ce-claro) .ce-transport { position: relative; background-image: linear-gradient(90deg, #010503 0%, #0a2314 50%, #010503 100%); box-shadow: 0 -2px 16px -6px var(--ce-glow); }
+.cam-editor:not(.ce-claro) .ce-menubar::after, .cam-editor:not(.ce-claro) .ce-transport::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 1px; pointer-events: none; opacity: .9;
+  background: linear-gradient(90deg, transparent 0%, var(--ce-accent) 22%, var(--ce-accent2) 50%, var(--ce-accent) 78%, transparent 100%);
+  background-size: 200% 100%; animation: sgLinea 8s linear infinite;
+}
+.cam-editor:not(.ce-claro) .ce-menubar::after { bottom: -1px; }
+.cam-editor:not(.ce-claro) .ce-transport::before { top: -1px; animation-direction: reverse; }
+@keyframes sgLinea { from { background-position: 0 0; } to { background-position: -200% 0; } }
+.ce-logo { text-shadow: 0 0 10px var(--ce-glow); }
+.ce-title { text-shadow: 0 0 8px var(--sg-glow2); }
+.ce-menu-btn { transition: background .15s, box-shadow .18s, text-shadow .18s, color .15s; }
+.ce-menu-btn:hover, .ce-menu.open .ce-menu-btn { box-shadow: 0 0 14px var(--ce-glow), inset 0 0 8px var(--sg-glow2); text-shadow: 0 0 8px var(--ce-glow); }
+.ce-drop { box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 20px var(--sg-glow2); }
+.ce-drop button { transition: background .12s, box-shadow .15s, translate .15s; }
+.ce-drop button:hover { box-shadow: inset 0 0 14px var(--sg-glow2), 0 0 10px var(--sg-glow2); translate: 2px 0; }
+
+/* ---------- Transporte, botones y regla ---------- */
+.ce-btn { transition: box-shadow .18s, border-color .15s, background .15s, scale .15s; }
+.ce-btn:hover { box-shadow: 0 0 14px var(--ce-glow), inset 0 0 8px var(--sg-glow2); }
+.ce-btn:active:not(:disabled) { scale: .96; }
+.ce-btn.pri:hover:not(:disabled) { box-shadow: 0 0 22px var(--ce-glow); scale: 1.03; }
+.ce-playbtn { position: relative; box-shadow: 0 0 12px var(--sg-glow2); }
+.ce-playbtn::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 20px var(--ce-glow), inset 0 0 10px rgba(255, 255, 255, .18); opacity: .3; animation: sgPulso 2.4s ease-in-out infinite; }
+.ce-transport .ce-btn.mini[data-c="add-cam"], .ce-transport .ce-btn.mini[data-c="add-zoom"] { box-shadow: 0 0 8px var(--sg-glow2); }
+.ce-transport .ce-btn.mini[data-c="add-cam"]:hover, .ce-transport .ce-btn.mini[data-c="add-zoom"]:hover { box-shadow: 0 0 18px var(--ce-glow), inset 0 0 8px var(--sg-glow2); border-color: var(--ce-accent2); }
+.ce-transport .ce-btn.on { box-shadow: 0 0 12px var(--ce-glow); }
+.ce-time { text-shadow: 0 0 10px var(--ce-glow); }
+/* regla / timeline: borde superior luminoso (el cabezal y los bloques se dibujan en el canvas) */
+.cam-editor:not(.ce-claro) .ce-tl { overflow: hidden; box-shadow: inset 0 1px 0 var(--ce-border), inset 0 14px 22px -16px var(--ce-glow); }
+.ce-tl::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0;
+  background: linear-gradient(90deg, transparent 0%, transparent 48%, var(--ce-glow) 50%, transparent 52%, transparent 100%);
+  animation: sgBarrido 1.1s ease-out .15s 1 both; }
+.ce-win { transition: box-shadow .2s; }
+.ce-win-h button { transition: background .15s, box-shadow .18s, scale .15s; }
+.ce-win-h button:hover { box-shadow: 0 0 10px var(--ce-glow); scale: 1.08; }
+.ce-f input, .ce-f select, .ce-sel { transition: box-shadow .18s, border-color .15s; }
+.ce-f input:focus, .ce-f select:focus, .ce-sel:focus { outline: none; border-color: var(--ce-accent2); box-shadow: 0 0 0 1px var(--ce-accent), 0 0 14px var(--ce-glow); }
+.ce-chars button { transition: box-shadow .15s, background .15s, scale .15s; }
+.ce-chars button:hover { box-shadow: 0 0 10px var(--sg-glow2); }
+.ce-chars button.on { box-shadow: 0 0 14px var(--ce-glow); }
+.ce-sec { transition: box-shadow .2s, border-color .2s; }
+.ce-modal { box-shadow: 0 18px 50px rgba(0, 0, 0, .6), 0 0 26px var(--sg-glow2); }
+.ce-toast { box-shadow: 0 0 22px var(--ce-glow), 0 8px 22px rgba(0, 0, 0, .5); }
+
+/* ---------- Animaciones de entrada (150–300 ms) ---------- */
+.cam-editor:not([hidden]) { animation: sgFade .28s ease-out; }
+.cam-editor:not([hidden]) .ce-menubar { animation: sgBaja .26s ease-out backwards; }
+.cam-editor:not([hidden]) .ce-preview { animation: sgPreview .3s var(--sg-ease) .05s backwards; }
+.cam-editor:not([hidden]) .ce-transport { animation: sgSube .26s ease-out .12s backwards; }
+.cam-editor:not([hidden]) .ce-tl { animation: sgSube .3s ease-out .18s backwards; }
+.cam-editor:not([hidden]) .ce-transport > * { animation: sgItem .24s ease-out backwards; }
+.cam-editor:not([hidden]) .ce-transport > :nth-child(2) { animation-delay: .2s; }
+.cam-editor:not([hidden]) .ce-transport > :nth-child(3) { animation-delay: .24s; }
+.cam-editor:not([hidden]) .ce-transport > :nth-child(4) { animation-delay: .28s; }
+.cam-editor:not([hidden]) .ce-transport > :nth-child(n+5) { animation-delay: .32s; }
+.ce-menu.open .ce-drop { transform-origin: 0 0; animation: sgDesplega .17s ease-out backwards; }
+.ce-menu.open .ce-drop > * { animation: sgItem .2s ease-out backwards; }
+.ce-menu.open .ce-drop > :nth-child(2) { animation-delay: 20ms; }
+.ce-menu.open .ce-drop > :nth-child(3) { animation-delay: 40ms; }
+.ce-menu.open .ce-drop > :nth-child(4) { animation-delay: 60ms; }
+.ce-menu.open .ce-drop > :nth-child(5) { animation-delay: 80ms; }
+.ce-menu.open .ce-drop > :nth-child(n+6) { animation-delay: 100ms; }
+/* Ventanas: se re-anexan al enfocarlas, así que solo hacen un destello de luz (sin mover ni escalar) */
+.ce-win { animation: sgDestello .45s ease-out; }
+.ce-modal-bg { animation: sgFade .18s ease-out; }
+.ce-modal-bg .ce-modal { animation: sgVentana .26s var(--sg-ease) backwards; }
+.ce-modal-bg .ce-sec { animation: sgSube .26s ease-out backwards; }
+.ce-modal-bg .ce-sec:nth-child(2) { animation-delay: 50ms; }
+.ce-modal-bg .ce-sec:nth-child(3) { animation-delay: 90ms; }
+.ce-modal-bg .ce-sec:nth-child(4) { animation-delay: 130ms; }
+.ce-modal-bg .ce-sec:nth-child(n+5) { animation-delay: 160ms; }
+.ce-toast { animation: sgToastIn .24s var(--sg-ease) backwards, sgToastOut .25s ease-in 2.3s forwards; }
+body.ce-abierto .gcd-dlg-fondo, body.ce-abierto .gcd-pl-modal:not([hidden]) { animation: sgFade .16s ease-out; }
+body.ce-abierto .gcd-dlg-fondo .gcd-dlg, body.ce-abierto .gcd-pl-modal:not([hidden]) .gcd-pl-caja { animation: sgVentana .24s var(--sg-ease) backwards; }
+
+@keyframes sgFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sgBaja { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes sgSube { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+@keyframes sgPreview { from { opacity: 0; scale: .985; } to { opacity: 1; scale: 1; } }
+@keyframes sgItem { from { opacity: 0; translate: -8px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes sgVentana { from { opacity: 0; scale: .92; translate: 0 8px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes sgDesplega { from { opacity: 0; scale: 1 .9; translate: 0 -6px; } to { opacity: 1; scale: 1 1; translate: 0 0; } }
+@keyframes sgDestello { 0% { filter: drop-shadow(0 0 14px var(--ce-accent)); } 100% { filter: drop-shadow(0 0 0 transparent); } }
+@keyframes sgBarrido { 0% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(50%); } }
+@keyframes sgPulso { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes sgToastIn { from { opacity: 0; translate: 0 14px; scale: .94; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes sgToastOut { to { opacity: 0; translate: 0 8px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cam-editor:not([hidden]), .cam-editor:not([hidden]) .ce-menubar, .cam-editor:not([hidden]) .ce-preview, .cam-editor:not([hidden]) .ce-transport,
+  .cam-editor:not([hidden]) .ce-tl, .cam-editor:not([hidden]) .ce-transport > *, .ce-menu.open .ce-drop, .ce-menu.open .ce-drop > *,
+  .ce-win, .ce-modal-bg, .ce-modal-bg .ce-modal, .ce-modal-bg .ce-sec, .ce-toast,
+  body.ce-abierto .gcd-dlg-fondo, body.ce-abierto .gcd-dlg-fondo .gcd-dlg, body.ce-abierto .gcd-pl-modal:not([hidden]), body.ce-abierto .gcd-pl-modal:not([hidden]) .gcd-pl-caja,
+  .ce-preview::before, .ce-preview::after, .ce-menubar::after, .ce-transport::before, .ce-playbtn::after, .ce-tl::after { animation: none !important; }
+  .ce-preview::before { opacity: .8; } .ce-tl::after { display: none; }
+  .ce-drop button:hover, .ce-btn:hover, .ce-btn.pri:hover:not(:disabled), .ce-win-h button:hover { translate: 0 0; scale: 1; }
+}

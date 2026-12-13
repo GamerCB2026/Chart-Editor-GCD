@@ -161,7 +161,7 @@ async function aeClasificar(files) {
     for (const f of (typeof gcdPreferirPNG === "function" ? gcdPreferirPNG(files) : files)) {
         const ext = (f.name.split(".").pop() || "").toLowerCase();
         try {
-            if (["png", "astc", "ktx", "ktx2", "jpg", "jpeg", "webp"].includes(ext)) imgs.push({ f, base: aeBase(f.name), img: await aeCargarImg(f) });
+            if (["png", "astc", "ktx", "ktx2", "dds", "jpg", "jpeg", "webp"].includes(ext)) imgs.push({ f, base: aeBase(f.name), img: await aeCargarImg(f) });
             else if (ext === "xml") { const t = await aeLeerTexto(f); if (/<SubTexture/i.test(t)) xmls.push({ f, base: aeBase(f.name), t, atlas: leerAtlasSparrow(t) }); else { log.push(["mal", f.name + " — XML sin SubTexture (no es Sparrow), ignorado"]); continue; } }
             else if (ext === "json") {
                 let d; try { d = (typeof atlasParseJson === "function") ? atlasParseJson(await aeLeerTexto(f), f.name) : JSON.parse(await aeLeerTexto(f)); }

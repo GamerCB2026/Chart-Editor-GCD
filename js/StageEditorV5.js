@@ -531,7 +531,7 @@ function stgDlgBuscar() {
     inp.oninput = pintar; pintar();
 }
 function stgDlgAbout() {
-    stgDialogo("Acerca de", `<p><b>Stage Editor</b> · FNF Chart Editor GCD V0.8.4</p><p>Basado en el Stage Editor de Friday Night Funkin' V-Slice (StageEditorState). Formato .fnfs compatible.</p>`);
+    stgDialogo("Acerca de", `<p><b>Stage Editor</b> · Slice GCD V0.9.0 B2</p><p>Basado en el Stage Editor de Friday Night Funkin' V-Slice (StageEditorState). Formato .fnfs compatible.</p>`);
 }
 function stgDlgGuia() {
     stgDialogo("Guía de uso", `<div class="stg-guia">
