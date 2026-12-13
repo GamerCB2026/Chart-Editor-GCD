@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gcd-chart-editor-v084-bugfix-pg42';
+const CACHE_NAME = 'gcd-chart-editor-v084-bugfix-pg43';
 const CORE_ASSETS = [
   './css/InterfaceGCD.css?v=084pg35', './css/MovilGCD.css?v=083t32', './css/ProyectosGCD.css?v=083pg11', './css/ComodidadGCD.css?v=084pg35', './js/ProyectosGCD.js?v=083pg11', './js/ComodidadGCD.js?v=083pg11', './js/SoporteGCD.js?v=084pg42', './Interfaz/Iconos/Proyecto/Tag.png', './Interfaz/Iconos/Proyecto/Disco.png', './js/InterfaceGCD.js?v=083pg24', './js/AudioGCD.js?v=084pg35', './js/PersonalizacionGCD.js?v=084pg35', './js/AudioGCD.js', './sounds/ClickGCD.mp3', './sounds/EnterGCD.mp3', './Interfaz/Musica/GCDMenu.mp3', './js/ImportarJsonGCD.js?v=083t32', './Interfaz/Iconos/GCD.png?v=083t32', './Interfaz/Iconos/CED.png?v=083t32', './Interfaz/Iconos/GCD.png', './Interfaz/Iconos/CED.png', './fonts/Outfit.ttf?v=083game1', './fonts/Rowdies-Bold.ttf?v=083game1', './Interfaz/Fondos/Menu.png', './Interfaz/Iconos/ProjectsChartEditor.png', './Interfaz/Iconos/Config.png', './Interfaz/Iconos/Credits.png', './Interfaz/Iconos/Descargar.png', './Interfaz/Iconos/Idioma.png', './sounds/Pump.mp3',
   './',

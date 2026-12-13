@@ -584,6 +584,40 @@
             </div>
             <p class="dl-proximamente"><i class="fa-regular fa-clock"></i> Más descargas muy pronto</p>
         </div>
+        <!-- Cuenta regresiva · nueva update · 24 dic 2026 00:00 hora Colombia -->
+        <div id="gcd-cuenta" role="timer" aria-live="off" style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;padding:10px 18px 9px;border-radius:14px;border:1px solid rgba(255,91,132,.55);background:rgba(14,10,22,.82);box-shadow:0 0 22px rgba(255,91,132,.35),0 8px 24px rgba(0,0,0,.45);color:#fff;font-family:inherit;max-width:calc(100vw - 24px);backdrop-filter:blur(4px)">
+            <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#ff8fb0;margin-bottom:6px">✦ Nueva update · faltan ✦</div>
+            <div style="display:flex;gap:8px;justify-content:center">
+                <div style="min-width:52px;padding:5px 6px;border-radius:9px;background:rgba(255,91,132,.12);border:1px solid rgba(255,91,132,.3)"><b data-cd="d" style="display:block;font-size:22px;line-height:1.1;color:#ffdf00;text-shadow:0 0 10px rgba(255,223,0,.45)">--</b><small style="font-size:10px;color:#cfc9dd">días</small></div>
+                <div style="min-width:52px;padding:5px 6px;border-radius:9px;background:rgba(255,91,132,.12);border:1px solid rgba(255,91,132,.3)"><b data-cd="h" style="display:block;font-size:22px;line-height:1.1;color:#ffdf00;text-shadow:0 0 10px rgba(255,223,0,.45)">--</b><small style="font-size:10px;color:#cfc9dd">horas</small></div>
+                <div style="min-width:52px;padding:5px 6px;border-radius:9px;background:rgba(255,91,132,.12);border:1px solid rgba(255,91,132,.3)"><b data-cd="m" style="display:block;font-size:22px;line-height:1.1;color:#ffdf00;text-shadow:0 0 10px rgba(255,223,0,.45)">--</b><small style="font-size:10px;color:#cfc9dd">min</small></div>
+                <div style="min-width:52px;padding:5px 6px;border-radius:9px;background:rgba(255,91,132,.12);border:1px solid rgba(255,91,132,.3)"><b data-cd="s" style="display:block;font-size:22px;line-height:1.1;color:#ffdf00;text-shadow:0 0 10px rgba(255,223,0,.45)">--</b><small style="font-size:10px;color:#cfc9dd">seg</small></div>
+            </div>
+            <div id="gcd-cuenta-local" style="margin-top:6px;font-size:11.5px;color:#d9d4e6"></div>
+        </div>
+        <script>
+        (function () {
+            var caja = document.getElementById('gcd-cuenta'); if (!caja) return;
+            var menu = document.getElementById('main-menu');
+            if (menu && getComputedStyle(menu).position === 'static') menu.style.position = 'relative';
+            var T = Date.parse('2026-12-24T05:00:00Z');
+            var loc = document.getElementById('gcd-cuenta-local'), tz = '';
+            try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+            try {
+                var f = new Date(T).toLocaleString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+                loc.textContent = 'Sale el ' + f + (tz ? ' · ' + tz : '');
+            } catch (e) { loc.textContent = 'Sale el 24 de diciembre de 2026, 00:00 (hora Colombia)'; }
+            function p(n) { return (n < 10 ? '0' : '') + n; }
+            function tick() {
+                var r = Math.max(0, T - Date.now()), s = Math.floor(r / 1000);
+                var v = { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
+                for (var k in v) { var el = caja.querySelector('[data-cd="' + k + '"]'); if (el) el.textContent = k === 'd' ? String(v[k]) : p(v[k]); }
+                if (r > 0) setTimeout(tick, 1000 - (Date.now() % 1000));
+                else { var t = caja.querySelector('div'); if (t) t.textContent = '✦ Nueva update disponible ✦'; }
+            }
+            tick();
+        })();
+        </script>
     </div>
 
 
